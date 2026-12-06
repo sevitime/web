@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Abren las tiendas hoy en Sevilla? Domingos y festivos de apertura 2026 y 2027 — SeviTime</title>
+<meta name="description" content="Si hoy pueden abrir los centros comerciales y las tiendas grandes en Sevilla capital, y el calendario de domingos y festivos de apertura comercial de 2026 y 2027.">
+<link rel="canonical" href="https://sevitime.com/tiendas-festivos/">
+<meta property="og:title" content="¿Abren las tiendas hoy en Sevilla?">
+<meta property="og:description" content="Domingos y festivos de apertura comercial en Sevilla capital, 2026 y 2027.">
+<meta property="og:url" content="https://sevitime.com/tiendas-festivos/">
+<meta property="og:image" content="https://sevitime.com/social.jpg">
+<meta property="og:locale" content="es_ES">
+<meta name="theme-color" content="#0F1C1A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F7F6" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SeviTime">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=bc7ce74b">
+<script defer src="/nav.js?v=cb440bc2"></script>
+<script defer src="/auth.js?v=c7d7806f"></script>
+<script defer src="/tiendas-festivos/calendario.js?v=24bf4021"></script>
+<script defer src="/tiendas-festivos/tiendas.js?v=8b8c549c"></script>
+<style>
+  .tiendas { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .tf-hoy {
+    border: 2px solid var(--verde); border-radius: var(--r-lg);
+    background: var(--superficie); padding: 16px 18px; margin: 0 0 8px;
+  }
+  .tf-hoy h2 { margin: 0; font-size: var(--t-seccion); color: var(--texto); }
+  .tf-hoy p { margin: 6px 0 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .tf-anio { margin: 28px 0 0; }
+  .tf-anio h2 { margin: 0 0 4px; font-size: var(--t-seccion); color: var(--texto); }
+  .tf-anio h3 { margin: 16px 0 6px; font-size: var(--t-item); color: var(--texto); }
+  .tf-lista { margin: 0; padding-left: 20px; font-size: var(--t-cuerpo); color: var(--apagado); }
+  .tf-lista li { margin: 3px 0; }
+  .tf-festivo { color: var(--texto); }
+  .tf-pasado { opacity: .55; }
+  .tf-es-hoy { color: var(--texto); font-weight: 700; }
+  .tf-es-hoy::after { content: ' · hoy'; color: var(--verde-claro); }
+  .tf-pie { margin: 24px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<noscript>
+  <p class="noscript-aviso">Sin JavaScript no podemos decirte qué pasa hoy, pero abajo tienes el calendario entero.</p>
+</noscript>
+
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <a href="/" class="nav-marca">
+      <img src="/icono.png" alt="" width="28" height="28">
+      <span>Sevi<span class="wordmark-time">Time</span></span>
+    </a>
+    <div class="nav-acciones">
+      <button class="nav-menu-toggle" type="button" aria-label="Abrir menú de navegación" aria-controls="nav-enlaces" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+      <div class="nav-enlaces" id="nav-enlaces">
+      <a href="/" class="nav-link">Inicio</a>
+      <a href="/explorar/" class="nav-link">Explorar</a>
+      <a href="/rutas/" class="nav-link">Rutas</a>
+      <a href="/eventos/" class="nav-link">Eventos</a>
+      <a href="/cronologia/" class="nav-link">Qué pasa</a>
+      <a href="/ranking/" class="nav-link">Cuadro de honor</a>
+      <a href="/mapa/" class="nav-link">Mapa</a>
+      <a href="/guardados/" class="nav-link">Guardados</a>
+      <a href="/ajustes/" class="nav-link">Ajustes</a>
+      <a href="/mapa/?modo=colaborar" class="nav-btn-mapa">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.46 4.84c-.29.1-.46.34-.46.63V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.54-1.84c.29-.1.46-.34.46-.63V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+        <span>Añadir o corregir sitios</span>
+      </a>
+      </div>
+      <div id="auth-seccion"></div>
+    </div>
+  </div>
+</nav>
+
+<header class="cabecera-app">
+  <div>
+    <h1>¿Abren las tiendas hoy en Sevilla?</h1>
+    <p>Domingos y festivos de apertura en Sevilla capital</p>
+  </div>
+</header>
+
+<main class="tiendas" id="contenido" tabindex="-1">
+
+  <div class="tf-hoy" id="tf-hoy" role="status" hidden>
+    <h2 id="tf-titulo"></h2>
+    <p id="tf-texto"></p>
+  </div>
+
+<!-- calendario -->
+  <section class="tf-anio" aria-labelledby="tf-2026">
+    <h2 id="tf-2026">2026</h2>
+    <h3>Domingos y festivos en que pueden abrir todas las tiendas</h3>
+    <ul class="tf-lista">
+      <li data-fecha="2026-01-04">Domingo 4 de enero</li>
+      <li data-fecha="2026-01-11">Domingo 11 de enero</li>
+      <li data-fecha="2026-02-28">Sábado 28 de febrero: <span class="tf-festivo">Día de Andalucía</span></li>
+      <li data-fecha="2026-04-02">Jueves 2 de abril: <span class="tf-festivo">Jueves Santo</span></li>
+      <li data-fecha="2026-05-03">Domingo 3 de mayo</li>
+      <li data-fecha="2026-07-05">Domingo 5 de julio</li>
+      <li data-fecha="2026-08-02">Domingo 2 de agosto</li>
+      <li data-fecha="2026-08-15">Sábado 15 de agosto: <span class="tf-festivo">La Asunción</span></li>
+      <li data-fecha="2026-10-12">Lunes 12 de octubre: <span class="tf-festivo">Fiesta Nacional</span></li>
+      <li data-fecha="2026-11-02">Lunes 2 de noviembre: <span class="tf-festivo">Todos los Santos</span></li>
+      <li data-fecha="2026-11-29">Domingo 29 de noviembre</li>
+      <li data-fecha="2026-12-07">Lunes 7 de diciembre: <span class="tf-festivo">Día de la Constitución</span></li>
+      <li data-fecha="2026-12-08">Martes 8 de diciembre: <span class="tf-festivo">La Inmaculada</span></li>
+      <li data-fecha="2026-12-13">Domingo 13 de diciembre</li>
+      <li data-fecha="2026-12-20">Domingo 20 de diciembre</li>
+      <li data-fecha="2026-12-27">Domingo 27 de diciembre</li>
+    </ul>
+    <h3>Festivos en Sevilla capital</h3>
+    <ul class="tf-lista">
+      <li data-fecha="2026-01-01">Jueves 1 de enero: <span class="tf-festivo">Año Nuevo</span> · cierran las grandes</li>
+      <li data-fecha="2026-01-06">Martes 6 de enero: <span class="tf-festivo">Reyes</span> · cierran las grandes</li>
+      <li data-fecha="2026-02-28">Sábado 28 de febrero: <span class="tf-festivo">Día de Andalucía</span> · abren</li>
+      <li data-fecha="2026-04-02">Jueves 2 de abril: <span class="tf-festivo">Jueves Santo</span> · abren</li>
+      <li data-fecha="2026-04-03">Viernes 3 de abril: <span class="tf-festivo">Viernes Santo</span> · cierran las grandes</li>
+      <li data-fecha="2026-04-22">Miércoles 22 de abril: <span class="tf-festivo">Miércoles de Feria</span> · cierran las grandes</li>
+      <li data-fecha="2026-05-01">Viernes 1 de mayo: <span class="tf-festivo">Fiesta del Trabajo</span> · cierran las grandes</li>
+      <li data-fecha="2026-06-04">Jueves 4 de junio: <span class="tf-festivo">Corpus Christi</span> · cierran las grandes</li>
+      <li data-fecha="2026-08-15">Sábado 15 de agosto: <span class="tf-festivo">La Asunción</span> · abren</li>
+      <li data-fecha="2026-10-12">Lunes 12 de octubre: <span class="tf-festivo">Fiesta Nacional</span> · abren</li>
+      <li data-fecha="2026-11-02">Lunes 2 de noviembre: <span class="tf-festivo">Todos los Santos</span> · abren</li>
+      <li data-fecha="2026-12-07">Lunes 7 de diciembre: <span class="tf-festivo">Día de la Constitución</span> · abren</li>
+      <li data-fecha="2026-12-08">Martes 8 de diciembre: <span class="tf-festivo">La Inmaculada</span> · abren</li>
+      <li data-fecha="2026-12-25">Viernes 25 de diciembre: <span class="tf-festivo">Navidad</span> · cierran las grandes</li>
+    </ul>
+  </section>
+  <section class="tf-anio" aria-labelledby="tf-2027">
+    <h2 id="tf-2027">2027</h2>
+    <h3>Domingos y festivos en que pueden abrir todas las tiendas</h3>
+    <ul class="tf-lista">
+      <li data-fecha="2027-01-03">Domingo 3 de enero</li>
+      <li data-fecha="2027-01-10">Domingo 10 de enero</li>
+      <li data-fecha="2027-03-01">Lunes 1 de marzo: <span class="tf-festivo">Día de Andalucía</span></li>
+      <li data-fecha="2027-03-25">Jueves 25 de marzo: <span class="tf-festivo">Jueves Santo</span></li>
+      <li data-fecha="2027-05-02">Domingo 2 de mayo</li>
+      <li data-fecha="2027-07-04">Domingo 4 de julio</li>
+      <li data-fecha="2027-08-01">Domingo 1 de agosto</li>
+      <li data-fecha="2027-08-08">Domingo 8 de agosto</li>
+      <li data-fecha="2027-08-16">Lunes 16 de agosto: <span class="tf-festivo">La Asunción</span></li>
+      <li data-fecha="2027-11-01">Lunes 1 de noviembre: <span class="tf-festivo">Todos los Santos</span></li>
+      <li data-fecha="2027-11-28">Domingo 28 de noviembre</li>
+      <li data-fecha="2027-12-06">Lunes 6 de diciembre: <span class="tf-festivo">Día de la Constitución</span></li>
+      <li data-fecha="2027-12-08">Miércoles 8 de diciembre: <span class="tf-festivo">La Inmaculada</span></li>
+      <li data-fecha="2027-12-12">Domingo 12 de diciembre</li>
+      <li data-fecha="2027-12-19">Domingo 19 de diciembre</li>
+      <li data-fecha="2027-12-26">Domingo 26 de diciembre</li>
+    </ul>
+    <h3>Festivos en Sevilla capital</h3>
+    <ul class="tf-lista">
+      <li data-fecha="2027-01-01">Viernes 1 de enero: <span class="tf-festivo">Año Nuevo</span> · cierran las grandes</li>
+      <li data-fecha="2027-01-06">Miércoles 6 de enero: <span class="tf-festivo">Reyes</span> · cierran las grandes</li>
+      <li data-fecha="2027-03-01">Lunes 1 de marzo: <span class="tf-festivo">Día de Andalucía</span> · abren</li>
+      <li data-fecha="2027-03-25">Jueves 25 de marzo: <span class="tf-festivo">Jueves Santo</span> · abren</li>
+      <li data-fecha="2027-03-26">Viernes 26 de marzo: <span class="tf-festivo">Viernes Santo</span> · cierran las grandes</li>
+      <li data-fecha="2027-04-14">Miércoles 14 de abril: <span class="tf-festivo">Miércoles de Feria</span> · cierran las grandes</li>
+      <li data-fecha="2027-05-01">Sábado 1 de mayo: <span class="tf-festivo">Fiesta del Trabajo</span> · cierran las grandes</li>
+      <li data-fecha="2027-05-27">Jueves 27 de mayo: <span class="tf-festivo">Corpus Christi</span> · cierran las grandes</li>
+      <li data-fecha="2027-08-16">Lunes 16 de agosto: <span class="tf-festivo">La Asunción</span> · abren</li>
+      <li data-fecha="2027-10-12">Martes 12 de octubre: <span class="tf-festivo">Fiesta Nacional</span> · cierran las grandes</li>
+      <li data-fecha="2027-11-01">Lunes 1 de noviembre: <span class="tf-festivo">Todos los Santos</span> · abren</li>
+      <li data-fecha="2027-12-06">Lunes 6 de diciembre: <span class="tf-festivo">Día de la Constitución</span> · abren</li>
+      <li data-fecha="2027-12-08">Miércoles 8 de diciembre: <span class="tf-festivo">La Inmaculada</span> · abren</li>
+      <li data-fecha="2027-12-25">Sábado 25 de diciembre: <span class="tf-festivo">Navidad</span> · cierran las grandes</li>
+    </ul>
+  </section>
+<!-- /calendario -->
+
+  <p class="tf-pie">
+    Solo Sevilla capital: los demás pueblos tienen sus festivos locales y
+    pueden cambiar días de apertura. En los días de apertura pueden abrir
+    todos los comercios, también los centros comerciales; las tiendas
+    pequeñas pueden abrir cualquier domingo o festivo. Fechas del BOJA (días
+    de apertura de la Junta y cambios de Sevilla) y del calendario de
+    fiestas. Los cambios de Sevilla para 2027 aún no estaban publicados el
+    6 de diciembre de 2026. También en <a href="/">la app de SeviTime</a>.
+  </p>
+</main>
+
+<footer>
+  <a href="/sitios/">Sitios</a>
+  <span aria-hidden="true">·</span>
+  <a href="/farmacias-de-guardia/">Farmacias de guardia</a>
+  <span aria-hidden="true">·</span>
+  <a href="/tiendas-festivos/">Tiendas en festivos</a>
+  <span aria-hidden="true">·</span>
+  <a href="/rutas/">Rutas</a>
+  <span aria-hidden="true">·</span>
+  <a href="/ranking/">Cuadro de honor</a>
+  <span aria-hidden="true">·</span>
+  <a href="/mapa/?modo=colaborar">Añadir o corregir sitios</a>
+  <span aria-hidden="true">·</span>
+  <a href="/derechos/">Imágenes y derechos</a>
+  <span aria-hidden="true">·</span>
+  <a href="/privacidad/">Privacidad</a>
+  <span aria-hidden="true">·</span>
+  <a href="mailto:sevitimeapp@gmail.com">Contacto</a>
+</footer>
+
+<script defer src="/visitas.js?v=a0509804"></script>
+</body>
+</html>
