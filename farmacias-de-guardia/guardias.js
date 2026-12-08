@@ -1,8 +1,14 @@
-// Qué farmacias están de guardia ahora en Sevilla capital (6-dic-2026). Es la
-// misma regla que lib/utils/guardias.dart y lib/models/farmacia_guardia.dart
-// en la app, con los mismos casos de prueba (tool/guardias.test.mjs).
+// Qué farmacias están de guardia ahora en la provincia de Sevilla (6-dic-2026;
+// los pueblos, desde el 8-dic). Es la misma regla que lib/utils/guardias.dart
+// y lib/models/farmacia_guardia.dart en la app, con los mismos casos de
+// prueba (tool/guardias.test.mjs).
 //
-// El Colegio reparte el día en tres franjas:
+// `momentoGuardia` usa el horario de la capital y sirve para el subtítulo y
+// para saber qué semanas pedir. Si una farmacia está abierta lo decide
+// `abiertaEn`, con el horario de su pueblo (`abre` y `cierra`, en minutos):
+// Lebrija abre de 9:00 a 21:00, y a las 21:30 allí ya es la de noche.
+//
+// En la capital, el Colegio reparte el día en tres franjas:
 // - día, de 9:30 a 22:00, de lunes a sábado;
 // - domingo, de 9:30 a 22:00;
 // - noche, de 22:00 a 9:30 DEL DÍA SIGUIENTE: el lunes a las 3:00 vale la
@@ -68,19 +74,54 @@
     return Array.from(new Set([sumarDias(m.semana, -7), m.semana, lunesDe(m.hoy)]));
   }
 
-  function deGuardiaEn(todas, m) {
-    return todas.filter((f) => f.franja === m.franja && f.semana === m.semana &&
-      (f.dias || []).indexOf(m.dia) >= 0);
+  const abreDe = (f) => (f.abre == null ? ABRE : f.abre);
+  const cierraDe = (f) => (f.cierra == null ? CIERRA : f.cierra);
+
+  // Si `f` está de guardia en `ahora`, con su propio horario.
+  function abiertaEn(f, ahora) {
+    const s = enSevilla(ahora);
+    const tocaEl = (dia) => f.semana === lunesDe(dia) && (f.dias || []).indexOf(diaSemana(dia)) >= 0;
+    if (f.franja === 'noche') {
+      if (s.minutos >= cierraDe(f)) return tocaEl(s.fecha);
+      if (s.minutos < abreDe(f)) return tocaEl(sumarDias(s.fecha, -1));
+      return false;
+    }
+    if (s.minutos < abreDe(f) || s.minutos >= cierraDe(f)) return false;
+    return tocaEl(s.fecha);
   }
 
-  function textoFranja(m) {
-    const hasta = m.hasta.fecha === m.hoy
-      ? 'hasta las ' + m.hasta.hora
-      : 'hasta mañana a las ' + m.hasta.hora;
-    if (m.franja === 'noche') return 'Guardia de noche, ' + hasta;
-    if (m.franja === 'domingo') return 'Guardia de domingo, ' + hasta;
-    return 'Abiertas sin cerrar a mediodía, ' + hasta;
+  function deGuardiaEn(todas, ahora) {
+    return todas.filter((f) => abiertaEn(f, ahora));
   }
+
+  const hora = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+
+  // «Hasta las 21:00» o «Hasta mañana a las 9:00», para `f`.
+  function textoHastaDe(f, ahora) {
+    const s = enSevilla(ahora);
+    if (f.franja !== 'noche') return 'Hasta las ' + hora(cierraDe(f));
+    return s.minutos >= cierraDe(f)
+      ? 'Hasta mañana a las ' + hora(abreDe(f))
+      : 'Hasta las ' + hora(abreDe(f));
+  }
+
+  // El subtítulo: qué guardia es. Hasta cuándo lo dice cada farmacia, que
+  // cada pueblo tiene su hora.
+  function textoFranja(m) {
+    if (m.franja === 'noche') return 'Guardia de noche';
+    if (m.franja === 'domingo') return 'Guardia de domingo';
+    return 'Abiertas sin cerrar a mediodía';
+  }
+
+  // Los pueblos que tienen guardias, por orden alfabético sin tildes.
+  function pueblosDeGuardia(todas) {
+    const sin = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    return Array.from(new Set(todas.map((f) => f.municipio || 'Sevilla')))
+      .sort((a, b) => sin(a).localeCompare(sin(b)));
+  }
+
+  // «Sevilla capital» y no «Sevilla» a secas: el resto también es Sevilla.
+  function nombreDePueblo(m) { return m === 'Sevilla' ? 'Sevilla capital' : m; }
 
   // «Luis Montoto, 85 - Frente Clínica Santa Isabel» → calle e indicaciones.
   const INDICACION = '(Frente|Junto|Esq|Entre|Entrada|Dentro|Pr[óo]xim|Paralela|Semi|Detr[áa]s|Cerca|Pasando)';
@@ -132,7 +173,8 @@
   }
 
   raiz.SeviGuardias = {
-    momentoGuardia, semanasAPedir, deGuardiaEn, textoFranja,
+    momentoGuardia, semanasAPedir, abiertaEn, deGuardiaEn, textoFranja, textoHastaDe,
+    pueblosDeGuardia, nombreDePueblo,
     calle, indicaciones, telefonoLegible, metros, ordenar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -70,7 +70,7 @@ const todas = [
   f('noche', lunes30, [7], 'Domingo 6 de noche'),
   f('domingo', lunes7, [7], 'Domingo'),
 ];
-const en = (iso) => G.deGuardiaEn(todas, G.momentoGuardia(sevilla(iso))).map((x) => x.direccion);
+const en = (iso) => G.deGuardiaEn(todas, sevilla(iso)).map((x) => x.direccion);
 
 test('el festivo salen las suyas y no las de «excepto»', () => {
   assert.deepEqual(en('2026-12-08T12:00'), ['Todos los días', 'Solo el festivo']);
@@ -88,13 +88,40 @@ test('el domingo de día, solo las de domingo', () => {
   assert.deepEqual(en('2026-12-13T12:00'), ['Domingo']);
 });
 
+// Lebrija: de 9:00 a 21:00.
+const lebrija = [
+  { franja: 'dia', semana: lunes7, dias: [3], direccion: 'Día', abre: 540, cierra: 1260 },
+  { franja: 'noche', semana: lunes7, dias: [3], direccion: 'Noche', abre: 540, cierra: 1260 },
+];
+const enLebrija = (iso) => G.deGuardiaEn(lebrija, sevilla(iso)).map((x) => x.direccion);
+
+test('a las 21:30 ya es la de noche, aunque en la capital sea de día', () => {
+  assert.equal(G.momentoGuardia(sevilla('2026-12-09T21:30')).franja, 'dia');
+  assert.deepEqual(enLebrija('2026-12-09T21:30'), ['Noche']);
+});
+
+test('a las 9:10 ya es la de día', () => {
+  assert.deepEqual(enLebrija('2026-12-09T09:10'), ['Día']);
+  assert.deepEqual(enLebrija('2026-12-09T08:50'), []);
+  assert.deepEqual(enLebrija('2026-12-10T08:50'), ['Noche']);
+});
+
+test('cada una dice hasta cuándo con su hora', () => {
+  assert.equal(G.textoHastaDe(lebrija[0], sevilla('2026-12-09T12:00')), 'Hasta las 21:00');
+  assert.equal(G.textoHastaDe(lebrija[1], sevilla('2026-12-09T23:00')), 'Hasta mañana a las 9:00');
+  assert.equal(G.textoHastaDe(lebrija[1], sevilla('2026-12-10T03:00')), 'Hasta las 9:00');
+});
+
 test('textoFranja', () => {
-  assert.equal(G.textoFranja(G.momentoGuardia(sevilla('2026-12-09T12:00'))),
-    'Abiertas sin cerrar a mediodía, hasta las 22:00');
-  assert.equal(G.textoFranja(G.momentoGuardia(sevilla('2026-12-09T23:00'))),
-    'Guardia de noche, hasta mañana a las 9:30');
-  assert.equal(G.textoFranja(G.momentoGuardia(sevilla('2026-12-10T03:00'))),
-    'Guardia de noche, hasta las 9:30');
+  assert.equal(G.textoFranja(G.momentoGuardia(sevilla('2026-12-09T12:00'))), 'Abiertas sin cerrar a mediodía');
+  assert.equal(G.textoFranja(G.momentoGuardia(sevilla('2026-12-09T23:00'))), 'Guardia de noche');
+  assert.equal(G.textoFranja(G.momentoGuardia(sevilla('2026-12-13T12:00'))), 'Guardia de domingo');
+});
+
+test('los pueblos, por orden y con la capital nombrada', () => {
+  const ps = G.pueblosDeGuardia([{ municipio: 'Écija' }, { municipio: 'Sevilla' }, { municipio: 'Camas' }, {}]);
+  assert.deepEqual(ps, ['Camas', 'Écija', 'Sevilla']);
+  assert.equal(G.nombreDePueblo('Sevilla'), 'Sevilla capital');
 });
 
 test('separa la calle de las indicaciones', () => {

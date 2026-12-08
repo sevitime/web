@@ -1,11 +1,14 @@
-// Farmacias de guardia de Sevilla capital, ahora mismo (6-dic-2026). Lo mismo
-// que la pantalla /farmacias-guardia de la app: las abiertas en esta franja,
-// la más cercana arriba si se sabe dónde estás, con llamar y cómo llegar.
+// Farmacias de guardia de la provincia de Sevilla, ahora mismo (6-dic-2026;
+// los pueblos, desde el 8-dic). Lo mismo que la pantalla /farmacias-guardia
+// de la app: con tu ubicación, las abiertas de toda la provincia, la más
+// cercana arriba; sin ella, las de tu pueblo, que se elige una vez y se
+// recuerda (la misma elección que en /tiendas-festivos/).
 //
-// Lee la tabla `farmacias_guardia` (lectura pública), que rellena cada día
-// el workflow «Farmacias de guardia» del repo de la app desde el PDF del
-// Colegio Oficial de Farmacéuticos. La regla de franjas y el corte de la
-// dirección están en guardias.js, con los mismos casos que la app.
+// Lee la vista `farmacias_guardia_todas` (lectura pública: la capital y los
+// pueblos), que rellena cada día el workflow «Farmacias de guardia» del repo
+// de la app desde los PDF del Colegio Oficial de Farmacéuticos. Cada pueblo
+// trae su horario; la regla y el corte de la dirección están en guardias.js,
+// con los mismos casos que la app.
 //
 // La ubicación solo se pide al tocar el botón; si ya estaba concedida, se
 // usa sin preguntar.
@@ -15,6 +18,11 @@
   const SUPABASE_URL = 'https://kdqiwhvtovafugpcrumf.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sBgKboeZMNaMLZWDekEW6A_1kG8JH8l';
   const COLEGIO = 'https://www.farmaceuticosdesevilla.es/ciudadanos/utilidades/localizador-de-farmacias/';
+  const CLAVE_PUEBLO = 'sevitime_pueblo';
+  // Con ubicación sale toda la provincia por cercanía: pasada la docena ya
+  // están en otro pueblo.
+  const PRIMERAS = 12;
+  const POR_PAGINA = 1000;
   const G = window.SeviGuardias;
 
   const estado = document.getElementById('estado');
@@ -22,8 +30,10 @@
   const lista = document.getElementById('lista');
   const caja = document.getElementById('caja-ubicacion');
   const boton = document.getElementById('btn-ubicacion');
+  const cajaPueblo = document.getElementById('caja-pueblo');
+  const select = document.getElementById('pueblo');
 
-  let abiertas = [];
+  let todas = [];
   let posicion = null;
 
   function el(tag, clase, texto) {
@@ -31,6 +41,13 @@
     if (clase) n.className = clase;
     if (texto != null) n.textContent = texto;
     return n;
+  }
+
+  function leerPueblo() {
+    try { return localStorage.getItem(CLAVE_PUEBLO) || ''; } catch (e) { return ''; }
+  }
+  function guardarPueblo(m) {
+    try { if (m) localStorage.setItem(CLAVE_PUEBLO, m); } catch (e) { /* sin almacenamiento */ }
   }
 
   function distancia(m) {
@@ -42,15 +59,16 @@
     const ua = navigator.userAgent;
     const nombre = encodeURIComponent('Farmacia, ' + G.calle(f.direccion));
     if (f.lat == null || f.lon == null) {
+      // Sin coordenadas, el mapa busca la calle en su pueblo.
       return 'https://www.google.com/maps/search/?api=1&query=' +
-        encodeURIComponent(G.calle(f.direccion) + ', Sevilla');
+        encodeURIComponent(G.calle(f.direccion) + ', ' + (f.municipio || 'Sevilla'));
     }
     if (/Android/i.test(ua)) return 'geo:' + f.lat + ',' + f.lon + '?q=' + f.lat + ',' + f.lon + '(' + nombre + ')';
     if (/iPhone|iPad|iPod/i.test(ua)) return 'https://maps.apple.com/?q=' + nombre + '&ll=' + f.lat + ',' + f.lon;
     return 'https://www.google.com/maps/search/?api=1&query=' + f.lat + ',' + f.lon;
   }
 
-  function fila(f, i) {
+  function fila(f, i, ahora, conPueblo) {
     const li = el('li', 'fg-item');
     const cercana = posicion && i === 0 && f.lat != null;
     if (cercana) li.classList.add('fg-cercana');
@@ -61,10 +79,12 @@
     if (ind) li.appendChild(el('p', 'fg-indicaciones', ind));
 
     const meta = [];
+    if (conPueblo && f.municipio && f.municipio !== 'Sevilla') meta.push(f.municipio);
     if (f.zona) meta.push(f.zona);
-    if (f.nota) meta.push(f.nota);
+    if (f.nota) meta.push(f.nota.replace(/\.$/, ''));
+    else meta.push(G.textoHastaDe(f, ahora));
     if (posicion && f.lat != null) meta.push(distancia(G.metros(posicion.lat, posicion.lon, f.lat, f.lon)));
-    if (meta.length) li.appendChild(el('p', 'fg-meta', meta.join(' · ')));
+    li.appendChild(el('p', 'fg-meta', meta.join(' · ')));
 
     const acciones = el('div', 'fg-acciones');
     if (f.telefono) {
@@ -81,40 +101,103 @@
     return li;
   }
 
+  function aviso(texto) {
+    lista.appendChild(el('p', 'fg-estado', texto));
+  }
+
   function pintar() {
+    const ahora = new Date();
     lista.textContent = '';
-    const ordenadas = G.ordenar(abiertas, posicion && posicion.lat, posicion && posicion.lon);
+    const abiertas = G.deGuardiaEn(todas, ahora);
+    if (abiertas.length === 0) {
+      sinDatos('Todavía no tenemos la guardia de esta semana.');
+      return;
+    }
+    estado.hidden = true;
+
+    let vistas;
+    if (posicion) {
+      // Con ubicación: toda la provincia, por cercanía.
+      cajaPueblo.hidden = true;
+      caja.hidden = true;
+      const ordenadas = G.ordenar(abiertas, posicion.lat, posicion.lon);
+      vistas = ordenadas.slice(0, PRIMERAS);
+      if (ordenadas.length > PRIMERAS) {
+        aviso('Son las ' + PRIMERAS + ' más cercanas de las ' + ordenadas.length +
+          ' de guardia que hay ahora en la provincia.');
+      }
+      dibujar(vistas, ahora, true);
+      return;
+    }
+
+    // Sin ubicación: las de tu pueblo. Sin pueblo, se pregunta, sin dar la
+    // capital por hecha.
+    cajaPueblo.hidden = false;
+    caja.hidden = false;
+    const pueblo = select.value;
+    if (!pueblo) {
+      aviso('¿Dónde estás? Elige tu pueblo o usa tu ubicación. Lo recordamos para la próxima vez.');
+      return;
+    }
+    vistas = G.ordenar(abiertas.filter((f) => (f.municipio || 'Sevilla') === pueblo));
+    if (!vistas.length) {
+      aviso('Ahora mismo no tenemos ninguna de guardia en ' + G.nombreDePueblo(pueblo) +
+        '. Puede que la de esta franja sea la de un pueblo vecino: mira el calendario del Colegio.');
+      return;
+    }
+    dibujar(vistas, ahora, false);
+  }
+
+  function dibujar(vistas, ahora, conPueblo) {
     const ul = el('ul', 'fg-lista');
-    ordenadas.forEach(function (f, i) { ul.appendChild(fila(f, i)); });
+    vistas.forEach(function (f, i) { ul.appendChild(fila(f, i, ahora, conPueblo)); });
     lista.appendChild(ul);
   }
 
   function sinDatos(texto) {
+    lista.textContent = '';
     estado.hidden = false;
     estado.textContent = texto + ' ';
     const a = el('a', null, 'Ver el calendario del Colegio');
     a.href = COLEGIO; a.rel = 'noopener'; a.target = '_blank';
     estado.appendChild(a);
     caja.hidden = true;
+    cajaPueblo.hidden = true;
+  }
+
+  function rellenarPueblos() {
+    const actual = select.value || leerPueblo();
+    while (select.options.length > 1) select.remove(1);
+    G.pueblosDeGuardia(todas).forEach(function (m) {
+      const op = document.createElement('option');
+      op.value = m;
+      op.textContent = G.nombreDePueblo(m);
+      select.appendChild(op);
+    });
+    if (Array.prototype.some.call(select.options, (o) => o.value === actual)) select.value = actual;
+  }
+
+  // La vista pasa del millar en tres semanas: se pide por páginas.
+  function pedir(semanas, desde) {
+    const url = SUPABASE_URL + '/rest/v1/farmacias_guardia_todas' +
+      '?select=semana,franja,zona,dias,direccion,telefono,nota,lat,lon,orden,municipio,abre,cierra' +
+      '&semana=in.(' + semanas + ')&order=fuente,semana,orden' +
+      '&limit=' + POR_PAGINA + '&offset=' + desde;
+    return fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (filas) {
+        if (filas.length < POR_PAGINA) return filas;
+        return pedir(semanas, desde + POR_PAGINA).then((mas) => filas.concat(mas));
+      });
   }
 
   function cargar() {
     const momento = G.momentoGuardia(new Date());
     subtitulo.textContent = G.textoFranja(momento);
-    const semanas = G.semanasAPedir(momento).join(',');
-    fetch(SUPABASE_URL + '/rest/v1/farmacias_guardia?select=semana,franja,zona,dias,direccion,telefono,nota,lat,lon,orden' +
-      '&semana=in.(' + semanas + ')&order=orden', {
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
-    })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    pedir(G.semanasAPedir(momento).join(','), 0)
       .then(function (filas) {
-        abiertas = G.deGuardiaEn(filas, momento);
-        if (abiertas.length === 0) {
-          sinDatos('Todavía no tenemos la guardia de esta semana.');
-          return;
-        }
-        estado.hidden = true;
-        caja.hidden = !!posicion;
+        todas = filas;
+        rellenarPueblos();
         pintar();
       })
       .catch(function () {
@@ -129,19 +212,21 @@
     navigator.geolocation.getCurrentPosition(
       function (p) {
         posicion = { lat: p.coords.latitude, lon: p.coords.longitude };
-        caja.hidden = true;
-        if (abiertas.length) pintar();
+        if (todas.length) pintar();
       },
       function () {
         boton.disabled = false;
         boton.textContent = 'Ver la más cercana';
-        const aviso = document.getElementById('aviso-ubicacion');
-        aviso.hidden = false;
+        document.getElementById('aviso-ubicacion').hidden = false;
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
   }
 
+  select.addEventListener('change', function () {
+    guardarPueblo(select.value);
+    pintar();
+  });
   boton.addEventListener('click', ubicar);
   if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: 'geolocation' })

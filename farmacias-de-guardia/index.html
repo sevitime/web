@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Farmacias de guardia en Sevilla hoy, abiertas ahora — SeviTime</title>
-<meta name="description" content="Qué farmacias de guardia hay abiertas ahora mismo en Sevilla capital, de día, de noche y en domingo, con la más cercana primero, su teléfono y cómo llegar. Al día con el calendario del Colegio de Farmacéuticos.">
+<title>Farmacias de guardia en Sevilla y su provincia hoy, abiertas ahora — SeviTime</title>
+<meta name="description" content="Qué farmacias de guardia hay abiertas ahora mismo en Sevilla capital y en todos los pueblos de la provincia, de día, de noche y en domingo, con la más cercana primero, su teléfono y cómo llegar. Al día con el calendario del Colegio de Farmacéuticos.">
 <link rel="canonical" href="https://sevitime.com/farmacias-de-guardia/">
 <meta property="og:title" content="Farmacias de guardia en Sevilla, abiertas ahora">
-<meta property="og:description" content="Las de guardia ahora mismo en Sevilla capital, la más cercana primero, con teléfono y cómo llegar.">
+<meta property="og:description" content="Las de guardia ahora mismo en Sevilla y su provincia, la más cercana primero, con teléfono y cómo llegar.">
 <meta property="og:url" content="https://sevitime.com/farmacias-de-guardia/">
 <meta property="og:image" content="https://sevitime.com/social.jpg">
 <meta property="og:locale" content="es_ES">
@@ -26,8 +26,8 @@
 <link rel="stylesheet" href="/estilo.css?v=bc7ce74b">
 <script defer src="/nav.js?v=cb440bc2"></script>
 <script defer src="/auth.js?v=c7d7806f"></script>
-<script defer src="/farmacias-de-guardia/guardias.js?v=1e637398"></script>
-<script defer src="/farmacias-de-guardia/farmacias.js?v=c3c698c6"></script>
+<script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
+<script defer src="/farmacias-de-guardia/farmacias.js?v=b209a801"></script>
 <style>
   .farmacias { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .farmacias .intro { margin: 0 0 4px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
@@ -58,6 +58,13 @@
   .fg-franjas h2 { font-size: var(--t-seccion); color: var(--texto); margin: 0 0 8px; }
   .fg-franjas ul { margin: 0; padding-left: 20px; font-size: var(--t-cuerpo); color: var(--apagado); }
   .fg-franjas li { margin: 4px 0; }
+  .fg-pueblo { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; flex-wrap: wrap; }
+  .fg-pueblo label { font-size: var(--t-cuerpo); font-weight: 700; color: var(--texto); }
+  .fg-pueblo select {
+    min-height: 44px; padding: 8px 12px; font: inherit; font-size: var(--t-cuerpo);
+    color: var(--texto); background: var(--superficie); border: 1px solid var(--borde);
+    border-radius: var(--r-sm); max-width: 100%;
+  }
   .fg-pie { margin: 24px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
 </style>
 </head>
@@ -105,13 +112,20 @@
 
 <main class="farmacias" id="contenido" tabindex="-1">
 
-  <p class="intro">Las farmacias de guardia de Sevilla capital que están abiertas en este momento, con su teléfono y cómo llegar.</p>
+  <p class="intro">Las farmacias de guardia de Sevilla capital y de los pueblos de la provincia que están abiertas en este momento, con su teléfono y cómo llegar.</p>
+
+  <div class="fg-pueblo" id="caja-pueblo" hidden>
+    <label for="pueblo">Tu pueblo</label>
+    <select id="pueblo">
+      <option value="">Elige tu pueblo</option>
+    </select>
+  </div>
 
   <div class="ubicacion-caja" id="caja-ubicacion">
     <p>Con tu ubicación, la más cercana sale la primera.</p>
     <button class="btn-ubicacion" id="btn-ubicacion" type="button">Ver la más cercana</button>
   </div>
-  <p class="aviso-ubicacion" id="aviso-ubicacion" hidden>Sin tu ubicación van por zonas. Puedes permitirla en el navegador y volver a intentarlo.</p>
+  <p class="aviso-ubicacion" id="aviso-ubicacion" hidden>Sin tu ubicación salen las de tu pueblo. Puedes permitirla en el navegador y volver a intentarlo.</p>
 
   <p class="fg-estado" id="estado" role="status">Cargando las farmacias de guardia…</p>
 
@@ -120,14 +134,15 @@
   <section class="fg-franjas">
     <h2>Horarios de las guardias</h2>
     <ul>
-      <li><strong>De día</strong>, de lunes a sábado, de 9:30 a 22:00: farmacias que no cierran a mediodía.</li>
-      <li><strong>Domingos</strong>, de 9:30 a 22:00. Los festivos entre semana tienen su propio turno de día.</li>
-      <li><strong>De noche</strong>, de 22:00 a 9:30 del día siguiente.</li>
+      <li><strong>De día</strong>, de lunes a sábado, en la capital de 9:30 a 22:00: farmacias que no cierran a mediodía.</li>
+      <li><strong>Domingos</strong>, en la capital de 9:30 a 22:00. Los festivos entre semana tienen su propio turno de día.</li>
+      <li><strong>De noche</strong>, en la capital de 22:00 a 9:30 del día siguiente.</li>
+      <li><strong>En los pueblos</strong>, cada uno tiene su horario (en Lebrija, de 9:00 a 21:00): cada farmacia dice hasta cuándo está de guardia.</li>
     </ul>
   </section>
 
   <p class="fg-pie">
-    Solo Sevilla capital. Los turnos son los que publica el
+    Están la capital y todos los pueblos de la provincia. Los turnos son los que publica el
     <a href="https://www.farmaceuticosdesevilla.es/ciudadanos/utilidades/localizador-de-farmacias/" rel="noopener" target="_blank">Colegio Oficial de Farmacéuticos de Sevilla</a>
     y aquí se ponen al día cada mañana. Si vas desde lejos, llama antes.
     También en <a href="/">la app de SeviTime</a>.
