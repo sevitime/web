@@ -1,0 +1,111 @@
+// La página de la Cabalgata: el mapa del recorrido y, si se da la
+// ubicación, la calle más cercana con su hora. Como la pantalla de la app
+// (lib/screens/cabalgata_screen.dart). La lista ya viene escrita en el HTML.
+(function () {
+  'use strict';
+  const C = window.SeviCabalgata;
+  const $ = (id) => document.getElementById(id);
+
+  if (C.yaPaso(new Date())) $('cb-ya-paso').hidden = false;
+
+  // --- Mapa ---
+  let map = null;
+  let yoMarca = null;
+  const coords = C.linea.map(([lat, lon]) => [lon, lat]);
+  const limites = () => coords.reduce(
+    (b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
+
+  function montarMapa() {
+    if (typeof maplibregl === 'undefined' || !coords.length) return;
+    usarProtocoloTeselas();
+    const oscuro = window.matchMedia('(prefers-color-scheme: dark)');
+    map = new maplibregl.Map({
+      container: 'map',
+      style: sevitimeEstiloMapa(oscuro.matches),
+      bounds: limites(),
+      fitBoundsOptions: { padding: 28 },
+      maxBounds: SEVITIME_PROVINCIA_BOUNDS,
+      attributionControl: true,
+      // Quieto para la rueda: está en una página que se desplaza.
+      scrollZoom: false,
+    });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    vigilarTeselas(map);
+    // Con «style.load» y no «load»: «load» espera a las teselas, y si no
+    // llegan (mala conexión) el recorrido no salía nunca. La línea vale sola.
+    const capas = () => {
+      if (map.getSource('cabalgata')) return;
+      map.addSource('cabalgata', {
+        type: 'geojson',
+        data: { type: 'Feature', geometry: { type: 'LineString', coordinates: coords }, properties: {} },
+      });
+      map.addLayer({
+        id: 'cabalgata-borde', type: 'line', source: 'cabalgata',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#ffffff', 'line-width': 7 },
+      });
+      map.addLayer({
+        id: 'cabalgata-linea', type: 'line', source: 'cabalgata',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#00897B', 'line-width': 4 },
+      });
+    };
+    map.on('style.load', capas);
+    oscuro.addEventListener('change', (e) => map.setStyle(sevitimeEstiloMapa(e.matches)));
+
+    const salida = document.createElement('div');
+    salida.setAttribute('aria-hidden', 'true');
+    salida.style.cssText = 'width:22px;height:22px;border-radius:50%;background:#00897B;border:2px solid #fff;' +
+      'display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px';
+    salida.textContent = '▶';
+    new maplibregl.Marker({ element: salida }).setLngLat(coords[0]).addTo(map);
+  }
+
+  // --- La calle más cercana ---
+  function enseñar(lat, lon) {
+    const { tramo, distancia } = C.masCercano(lat, lon);
+    const hora = C.horaTexto(tramo.h);
+    const cerca = distancia <= C.CERCA;
+    $('cb-cerca-titulo').textContent = cerca
+      ? 'Pasa cerca de ti hacia las ' + hora
+      : 'Estás ' + C.textoDistancia(distancia) + ' del recorrido';
+    $('cb-cerca-texto').textContent = cerca
+      ? 'Por ' + tramo.n + ', ' + C.textoDistancia(distancia) + ' de donde estás.'
+      : 'Lo más cerca es ' + tramo.n + ', hacia las ' + hora + '.';
+    $('cb-cerca').hidden = false;
+
+    const i = C.DATOS.tramos.indexOf(tramo);
+    document.querySelectorAll('#cb-lista li').forEach((li) => {
+      li.classList.toggle('cb-mia', cerca && Number(li.dataset.i) === i);
+    });
+
+    if (map && cerca) {
+      if (!yoMarca) {
+        const punto = document.createElement('div');
+        punto.setAttribute('aria-hidden', 'true');
+        punto.style.cssText = 'width:16px;height:16px;border-radius:50%;background:#1E88E5;border:2px solid #fff';
+        yoMarca = new maplibregl.Marker({ element: punto });
+      }
+      yoMarca.setLngLat([lon, lat]).addTo(map);
+      map.fitBounds(limites().extend([lon, lat]), { padding: 28 });
+    }
+  }
+
+  const boton = $('btn-ubicacion');
+  boton.addEventListener('click', () => {
+    if (!navigator.geolocation) { $('aviso-ubicacion').hidden = false; return; }
+    boton.disabled = true;
+    boton.textContent = 'Buscando dónde estás…';
+    navigator.geolocation.getCurrentPosition((pos) => {
+      $('aviso-ubicacion').hidden = true;
+      $('caja-ubicacion').hidden = true;
+      enseñar(pos.coords.latitude, pos.coords.longitude);
+    }, () => {
+      boton.disabled = false;
+      boton.textContent = '¿Cuándo pasa cerca de mí?';
+      $('aviso-ubicacion').hidden = false;
+    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+  });
+
+  montarMapa();
+})();

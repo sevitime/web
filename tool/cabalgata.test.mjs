@@ -1,0 +1,42 @@
+// Pruebas de cabalgata/recorrido.js. Son los MISMOS casos que
+// test/data/cabalgata_test.dart en la app.
+//
+//   node --test tool/cabalgata.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { RUTA_APP } from './generar_cabalgata.mjs';
+
+await import('../cabalgata/recorrido.js');
+const C = globalThis.SeviCabalgata;
+
+test('los datos son los de la app', { skip: !existsSync(RUTA_APP) && 'sin el repo de la app' }, () => {
+  assert.deepEqual(C.DATOS, JSON.parse(readFileSync(RUTA_APP, 'utf8')));
+});
+
+test('la línea empieza en la salida', () => {
+  const [lat, lon] = C.linea[0];
+  assert.ok(C.metros(lat, lon, 37.3787, -5.9893) < 100);
+});
+
+test('la calle más cercana a quien mira', () => {
+  const r = C.masCercano(37.3910, -5.9841);
+  assert.equal(r.tramo.n, 'Recaredo');
+  assert.equal(C.horaTexto(r.tramo.h), '16:45');
+  assert.ok(r.distancia < 40);
+  assert.equal(C.masCercano(37.3982, -5.9916).tramo.n, 'Feria');
+  assert.equal(C.masCercano(37.3770, -5.9977).tramo.n, 'Asunción');
+  assert.ok(C.masCercano(37.2830, -5.9209).distancia > 9000);
+});
+
+test('ya pasó a las 22:30 del día 5', () => {
+  assert.equal(C.yaPaso(new Date('2027-01-05T22:20:00+01:00')), false);
+  assert.equal(C.yaPaso(new Date('2027-01-05T22:31:00+01:00')), true);
+});
+
+test('textos', () => {
+  assert.equal(C.fechaLarga(), 'Martes 5 de enero');
+  assert.equal(C.textoDistancia(340), 'a 350 m');
+  assert.equal(C.textoDistancia(1240), 'a 1,2 km');
+  assert.equal(C.textoDistancia(40), 'al lado');
+});

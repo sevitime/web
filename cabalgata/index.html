@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cabalgata de Reyes Sevilla 2027: recorrido, horario y a qué hora pasa por tu calle — SeviTime</title>
+<meta name="description" content="La Cabalgata de Reyes del Ateneo sale el martes 5 de enero de 2027 a las 16:00 del Casino de la Exposición. El recorrido en el mapa, la hora de paso por cada calle y por dónde pasa más cerca de ti.">
+<link rel="canonical" href="https://sevitime.com/cabalgata/">
+<meta property="og:title" content="Cabalgata de Reyes Sevilla 2027: ¿a qué hora pasa por tu calle?">
+<meta property="og:description" content="Recorrido, horas de paso por cada calle y la más cercana a ti. Martes 5 de enero, desde las 16:00.">
+<meta property="og:url" content="https://sevitime.com/cabalgata/">
+<meta property="og:image" content="https://sevitime.com/social.jpg">
+<meta property="og:locale" content="es_ES">
+<meta name="theme-color" content="#0F1C1A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F7F6" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SeviTime">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=bc7ce74b">
+<script defer src="/nav.js?v=cb440bc2"></script>
+<script defer src="/auth.js?v=c7d7806f"></script>
+<link href="/libs/maplibre-gl.css" rel="stylesheet" />
+<script defer src="/libs/maplibre-gl.js"></script>
+<script defer src="/libs/pmtiles.js"></script>
+<script defer src="/mapa/estilo-mapa.js?v=5ea2d595"></script>
+<script defer src="/cabalgata/recorrido.js?v=0048df0d"></script>
+<script defer src="/cabalgata/cabalgata.js?v=825b9fc9"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Event",
+  "name": "Cabalgata de Reyes Magos del Ateneo de Sevilla 2027",
+  "startDate": "2027-01-05T16:00:00+01:00",
+  "endDate": "2027-01-05T22:00:00+01:00",
+  "eventStatus": "https://schema.org/EventScheduled",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "isAccessibleForFree": true,
+  "location": {
+    "@type": "Place",
+    "name": "Casino de la Exposición",
+    "address": { "@type": "PostalAddress", "streetAddress": "Avenida de María Luisa", "addressLocality": "Sevilla", "addressCountry": "ES" }
+  },
+  "organizer": { "@type": "Organization", "name": "Ateneo de Sevilla", "url": "https://www.ateneodesevilla.org/" }
+}
+</script>
+<style>
+  .cabalgata { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .cb-resumen { margin: 0 0 16px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .cb-resumen strong { color: var(--texto); }
+  .cb-aviso, .cb-cerca {
+    border: 2px solid var(--verde); border-radius: var(--r-lg);
+    background: var(--superficie); padding: 16px 18px; margin: 0 0 16px;
+  }
+  .cb-aviso h2, .cb-cerca h2 { margin: 0; font-size: var(--t-seccion); color: var(--texto); }
+  .cb-aviso p, .cb-cerca p { margin: 6px 0 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .cb-mapa { height: 360px; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--borde); margin: 0 0 24px; }
+  .cabalgata h2.cb-titulo { margin: 0 0 4px; font-size: var(--t-seccion); color: var(--texto); }
+  .cb-ayuda { margin: 0 0 8px; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
+  .cb-lista { list-style: none; margin: 0; padding: 0; font-size: var(--t-cuerpo); color: var(--apagado); }
+  .cb-lista li { display: flex; gap: 12px; padding: 7px 10px; border-radius: var(--r-sm); }
+  .cb-hora { min-width: 3.2em; font-variant-numeric: tabular-nums; color: var(--texto); }
+  .cb-oficial, .cb-oficial .cb-hora { color: var(--texto); font-weight: 700; }
+  .cb-lista li.cb-mia { background: var(--superficie); outline: 1px solid var(--verde); }
+  .cb-lista li.cb-mia::after { content: 'Lo más cerca'; margin-left: auto; font-size: var(--t-etiqueta); font-weight: 700; color: var(--verde-claro); }
+  .cb-nota, .cb-pie { margin: 20px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<noscript>
+  <p class="noscript-aviso">Sin JavaScript no se ve el mapa ni la calle más cercana, pero abajo tienes el recorrido con sus horas.</p>
+</noscript>
+
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <a href="/" class="nav-marca">
+      <img src="/icono.png" alt="" width="28" height="28">
+      <span>Sevi<span class="wordmark-time">Time</span></span>
+    </a>
+    <div class="nav-acciones">
+      <button class="nav-menu-toggle" type="button" aria-label="Abrir menú de navegación" aria-controls="nav-enlaces" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+      <div class="nav-enlaces" id="nav-enlaces">
+      <a href="/" class="nav-link">Inicio</a>
+      <a href="/explorar/" class="nav-link">Explorar</a>
+      <a href="/rutas/" class="nav-link">Rutas</a>
+      <a href="/eventos/" class="nav-link">Eventos</a>
+      <a href="/cronologia/" class="nav-link">Qué pasa</a>
+      <a href="/ranking/" class="nav-link">Cuadro de honor</a>
+      <a href="/mapa/" class="nav-link">Mapa</a>
+      <a href="/guardados/" class="nav-link">Guardados</a>
+      <a href="/ajustes/" class="nav-link">Ajustes</a>
+      <a href="/mapa/?modo=colaborar" class="nav-btn-mapa">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.46 4.84c-.29.1-.46.34-.46.63V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.54-1.84c.29-.1.46-.34.46-.63V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+        <span>Añadir o corregir sitios</span>
+      </a>
+      </div>
+      <div id="auth-seccion"></div>
+    </div>
+  </div>
+</nav>
+
+<header class="cabecera-app">
+  <div>
+    <h1>Cabalgata de Reyes en Sevilla 2027</h1>
+    <p>A qué hora pasa por tu calle</p>
+  </div>
+</header>
+
+<main class="cabalgata" id="contenido" tabindex="-1">
+
+  <div class="cb-aviso" id="cb-ya-paso" role="status" hidden>
+    <h2>La Cabalgata de este año ya ha pasado</h2>
+    <p>Aquí pondremos la del año que viene en cuanto el Ateneo y el Ayuntamiento publiquen su recorrido.</p>
+  </div>
+
+  <p class="cb-resumen"><strong>Martes 5 de enero de 2027.</strong> La Cabalgata del Ateneo sale a las 16:00 del Casino de la Exposición, que vuelve a ser su punto de salida, y recorre la Macarena, el centro, Triana y Los Remedios hasta las 22:00. Es gratis, y los Reyes Magos van al final del cortejo.</p>
+
+  <div class="ubicacion-caja" id="caja-ubicacion">
+    <p>Con tu ubicación te decimos por qué calle pasa más cerca de ti y a qué hora.</p>
+    <button class="btn-ubicacion" id="btn-ubicacion" type="button">¿Cuándo pasa cerca de mí?</button>
+  </div>
+  <p class="aviso-ubicacion" id="aviso-ubicacion" hidden>No hemos podido saber dónde estás. Puedes permitir la ubicación en el navegador y volver a intentarlo, o buscar tu calle en la lista.</p>
+
+  <div class="cb-cerca" id="cb-cerca" role="status" hidden>
+    <h2 id="cb-cerca-titulo"></h2>
+    <p id="cb-cerca-texto"></p>
+  </div>
+
+  <div class="cb-mapa" id="map" role="img" aria-label="Mapa del recorrido de la Cabalgata de Reyes"></div>
+
+  <h2 class="cb-titulo">Horas de paso</h2>
+  <p class="cb-ayuda">En negrita, las que da el Ayuntamiento. Las demás son aproximadas: llega con tiempo.</p>
+  <!-- recorrido -->
+  <ol class="cb-lista" id="cb-lista">
+    <li data-i="0" class="cb-oficial"><span class="cb-hora">16:00</span> <span class="cb-calle">Sale de Casino de la Exposición</span></li>
+    <li data-i="1"><span class="cb-hora">16:00</span> <span class="cb-calle">Glorieta de San Diego</span></li>
+    <li data-i="2"><span class="cb-hora">16:05</span> <span class="cb-calle">Avenida del Cid</span></li>
+    <li data-i="3"><span class="cb-hora">16:10</span> <span class="cb-calle">Plaza Don Juan de Austria</span></li>
+    <li data-i="4"><span class="cb-hora">16:10</span> <span class="cb-calle">Menéndez y Pelayo</span></li>
+    <li data-i="5"><span class="cb-hora">16:45</span> <span class="cb-calle">Recaredo</span></li>
+    <li data-i="6"><span class="cb-hora">17:00</span> <span class="cb-calle">María Auxiliadora</span></li>
+    <li data-i="7"><span class="cb-hora">17:15</span> <span class="cb-calle">Ronda de Capuchinos</span></li>
+    <li data-i="8"><span class="cb-hora">17:35</span> <span class="cb-calle">Muñoz León</span></li>
+    <li data-i="9" class="cb-oficial"><span class="cb-hora">17:55</span> <span class="cb-calle">Resolana</span></li>
+    <li data-i="10"><span class="cb-hora">18:00</span> <span class="cb-calle">Feria</span></li>
+    <li data-i="11"><span class="cb-hora">18:15</span> <span class="cb-calle">Correduría</span></li>
+    <li data-i="12"><span class="cb-hora">18:20</span> <span class="cb-calle">Plaza de Europa</span></li>
+    <li data-i="13"><span class="cb-hora">18:25</span> <span class="cb-calle">Trajano</span></li>
+    <li data-i="14"><span class="cb-hora">18:40</span> <span class="cb-calle">Plaza del Duque</span></li>
+    <li data-i="15" class="cb-oficial"><span class="cb-hora">18:45</span> <span class="cb-calle">Plaza de la Campana</span></li>
+    <li data-i="16"><span class="cb-hora">18:45</span> <span class="cb-calle">Velázquez</span></li>
+    <li data-i="17"><span class="cb-hora">18:45</span> <span class="cb-calle">Rioja</span></li>
+    <li data-i="18"><span class="cb-hora">18:50</span> <span class="cb-calle">Plaza de la Magdalena</span></li>
+    <li data-i="19"><span class="cb-hora">18:50</span> <span class="cb-calle">San Pablo</span></li>
+    <li data-i="20"><span class="cb-hora">19:00</span> <span class="cb-calle">Reyes Católicos</span></li>
+    <li data-i="21"><span class="cb-hora">19:10</span> <span class="cb-calle">Puente de Triana (Isabel II)</span></li>
+    <li data-i="22"><span class="cb-hora">19:15</span> <span class="cb-calle">Plaza del Altozano</span></li>
+    <li data-i="23"><span class="cb-hora">19:20</span> <span class="cb-calle">San Jacinto</span></li>
+    <li data-i="24"><span class="cb-hora">19:30</span> <span class="cb-calle">Esperanza de Triana</span></li>
+    <li data-i="25"><span class="cb-hora">19:50</span> <span class="cb-calle">República Argentina</span></li>
+    <li data-i="26" class="cb-oficial"><span class="cb-hora">20:00</span> <span class="cb-calle">Plaza de Cuba</span></li>
+    <li data-i="27"><span class="cb-hora">20:00</span> <span class="cb-calle">Asunción</span></li>
+    <li data-i="28"><span class="cb-hora">20:15</span> <span class="cb-calle">Virgen de Luján</span></li>
+    <li data-i="29"><span class="cb-hora">20:25</span> <span class="cb-calle">Glorieta de las Cigarreras</span></li>
+    <li data-i="30" class="cb-oficial"><span class="cb-hora">20:30</span> <span class="cb-calle">Puente de los Remedios</span></li>
+    <li data-i="31"><span class="cb-hora">20:30</span> <span class="cb-calle">Glorieta de los Marineros</span></li>
+    <li data-i="32"><span class="cb-hora">20:30</span> <span class="cb-calle">Paseo de las Delicias</span></li>
+    <li data-i="33"><span class="cb-hora">20:50</span> <span class="cb-calle">Avenida de Roma</span></li>
+    <li data-i="34" class="cb-oficial"><span class="cb-hora">22:00</span> <span class="cb-calle">Palos de la Frontera (termina)</span></li>
+  </ol>
+  <p class="cb-nota">Horas aproximadas. Son las del plan oficial de 2026 con la nueva salida desde el Casino de la Exposición: cuando el Ayuntamiento publique las de 2027, las cambiaremos aquí.</p>
+  <!-- /recorrido -->
+
+  <p class="cb-pie">
+    Las horas son las del paso de la cabalgata, y el cortejo tarda en pasar entero.
+    Salen del <a href="https://www.sevilla.org/actualidad/archivos-pdf/plan-de-movilidad-navidad-2025-2026.pdf" rel="noopener" target="_blank">Plan de Movilidad de Navidad del Ayuntamiento de Sevilla</a>;
+    el trazado del mapa es de OpenStreetMap. También en <a href="/">la app de SeviTime</a>, que te avisa en la portada los días de antes.
+  </p>
+</main>
+
+<footer>
+  <a href="/sitios/">Sitios</a>
+  <span aria-hidden="true">·</span>
+  <a href="/farmacias-de-guardia/">Farmacias de guardia</a>
+  <span aria-hidden="true">·</span>
+  <a href="/tiendas-festivos/">Tiendas en festivos</a>
+  <span aria-hidden="true">·</span>
+  <a href="/rutas/">Rutas</a>
+  <span aria-hidden="true">·</span>
+  <a href="/ranking/">Cuadro de honor</a>
+  <span aria-hidden="true">·</span>
+  <a href="/mapa/?modo=colaborar">Añadir o corregir sitios</a>
+  <span aria-hidden="true">·</span>
+  <a href="/derechos/">Imágenes y derechos</a>
+  <span aria-hidden="true">·</span>
+  <a href="/privacidad/">Privacidad</a>
+  <span aria-hidden="true">·</span>
+  <a href="mailto:sevitimeapp@gmail.com">Contacto</a>
+</footer>
+
+<script defer src="/visitas.js?v=a0509804"></script>
+</body>
+</html>
