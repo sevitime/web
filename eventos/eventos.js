@@ -17,7 +17,7 @@
     { id: '90', etiqueta: 'Próximos 3 meses' },
   ];
 
-  const estado = { eventos: [], cuando: 'todo', categoria: 'todas' };
+  const estado = { eventos: [], cuando: 'todo', categoria: 'todas', ninos: false };
 
   const chipsCuando = document.getElementById('chips-cuando');
   const chipsCat = document.getElementById('chips-cat');
@@ -71,6 +71,8 @@
     let r = estado.eventos;
     if (estado.cuando !== 'todo') r = r.filter((e) => enRango(e, Number(estado.cuando)));
     if (estado.categoria !== 'todas') r = r.filter((e) => (e.categoria || 'Otros') === estado.categoria);
+    // «Con niños» (8-dic-2026), la misma regla que la app (para_ninos.js).
+    if (estado.ninos) r = r.filter((e) => window.SeviNinos.esParaNinos(e));
     return r;
   }
 
@@ -233,6 +235,22 @@
 
   function montarFiltros() {
     pintarChips(chipsCuando, CUANDO, estado.cuando, (id) => { estado.cuando = id; pintar(); });
+    // «Con niños» va aparte de los de cuándo: se suma a ellos, no los cambia.
+    const sep = document.createElement('span');
+    sep.className = 'sep';
+    sep.setAttribute('aria-hidden', 'true');
+    const ninos = document.createElement('button');
+    ninos.type = 'button';
+    ninos.className = 'chip' + (estado.ninos ? ' seleccionado' : '');
+    ninos.textContent = 'Con niños';
+    ninos.setAttribute('aria-pressed', String(estado.ninos));
+    ninos.addEventListener('click', () => {
+      estado.ninos = !estado.ninos;
+      ninos.classList.toggle('seleccionado', estado.ninos);
+      ninos.setAttribute('aria-pressed', String(estado.ninos));
+      pintar();
+    });
+    chipsCuando.append(sep, ninos);
     const cats = [{ id: 'todas', etiqueta: 'Todas' }, ...categorias()];
     pintarChips(chipsCat, cats, estado.categoria, (id) => { estado.categoria = id; pintar(); });
   }
