@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>¿Abren las tiendas hoy en Sevilla? Domingos y festivos de apertura 2026 y 2027 — SeviTime</title>
-<meta name="description" content="Si hoy pueden abrir los centros comerciales y las tiendas grandes en Sevilla capital, y el calendario de domingos y festivos de apertura comercial de 2026 y 2027.">
+<title>¿Abren las tiendas hoy en Sevilla? Domingos, festivos y fiestas locales de cada pueblo 2026 y 2027 — SeviTime</title>
+<meta name="description" content="Si hoy pueden abrir los centros comerciales y las tiendas grandes en tu pueblo de la provincia de Sevilla, y el calendario de domingos y festivos de apertura y fiestas locales de 2026 y 2027.">
 <link rel="canonical" href="https://sevitime.com/tiendas-festivos/">
 <meta property="og:title" content="¿Abren las tiendas hoy en Sevilla?">
-<meta property="og:description" content="Domingos y festivos de apertura comercial en Sevilla capital, 2026 y 2027.">
+<meta property="og:description" content="Domingos y festivos de apertura comercial y fiestas locales de los 106 pueblos de la provincia de Sevilla, 2026 y 2027.">
 <meta property="og:url" content="https://sevitime.com/tiendas-festivos/">
 <meta property="og:image" content="https://sevitime.com/social.jpg">
 <meta property="og:locale" content="es_ES">
@@ -26,8 +26,8 @@
 <link rel="stylesheet" href="/estilo.css?v=bc7ce74b">
 <script defer src="/nav.js?v=cb440bc2"></script>
 <script defer src="/auth.js?v=c7d7806f"></script>
-<script defer src="/tiendas-festivos/calendario.js?v=24bf4021"></script>
-<script defer src="/tiendas-festivos/tiendas.js?v=8b8c549c"></script>
+<script defer src="/tiendas-festivos/calendario.js?v=1fe1b2eb"></script>
+<script defer src="/tiendas-festivos/tiendas.js?v=ffb79bfa"></script>
 <style>
   .tiendas { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .tf-hoy {
@@ -45,6 +45,21 @@
   .tf-pasado { opacity: .55; }
   .tf-es-hoy { color: var(--texto); font-weight: 700; }
   .tf-es-hoy::after { content: ' · hoy'; color: var(--verde-claro); }
+  .tf-pueblo { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; flex-wrap: wrap; }
+  .tf-pueblo label { font-size: var(--t-cuerpo); font-weight: 700; color: var(--texto); }
+  .tf-pueblo select {
+    min-height: 44px; padding: 8px 12px; font: inherit; font-size: var(--t-cuerpo);
+    color: var(--texto); background: var(--superficie); border: 1px solid var(--borde);
+    border-radius: var(--r-sm); max-width: 100%;
+  }
+  .tf-nota { margin: 0 0 6px; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
+  .tf-tabla-caja { overflow-x: auto; }
+  .tf-tabla { width: 100%; border-collapse: collapse; font-size: var(--t-etiqueta); color: var(--apagado); }
+  .tf-tabla th, .tf-tabla td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  .tf-tabla thead th { color: var(--texto); }
+  .tf-tabla tbody th { color: var(--texto); font-weight: 600; }
+  .tf-tabla tr.tf-mio { background: var(--superficie); }
+  .tf-tabla tr.tf-mio th { color: var(--verde-claro); }
   .tf-pie { margin: 24px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
 </style>
 </head>
@@ -86,11 +101,18 @@
 <header class="cabecera-app">
   <div>
     <h1>¿Abren las tiendas hoy en Sevilla?</h1>
-    <p>Domingos y festivos de apertura en Sevilla capital</p>
+    <p>Domingos y festivos de apertura en tu pueblo</p>
   </div>
 </header>
 
 <main class="tiendas" id="contenido" tabindex="-1">
+
+  <div class="tf-pueblo" id="tf-pueblo-caja" hidden>
+    <label for="tf-pueblo">Tu pueblo</label>
+    <select id="tf-pueblo">
+      <option value="">Toda la provincia</option>
+    </select>
+  </div>
 
   <div class="tf-hoy" id="tf-hoy" role="status" hidden>
     <h2 id="tf-titulo"></h2>
@@ -100,7 +122,8 @@
 <!-- calendario -->
   <section class="tf-anio" aria-labelledby="tf-2026">
     <h2 id="tf-2026">2026</h2>
-    <h3>Domingos y festivos en que pueden abrir todas las tiendas</h3>
+    <h3>Domingos y festivos de apertura de la Junta</h3>
+    <p class="tf-nota">Los mismos en toda Andalucía; cada pueblo puede cambiar hasta dos (abajo).</p>
     <ul class="tf-lista">
       <li data-fecha="2026-01-04">Domingo 4 de enero</li>
       <li data-fecha="2026-01-11">Domingo 11 de enero</li>
@@ -108,38 +131,152 @@
       <li data-fecha="2026-04-02">Jueves 2 de abril: <span class="tf-festivo">Jueves Santo</span></li>
       <li data-fecha="2026-05-03">Domingo 3 de mayo</li>
       <li data-fecha="2026-07-05">Domingo 5 de julio</li>
+      <li data-fecha="2026-07-26">Domingo 26 de julio</li>
       <li data-fecha="2026-08-02">Domingo 2 de agosto</li>
       <li data-fecha="2026-08-15">Sábado 15 de agosto: <span class="tf-festivo">La Asunción</span></li>
       <li data-fecha="2026-10-12">Lunes 12 de octubre: <span class="tf-festivo">Fiesta Nacional</span></li>
       <li data-fecha="2026-11-02">Lunes 2 de noviembre: <span class="tf-festivo">Todos los Santos</span></li>
       <li data-fecha="2026-11-29">Domingo 29 de noviembre</li>
       <li data-fecha="2026-12-07">Lunes 7 de diciembre: <span class="tf-festivo">Día de la Constitución</span></li>
-      <li data-fecha="2026-12-08">Martes 8 de diciembre: <span class="tf-festivo">La Inmaculada</span></li>
       <li data-fecha="2026-12-13">Domingo 13 de diciembre</li>
       <li data-fecha="2026-12-20">Domingo 20 de diciembre</li>
       <li data-fecha="2026-12-27">Domingo 27 de diciembre</li>
     </ul>
-    <h3>Festivos en Sevilla capital</h3>
+    <h3>Festivos de toda la provincia</h3>
     <ul class="tf-lista">
       <li data-fecha="2026-01-01">Jueves 1 de enero: <span class="tf-festivo">Año Nuevo</span> · cierran las grandes</li>
       <li data-fecha="2026-01-06">Martes 6 de enero: <span class="tf-festivo">Reyes</span> · cierran las grandes</li>
       <li data-fecha="2026-02-28">Sábado 28 de febrero: <span class="tf-festivo">Día de Andalucía</span> · abren</li>
       <li data-fecha="2026-04-02">Jueves 2 de abril: <span class="tf-festivo">Jueves Santo</span> · abren</li>
       <li data-fecha="2026-04-03">Viernes 3 de abril: <span class="tf-festivo">Viernes Santo</span> · cierran las grandes</li>
-      <li data-fecha="2026-04-22">Miércoles 22 de abril: <span class="tf-festivo">Miércoles de Feria</span> · cierran las grandes</li>
       <li data-fecha="2026-05-01">Viernes 1 de mayo: <span class="tf-festivo">Fiesta del Trabajo</span> · cierran las grandes</li>
-      <li data-fecha="2026-06-04">Jueves 4 de junio: <span class="tf-festivo">Corpus Christi</span> · cierran las grandes</li>
       <li data-fecha="2026-08-15">Sábado 15 de agosto: <span class="tf-festivo">La Asunción</span> · abren</li>
       <li data-fecha="2026-10-12">Lunes 12 de octubre: <span class="tf-festivo">Fiesta Nacional</span> · abren</li>
       <li data-fecha="2026-11-02">Lunes 2 de noviembre: <span class="tf-festivo">Todos los Santos</span> · abren</li>
       <li data-fecha="2026-12-07">Lunes 7 de diciembre: <span class="tf-festivo">Día de la Constitución</span> · abren</li>
-      <li data-fecha="2026-12-08">Martes 8 de diciembre: <span class="tf-festivo">La Inmaculada</span> · abren</li>
+      <li data-fecha="2026-12-08">Martes 8 de diciembre: <span class="tf-festivo">La Inmaculada</span> · cierran las grandes</li>
       <li data-fecha="2026-12-25">Viernes 25 de diciembre: <span class="tf-festivo">Navidad</span> · cierran las grandes</li>
     </ul>
+    <h3>Fiestas locales y cambios de cada pueblo</h3>
+    <p class="tf-nota">En sus fiestas locales cierran los centros comerciales y las tiendas grandes, salvo que el pueblo lo haya cambiado.</p>
+    <div class="tf-tabla-caja">
+    <table class="tf-tabla">
+      <thead><tr><th scope="col">Pueblo</th><th scope="col">Fiestas locales</th><th scope="col">Cambios de apertura</th></tr></thead>
+      <tbody>
+      <tr data-pueblo="Aguadulce"><th scope="row">Aguadulce</th><td>24 de agosto y 25 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Alanís"><th scope="row">Alanís</th><td>1 de junio y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Albaida del Aljarafe"><th scope="row">Albaida del Aljarafe</th><td>20 de enero y 4 de junio (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="Alcalá de Guadaíra"><th scope="row">Alcalá de Guadaíra</th><td>5 de junio y 21 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Alcalá del Río"><th scope="row">Alcalá del Río</th><td>9 de septiembre y 11 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Alcolea del Río"><th scope="row">Alcolea del Río</th><td>11 de mayo y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Algámitas"><th scope="row">Algámitas</th><td>Sin publicar todavía</td><td>—</td></tr>
+      <tr data-pueblo="Almadén de la Plata"><th scope="row">Almadén de la Plata</th><td>18 de mayo y 14 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Almensilla"><th scope="row">Almensilla</th><td>29 de junio y 5 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Arahal"><th scope="row">Arahal</th><td>22 de julio y 7 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Aznalcázar"><th scope="row">Aznalcázar</th><td>4 de junio (Corpus Christi) y 25 de julio</td><td>—</td></tr>
+      <tr data-pueblo="Aznalcóllar"><th scope="row">Aznalcóllar</th><td>Sin publicar todavía</td><td>—</td></tr>
+      <tr data-pueblo="Badolatosa"><th scope="row">Badolatosa</th><td>6 de agosto y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Benacazón"><th scope="row">Benacazón</th><td>5 de agosto y 6 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Bollullos de la Mitación"><th scope="row">Bollullos de la Mitación</th><td>18 de septiembre y 26 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Bormujos"><th scope="row">Bormujos</th><td>20 de mayo y 28 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Brenes"><th scope="row">Brenes</th><td>4 de junio (Corpus Christi) y 9 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Burguillos"><th scope="row">Burguillos</th><td>12 de junio y 2 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Camas"><th scope="row">Camas</th><td>27 de marzo y 11 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Cantillana"><th scope="row">Cantillana</th><td>27 de marzo y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Carmona"><th scope="row">Carmona</th><td>15 de mayo y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Carrión de los Céspedes"><th scope="row">Carrión de los Céspedes</th><td>4 de junio (Corpus Christi) y 5 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Casariche"><th scope="row">Casariche</th><td>25 de marzo y 27 de julio</td><td>—</td></tr>
+      <tr data-pueblo="Castilblanco de los Arroyos"><th scope="row">Castilblanco de los Arroyos</th><td>31 de agosto y 14 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Castilleja de Guzmán"><th scope="row">Castilleja de Guzmán</th><td>29 de junio y 7 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Castilleja de la Cuesta"><th scope="row">Castilleja de la Cuesta</th><td>6 de abril y 18 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Castilleja del Campo"><th scope="row">Castilleja del Campo</th><td>4 de junio (Corpus Christi) y 10 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Cazalla de la Sierra"><th scope="row">Cazalla de la Sierra</th><td>17 de julio y 10 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Cañada Rosal"><th scope="row">Cañada Rosal</th><td>27 de julio y 27 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Constantina"><th scope="row">Constantina</th><td>15 de mayo y 28 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Coria del Río"><th scope="row">Coria del Río</th><td>8 de septiembre y 21 de septiembre</td><td>abre el 21 de septiembre en vez del 2 de agosto</td></tr>
+      <tr data-pueblo="Coripe"><th scope="row">Coripe</th><td>11 de mayo y 29 de junio</td><td>—</td></tr>
+      <tr data-pueblo="Dos Hermanas"><th scope="row">Dos Hermanas</th><td>7 de mayo y 19 de octubre</td><td>abre el 19 de octubre en vez del 26 de julio</td></tr>
+      <tr data-pueblo="Écija"><th scope="row">Écija</th><td>8 de septiembre y 18 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="El Castillo de las Guardas"><th scope="row">El Castillo de las Guardas</th><td>24 de junio y 10 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="El Coronil"><th scope="row">El Coronil</th><td>13 de agosto y 17 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="El Cuervo"><th scope="row">El Cuervo</th><td>7 de octubre y 19 de diciembre</td><td>—</td></tr>
+      <tr data-pueblo="El Garrobo"><th scope="row">El Garrobo</th><td>24 de agosto y 9 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="El Madroño"><th scope="row">El Madroño</th><td>9 de febrero y 1 de junio</td><td>—</td></tr>
+      <tr data-pueblo="El Palmar de Troya"><th scope="row">El Palmar de Troya</th><td>16 de julio y 2 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="El Pedroso"><th scope="row">El Pedroso</th><td>3 de agosto y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="El Real de la Jara"><th scope="row">El Real de la Jara</th><td>21 de agosto y 24 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="El Ronquillo"><th scope="row">El Ronquillo</th><td>7 de agosto y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="El Rubio"><th scope="row">El Rubio</th><td>4 de mayo y 3 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="El Saucejo"><th scope="row">El Saucejo</th><td>24 de abril y 7 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="El Viso del Alcor"><th scope="row">El Viso del Alcor</th><td>11 de mayo y 12 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Espartinas"><th scope="row">Espartinas</th><td>20 de mayo y 4 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Estepa"><th scope="row">Estepa</th><td>18 de mayo y 4 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Fuentes de Andalucía"><th scope="row">Fuentes de Andalucía</th><td>23 de febrero y 24 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Gelves"><th scope="row">Gelves</th><td>24 de abril y 31 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Gerena"><th scope="row">Gerena</th><td>29 de mayo y 1 de junio</td><td>—</td></tr>
+      <tr data-pueblo="Gilena"><th scope="row">Gilena</th><td>7 de octubre y 29 de diciembre</td><td>—</td></tr>
+      <tr data-pueblo="Gines"><th scope="row">Gines</th><td>20 de mayo y 4 de junio (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="Guadalcanal"><th scope="row">Guadalcanal</th><td>24 de julio y 31 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Guillena"><th scope="row">Guillena</th><td>6 de abril y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Herrera"><th scope="row">Herrera</th><td>26 de junio y 7 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Huévar del Aljarafe"><th scope="row">Huévar del Aljarafe</th><td>20 de enero y 25 de mayo</td><td>—</td></tr>
+      <tr data-pueblo="Isla Mayor"><th scope="row">Isla Mayor</th><td>16 de julio y 29 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="La Algaba"><th scope="row">La Algaba</th><td>15 de junio y 18 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="La Campana"><th scope="row">La Campana</th><td>11 de mayo y 10 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="La Lantejuela"><th scope="row">La Lantejuela</th><td>1 de junio y 7 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="La Luisiana"><th scope="row">La Luisiana</th><td>4 de mayo y 14 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="La Puebla de Cazalla"><th scope="row">La Puebla de Cazalla</th><td>5 de enero y 14 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="La Puebla de los Infantes"><th scope="row">La Puebla de los Infantes</th><td>8 de junio y 19 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="La Puebla del Río"><th scope="row">La Puebla del Río</th><td>20 de enero y 4 de junio (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="La Rinconada"><th scope="row">La Rinconada</th><td>19 de marzo y 15 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="La Roda de Andalucía"><th scope="row">La Roda de Andalucía</th><td>29 de junio y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Las Cabezas de San Juan"><th scope="row">Las Cabezas de San Juan</th><td>24 de junio y 14 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Las Navas de la Concepción"><th scope="row">Las Navas de la Concepción</th><td>29 de junio y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Lebrija"><th scope="row">Lebrija</th><td>11 de septiembre y 12 de septiembre</td><td>abre el 12 de septiembre en vez del 2 de agosto</td></tr>
+      <tr data-pueblo="Lora de Estepa"><th scope="row">Lora de Estepa</th><td>28 de septiembre y 29 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Lora del Río"><th scope="row">Lora del Río</th><td>28 de mayo y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Los Corrales"><th scope="row">Los Corrales</th><td>4 de mayo y 3 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Los Molares"><th scope="row">Los Molares</th><td>15 de mayo y 29 de julio</td><td>—</td></tr>
+      <tr data-pueblo="Los Palacios y Villafranca"><th scope="row">Los Palacios y Villafranca</th><td>5 de agosto y 24 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Mairena del Alcor"><th scope="row">Mairena del Alcor</th><td>20 de abril y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Mairena del Aljarafe"><th scope="row">Mairena del Aljarafe</th><td>23 de enero y 26 de junio</td><td>abre el 6 de diciembre en vez del 2 de agosto</td></tr>
+      <tr data-pueblo="Marchena"><th scope="row">Marchena</th><td>20 de enero y 4 de junio (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="Marinaleda"><th scope="row">Marinaleda</th><td>3 de febrero y 4 de diciembre</td><td>—</td></tr>
+      <tr data-pueblo="Martín de la Jara"><th scope="row">Martín de la Jara</th><td>27 de julio y 7 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Montellano"><th scope="row">Montellano</th><td>18 de mayo y 3 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Morón de la Frontera"><th scope="row">Morón de la Frontera</th><td>18 de septiembre y 21 de septiembre</td><td>abre el 21 de septiembre en vez del 2 de agosto</td></tr>
+      <tr data-pueblo="Olivares"><th scope="row">Olivares</th><td>4 de junio (Corpus Christi) y 5 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Osuna"><th scope="row">Osuna</th><td>18 de mayo y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Palomares del Río"><th scope="row">Palomares del Río</th><td>25 de mayo y 7 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Paradas"><th scope="row">Paradas</th><td>4 de mayo y 15 de julio</td><td>—</td></tr>
+      <tr data-pueblo="Pedrera"><th scope="row">Pedrera</th><td>19 de febrero y 12 de junio</td><td>—</td></tr>
+      <tr data-pueblo="Peñaflor"><th scope="row">Peñaflor</th><td>18 de agosto y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Pilas"><th scope="row">Pilas</th><td>6 de abril y 29 de junio</td><td>—</td></tr>
+      <tr data-pueblo="Pruna"><th scope="row">Pruna</th><td>4 de mayo y 24 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Salteras"><th scope="row">Salteras</th><td>2 de febrero y 9 de febrero</td><td>—</td></tr>
+      <tr data-pueblo="San Juan de Aznalfarache"><th scope="row">San Juan de Aznalfarache</th><td>4 de junio (Corpus Christi) y 24 de junio</td><td>—</td></tr>
+      <tr data-pueblo="San Nicolás del Puerto"><th scope="row">San Nicolás del Puerto</th><td>11 de mayo y 13 de noviembre</td><td>—</td></tr>
+      <tr data-pueblo="Sanlúcar la Mayor"><th scope="row">Sanlúcar la Mayor</th><td>8 de mayo y 4 de junio (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="Santiponce"><th scope="row">Santiponce</th><td>2 de octubre y 5 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Sevilla"><th scope="row">Sevilla capital</th><td>22 de abril (Miércoles de Feria) y 4 de junio (Corpus Christi)</td><td>abre el 8 de diciembre en vez del 26 de julio</td></tr>
+      <tr data-pueblo="Tocina"><th scope="row">Tocina</th><td>13 de mayo y 14 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Tomares"><th scope="row">Tomares</th><td>4 de junio (Corpus Christi) y 4 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Umbrete"><th scope="row">Umbrete</th><td>25 de mayo y 24 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Utrera"><th scope="row">Utrera</th><td>24 de junio y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Valencina de la Concepción"><th scope="row">Valencina de la Concepción</th><td>4 de junio (Corpus Christi) y 9 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Villamanrique de la Condesa"><th scope="row">Villamanrique de la Condesa</th><td>25 de mayo y 14 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Villanueva de San Juan"><th scope="row">Villanueva de San Juan</th><td>24 de junio y 7 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Villanueva del Ariscal"><th scope="row">Villanueva del Ariscal</th><td>27 de marzo y 24 de julio</td><td>—</td></tr>
+      <tr data-pueblo="Villanueva del Río y Minas"><th scope="row">Villanueva del Río y Minas</th><td>1 de junio y 4 de diciembre</td><td>—</td></tr>
+      <tr data-pueblo="Villaverde del Río"><th scope="row">Villaverde del Río</th><td>1 de junio y 8 de septiembre</td><td>—</td></tr>
+      </tbody>
+    </table>
+    </div>
   </section>
   <section class="tf-anio" aria-labelledby="tf-2027">
     <h2 id="tf-2027">2027</h2>
-    <h3>Domingos y festivos en que pueden abrir todas las tiendas</h3>
+    <h3>Domingos y festivos de apertura de la Junta</h3>
+    <p class="tf-nota">Los mismos en toda Andalucía; cada pueblo puede cambiar hasta dos (abajo).</p>
     <ul class="tf-lista">
       <li data-fecha="2027-01-03">Domingo 3 de enero</li>
       <li data-fecha="2027-01-10">Domingo 10 de enero</li>
@@ -158,16 +295,14 @@
       <li data-fecha="2027-12-19">Domingo 19 de diciembre</li>
       <li data-fecha="2027-12-26">Domingo 26 de diciembre</li>
     </ul>
-    <h3>Festivos en Sevilla capital</h3>
+    <h3>Festivos de toda la provincia</h3>
     <ul class="tf-lista">
       <li data-fecha="2027-01-01">Viernes 1 de enero: <span class="tf-festivo">Año Nuevo</span> · cierran las grandes</li>
       <li data-fecha="2027-01-06">Miércoles 6 de enero: <span class="tf-festivo">Reyes</span> · cierran las grandes</li>
       <li data-fecha="2027-03-01">Lunes 1 de marzo: <span class="tf-festivo">Día de Andalucía</span> · abren</li>
       <li data-fecha="2027-03-25">Jueves 25 de marzo: <span class="tf-festivo">Jueves Santo</span> · abren</li>
       <li data-fecha="2027-03-26">Viernes 26 de marzo: <span class="tf-festivo">Viernes Santo</span> · cierran las grandes</li>
-      <li data-fecha="2027-04-14">Miércoles 14 de abril: <span class="tf-festivo">Miércoles de Feria</span> · cierran las grandes</li>
       <li data-fecha="2027-05-01">Sábado 1 de mayo: <span class="tf-festivo">Fiesta del Trabajo</span> · cierran las grandes</li>
-      <li data-fecha="2027-05-27">Jueves 27 de mayo: <span class="tf-festivo">Corpus Christi</span> · cierran las grandes</li>
       <li data-fecha="2027-08-16">Lunes 16 de agosto: <span class="tf-festivo">La Asunción</span> · abren</li>
       <li data-fecha="2027-10-12">Martes 12 de octubre: <span class="tf-festivo">Fiesta Nacional</span> · cierran las grandes</li>
       <li data-fecha="2027-11-01">Lunes 1 de noviembre: <span class="tf-festivo">Todos los Santos</span> · abren</li>
@@ -175,17 +310,132 @@
       <li data-fecha="2027-12-08">Miércoles 8 de diciembre: <span class="tf-festivo">La Inmaculada</span> · abren</li>
       <li data-fecha="2027-12-25">Sábado 25 de diciembre: <span class="tf-festivo">Navidad</span> · cierran las grandes</li>
     </ul>
+    <h3>Fiestas locales y cambios de cada pueblo</h3>
+    <p class="tf-nota">En sus fiestas locales cierran los centros comerciales y las tiendas grandes, salvo que el pueblo lo haya cambiado.</p>
+    <div class="tf-tabla-caja">
+    <table class="tf-tabla">
+      <thead><tr><th scope="col">Pueblo</th><th scope="col">Fiestas locales</th><th scope="col">Cambios de apertura</th></tr></thead>
+      <tbody>
+      <tr data-pueblo="Aguadulce"><th scope="row">Aguadulce</th><td>Sin publicar todavía</td><td>—</td></tr>
+      <tr data-pueblo="Alanís"><th scope="row">Alanís</th><td>31 de mayo y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Albaida del Aljarafe"><th scope="row">Albaida del Aljarafe</th><td>20 de enero y 27 de mayo (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="Alcalá de Guadaíra"><th scope="row">Alcalá de Guadaíra</th><td>4 de junio y 21 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Alcalá del Río"><th scope="row">Alcalá del Río</th><td>9 de septiembre y 10 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Alcolea del Río"><th scope="row">Alcolea del Río</th><td>10 de mayo y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Algámitas"><th scope="row">Algámitas</th><td>Sin publicar todavía</td><td>—</td></tr>
+      <tr data-pueblo="Almadén de la Plata"><th scope="row">Almadén de la Plata</th><td>17 de mayo y 13 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Almensilla"><th scope="row">Almensilla</th><td>28 de junio y 4 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Arahal"><th scope="row">Arahal</th><td>22 de julio y 6 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Aznalcázar"><th scope="row">Aznalcázar</th><td>17 de mayo y 27 de mayo (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="Aznalcóllar"><th scope="row">Aznalcóllar</th><td>Sin publicar todavía</td><td>—</td></tr>
+      <tr data-pueblo="Badolatosa"><th scope="row">Badolatosa</th><td>6 de agosto y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Benacazón"><th scope="row">Benacazón</th><td>5 de agosto y 6 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Bollullos de la Mitación"><th scope="row">Bollullos de la Mitación</th><td>17 de septiembre y 25 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Bormujos"><th scope="row">Bormujos</th><td>12 de mayo y 27 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Brenes"><th scope="row">Brenes</th><td>27 de mayo (Corpus Christi) y 8 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Burguillos"><th scope="row">Burguillos</th><td>11 de junio y 1 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Camas"><th scope="row">Camas</th><td>19 de marzo y 10 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Cantillana"><th scope="row">Cantillana</th><td>19 de marzo y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Carmona"><th scope="row">Carmona</th><td>14 de mayo y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Carrión de los Céspedes"><th scope="row">Carrión de los Céspedes</th><td>27 de mayo (Corpus Christi) y 4 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Casariche"><th scope="row">Casariche</th><td>29 de marzo y 26 de julio</td><td>—</td></tr>
+      <tr data-pueblo="Castilblanco de los Arroyos"><th scope="row">Castilblanco de los Arroyos</th><td>30 de agosto y 13 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Castilleja de Guzmán"><th scope="row">Castilleja de Guzmán</th><td>28 de junio y 7 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Castilleja de la Cuesta"><th scope="row">Castilleja de la Cuesta</th><td>29 de marzo y 17 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Castilleja del Campo"><th scope="row">Castilleja del Campo</th><td>27 de mayo (Corpus Christi) y 9 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Cazalla de la Sierra"><th scope="row">Cazalla de la Sierra</th><td>5 de febrero y 9 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Cañada Rosal"><th scope="row">Cañada Rosal</th><td>26 de julio y 27 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Constantina"><th scope="row">Constantina</th><td>Sin publicar todavía</td><td>—</td></tr>
+      <tr data-pueblo="Coria del Río"><th scope="row">Coria del Río</th><td>8 de septiembre y 20 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Coripe"><th scope="row">Coripe</th><td>10 de mayo y 29 de junio</td><td>—</td></tr>
+      <tr data-pueblo="Dos Hermanas"><th scope="row">Dos Hermanas</th><td>29 de abril y 26 de julio</td><td>—</td></tr>
+      <tr data-pueblo="Écija"><th scope="row">Écija</th><td>8 de septiembre y 17 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="El Castillo de las Guardas"><th scope="row">El Castillo de las Guardas</th><td>24 de junio y 9 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="El Coronil"><th scope="row">El Coronil</th><td>12 de agosto y 13 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="El Cuervo"><th scope="row">El Cuervo</th><td>31 de mayo y 7 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="El Garrobo"><th scope="row">El Garrobo</th><td>23 de agosto y 11 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="El Madroño"><th scope="row">El Madroño</th><td>8 de febrero y 28 de mayo</td><td>—</td></tr>
+      <tr data-pueblo="El Palmar de Troya"><th scope="row">El Palmar de Troya</th><td>16 de julio y 2 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="El Pedroso"><th scope="row">El Pedroso</th><td>2 de agosto y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="El Real de la Jara"><th scope="row">El Real de la Jara</th><td>23 de agosto y 24 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="El Ronquillo"><th scope="row">El Ronquillo</th><td>6 de agosto y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="El Rubio"><th scope="row">El Rubio</th><td>3 de mayo y 2 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="El Saucejo"><th scope="row">El Saucejo</th><td>26 de abril y 7 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="El Viso del Alcor"><th scope="row">El Viso del Alcor</th><td>3 de mayo y 13 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Espartinas"><th scope="row">Espartinas</th><td>12 de mayo y 3 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Estepa"><th scope="row">Estepa</th><td>17 de mayo y 3 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Fuentes de Andalucía"><th scope="row">Fuentes de Andalucía</th><td>8 de febrero y 23 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Gelves"><th scope="row">Gelves</th><td>16 de abril y 30 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Gerena"><th scope="row">Gerena</th><td>28 de mayo y 31 de mayo</td><td>—</td></tr>
+      <tr data-pueblo="Gilena"><th scope="row">Gilena</th><td>7 de octubre y 29 de diciembre</td><td>—</td></tr>
+      <tr data-pueblo="Gines"><th scope="row">Gines</th><td>12 de mayo y 27 de mayo (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="Guadalcanal"><th scope="row">Guadalcanal</th><td>29 de marzo y 30 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Guillena"><th scope="row">Guillena</th><td>29 de marzo y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Herrera"><th scope="row">Herrera</th><td>25 de junio y 6 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Huévar del Aljarafe"><th scope="row">Huévar del Aljarafe</th><td>20 de enero y 17 de mayo</td><td>—</td></tr>
+      <tr data-pueblo="Isla Mayor"><th scope="row">Isla Mayor</th><td>16 de julio y 29 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="La Algaba"><th scope="row">La Algaba</th><td>7 de junio y 17 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="La Campana"><th scope="row">La Campana</th><td>10 de mayo y 10 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="La Lantejuela"><th scope="row">La Lantejuela</th><td>31 de mayo y 7 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="La Luisiana"><th scope="row">La Luisiana</th><td>3 de mayo y 13 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="La Puebla de Cazalla"><th scope="row">La Puebla de Cazalla</th><td>5 de enero y 13 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="La Puebla de los Infantes"><th scope="row">La Puebla de los Infantes</th><td>7 de junio y 19 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="La Puebla del Río"><th scope="row">La Puebla del Río</th><td>20 de enero y 27 de mayo (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="La Rinconada"><th scope="row">La Rinconada</th><td>19 de marzo y 15 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="La Roda de Andalucía"><th scope="row">La Roda de Andalucía</th><td>2 de julio y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Las Cabezas de San Juan"><th scope="row">Las Cabezas de San Juan</th><td>24 de junio y 13 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Las Navas de la Concepción"><th scope="row">Las Navas de la Concepción</th><td>29 de junio y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Lebrija"><th scope="row">Lebrija</th><td>9 de septiembre y 10 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Lora de Estepa"><th scope="row">Lora de Estepa</th><td>29 de septiembre y 1 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Lora del Río"><th scope="row">Lora del Río</th><td>27 de mayo (Corpus Christi) y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Los Corrales"><th scope="row">Los Corrales</th><td>3 de mayo y 2 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Los Molares"><th scope="row">Los Molares</th><td>10 de mayo y 29 de julio</td><td>—</td></tr>
+      <tr data-pueblo="Los Palacios y Villafranca"><th scope="row">Los Palacios y Villafranca</th><td>5 de agosto y 23 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Mairena del Alcor"><th scope="row">Mairena del Alcor</th><td>12 de abril y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Mairena del Aljarafe"><th scope="row">Mairena del Aljarafe</th><td>23 de enero y 25 de junio</td><td>abre el 23 de enero en vez del 8 de agosto</td></tr>
+      <tr data-pueblo="Marchena"><th scope="row">Marchena</th><td>20 de enero y 27 de mayo (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="Marinaleda"><th scope="row">Marinaleda</th><td>Sin publicar todavía</td><td>—</td></tr>
+      <tr data-pueblo="Martín de la Jara"><th scope="row">Martín de la Jara</th><td>26 de julio y 7 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Montellano"><th scope="row">Montellano</th><td>17 de mayo y 9 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Morón de la Frontera"><th scope="row">Morón de la Frontera</th><td>17 de septiembre y 20 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Olivares"><th scope="row">Olivares</th><td>27 de mayo (Corpus Christi) y 5 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Osuna"><th scope="row">Osuna</th><td>17 de mayo y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Palomares del Río"><th scope="row">Palomares del Río</th><td>17 de mayo y 6 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Paradas"><th scope="row">Paradas</th><td>10 de mayo y 15 de julio</td><td>—</td></tr>
+      <tr data-pueblo="Pedrera"><th scope="row">Pedrera</th><td>11 de febrero y 14 de junio</td><td>—</td></tr>
+      <tr data-pueblo="Peñaflor"><th scope="row">Peñaflor</th><td>8 de septiembre y 2 de noviembre</td><td>—</td></tr>
+      <tr data-pueblo="Pilas"><th scope="row">Pilas</th><td>29 de marzo y 28 de junio</td><td>—</td></tr>
+      <tr data-pueblo="Pruna"><th scope="row">Pruna</th><td>3 de mayo y 23 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Salteras"><th scope="row">Salteras</th><td>2 de febrero y 8 de febrero</td><td>—</td></tr>
+      <tr data-pueblo="San Juan de Aznalfarache"><th scope="row">San Juan de Aznalfarache</th><td>27 de mayo (Corpus Christi) y 24 de junio</td><td>—</td></tr>
+      <tr data-pueblo="San Nicolás del Puerto"><th scope="row">San Nicolás del Puerto</th><td>Sin publicar todavía</td><td>—</td></tr>
+      <tr data-pueblo="Sanlúcar la Mayor"><th scope="row">Sanlúcar la Mayor</th><td>30 de abril y 27 de mayo (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="Santiponce"><th scope="row">Santiponce</th><td>1 de octubre y 4 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Sevilla"><th scope="row">Sevilla capital</th><td>14 de abril (Miércoles de Feria) y 27 de mayo (Corpus Christi)</td><td>—</td></tr>
+      <tr data-pueblo="Tocina"><th scope="row">Tocina</th><td>13 de mayo y 14 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Tomares"><th scope="row">Tomares</th><td>27 de mayo (Corpus Christi) y 3 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Umbrete"><th scope="row">Umbrete</th><td>17 de mayo y 24 de agosto</td><td>—</td></tr>
+      <tr data-pueblo="Utrera"><th scope="row">Utrera</th><td>24 de junio y 8 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Valencina de la Concepción"><th scope="row">Valencina de la Concepción</th><td>27 de mayo (Corpus Christi) y 11 de octubre</td><td>—</td></tr>
+      <tr data-pueblo="Villamanrique de la Condesa"><th scope="row">Villamanrique de la Condesa</th><td>17 de mayo y 13 de septiembre</td><td>—</td></tr>
+      <tr data-pueblo="Villanueva de San Juan"><th scope="row">Villanueva de San Juan</th><td>29 de marzo y 24 de junio</td><td>—</td></tr>
+      <tr data-pueblo="Villanueva del Ariscal"><th scope="row">Villanueva del Ariscal</th><td>19 de marzo y 26 de julio</td><td>—</td></tr>
+      <tr data-pueblo="Villanueva del Río y Minas"><th scope="row">Villanueva del Río y Minas</th><td>31 de mayo y 4 de diciembre</td><td>—</td></tr>
+      <tr data-pueblo="Villaverde del Río"><th scope="row">Villaverde del Río</th><td>3 de mayo y 8 de septiembre</td><td>—</td></tr>
+      </tbody>
+    </table>
+    </div>
   </section>
 <!-- /calendario -->
 
   <p class="tf-pie">
-    Solo Sevilla capital: los demás pueblos tienen sus festivos locales y
-    pueden cambiar días de apertura. En los días de apertura pueden abrir
-    todos los comercios, también los centros comerciales; las tiendas
-    pequeñas pueden abrir cualquier domingo o festivo. Fechas del BOJA (días
-    de apertura de la Junta y cambios de Sevilla) y del calendario de
-    fiestas. Los cambios de Sevilla para 2027 aún no estaban publicados el
-    6 de diciembre de 2026. También en <a href="/">la app de SeviTime</a>.
+    En los días de apertura pueden abrir todos los comercios, también los
+    centros comerciales; las tiendas pequeñas pueden abrir cualquier domingo
+    o festivo. Fechas del BOJA: los días de apertura de la Junta, las fiestas
+    locales de cada pueblo y los cambios que autoriza a cada ayuntamiento.
+    Los pueblos piden cambios a lo largo del año; los de 2027 que había el
+    8 de diciembre de 2026 ya están. También en <a href="/">la app de
+    SeviTime</a>.
   </p>
 </main>
 

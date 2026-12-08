@@ -14,16 +14,55 @@ const { conBloque } = await import('./generar_tiendas.mjs');
 // Hora de Sevilla en invierno = UTC+1; en abril, UTC+2.
 const sevilla = (iso, desfase = '+01:00') => new Date(iso + desfase);
 
-for (const anio of ['2026', '2027']) {
-  test(`${anio} tiene los 16 días de apertura y 14 festivos`, () => {
-    assert.equal(C.APERTURAS.filter((f) => f.startsWith(anio)).length, 16);
-    assert.equal(Object.keys(C.FESTIVOS).filter((f) => f.startsWith(anio)).length, 14);
+const diasDe = (anio) => {
+  const lista = [];
+  for (let d = new Date(Date.UTC(anio, 0, 1, 12)); d.getUTCFullYear() === anio; d.setUTCDate(d.getUTCDate() + 1)) {
+    lista.push(d.toISOString().slice(0, 10));
+  }
+  return lista;
+};
+
+for (const anio of [2026, 2027]) {
+  test(`${anio}: 16 días de apertura en cada pueblo y 12 festivos comunes`, () => {
+    for (const m of C.MUNICIPIOS) {
+      assert.equal(diasDe(anio).filter((f) => C.diaComercial(f, m)?.apertura).length, 16, m);
+    }
+    assert.equal(Object.keys(C.FESTIVOS_COMUNES).filter((f) => f.startsWith(String(anio))).length, 12);
   });
 }
+
+test('están los 106 municipios', () => {
+  assert.equal(C.MUNICIPIOS.length, 106);
+});
 
 test('la permuta de Sevilla: abre el 8 de diciembre y no el 26 de julio', () => {
   assert.equal(C.diaComercial('2026-12-08').apertura, true);
   assert.equal(C.diaComercial('2026-07-26'), null);
+  // En Osuna, al revés.
+  assert.equal(C.diaComercial('2026-12-08', 'Osuna').apertura, false);
+  assert.equal(C.diaComercial('2026-07-26', 'Osuna').apertura, true);
+});
+
+test('la Feria es de la capital; Dos Hermanas tiene sus fiestas', () => {
+  assert.equal(C.diaComercial('2027-04-14').festivo, 'Miércoles de Feria');
+  assert.equal(C.diaComercial('2027-04-14', 'Dos Hermanas'), null);
+  assert.equal(C.diaComercial('2027-07-26', 'Dos Hermanas').festivo, 'Fiesta local');
+});
+
+test('sin pueblo: lo de la mayoría y dónde no es así', () => {
+  const r = C.respuestaProvincia(sevilla('2026-12-08T12:00'));
+  assert.equal(r.titulo, 'Hoy es festivo');
+  assert.ok(r.texto.includes('En casi toda la provincia cierran'));
+  assert.ok(r.texto.endsWith('No es así en Sevilla capital: elige tu pueblo para verlo.'));
+  assert.deepEqual(C.respuestaProvincia(sevilla('2026-12-12T12:00')), {
+    titulo: 'Mañana abren las tiendas',
+    texto: 'Domingo de apertura. En toda la provincia pueden abrir los centros comerciales y las tiendas grandes.',
+  });
+});
+
+test('los textos dicen el pueblo', () => {
+  assert.equal(C.respuesta(sevilla('2026-12-08T12:00'), 'Osuna').texto,
+    'Festivo: La Inmaculada. En Osuna cierran los centros comerciales y las tiendas grandes; las pequeñas pueden abrir.');
 });
 
 test('un domingo normal antes del puente: mañana abren, y el martes', () => {
@@ -88,12 +127,25 @@ test('la lista escrita en la página está al día', () => {
 });
 
 const APP = new URL('../../sevitime/lib/data/calendario_comercial.dart', import.meta.url);
+const PUEBLOS = new URL('../../sevitime/lib/data/calendario_pueblos.dart', import.meta.url);
 test('los días son los mismos que en la app', { skip: !existsSync(APP) && 'sin el repo de la app al lado' }, () => {
   const dart = readFileSync(APP, 'utf8');
-  const festivos = Object.fromEntries([...dart.matchAll(/'(\d{4}-\d{2}-\d{2})': '([^']+)'/g)].map((m) => [m[1], m[2]]));
-  const bloqueAperturas = dart.slice(dart.indexOf('const _aperturas'), dart.indexOf('};', dart.indexOf('const _aperturas')));
-  const aperturas = [...bloqueAperturas.matchAll(/'(\d{4}-\d{2}-\d{2})'/g)].map((m) => m[1]);
-  assert.deepEqual(C.FESTIVOS, festivos);
-  assert.deepEqual(C.APERTURAS, aperturas);
+  const trozo = (src, nombre, fin = '\n};') => src.slice(src.indexOf(nombre), src.indexOf(fin, src.indexOf(nombre)));
+  const mapa = (t) => Object.fromEntries([...t.matchAll(/'(\d{4}-\d{2}-\d{2})': '([^']+)'/g)].map((m) => [m[1], m[2]]));
+  const fechas = (t) => [...t.matchAll(/'(\d{4}-\d{2}-\d{2})'/g)].map((m) => m[1]);
+  assert.deepEqual(C.FESTIVOS_COMUNES, mapa(trozo(dart, 'const _festivosComunes')));
+  assert.deepEqual(C.NOMBRES_LOCALES_CAPITAL, mapa(trozo(dart, 'const _nombresLocalesCapital')));
+  assert.deepEqual(C.APERTURAS_JUNTA, fechas(trozo(dart, 'const _aperturasJunta')));
   assert.match(dart, /calendarioComercialHasta = DateTime\(2027, 12, 31\)/);
+
+  const pueblos = readFileSync(PUEBLOS, 'utf8');
+  assert.deepEqual(C.MUNICIPIOS, [...trozo(pueblos, 'const municipiosProvincia', '\n];').matchAll(/'([^']+)'/g)].map((m) => m[1]).slice(0));
+  const fl = {};
+  for (const [, anio, cuerpo] of trozo(pueblos, 'const fiestasLocales').matchAll(/(\d{4}): \{([\s\S]*?)\n  \}/g)) {
+    fl[anio] = Object.fromEntries([...cuerpo.matchAll(/'([^']+)': \[([^\]]*)\]/g)].map((m) => [m[1], fechas(m[2])]));
+  }
+  assert.deepEqual(C.FIESTAS_LOCALES, fl);
+  const perm = Object.fromEntries([...trozo(pueblos, 'const permutasApertura').matchAll(/'([^']+)': \{([\s\S]*?)\}/g)]
+    .map((m) => [m[1], mapa(m[2])]));
+  assert.deepEqual(C.PERMUTAS, perm);
 });
