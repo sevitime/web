@@ -123,6 +123,7 @@ window.SeviLlegada = function (contenedor) {
    ['/mapa/', 'Mapa'], ['/guardados/', 'Guardados'],
    ['/ajustes/', 'Ajustes'], ['/buzon/', 'Buz\u00f3n'],
    ['/tu-perfil/', 'Tu perfil'], ['/pasaporte/', 'Pasaporte'],
+   ['/farmacias-de-guardia/', 'Farmacias de guardia'],
    ['/mapa/?modo=colaborar', 'A\u00f1adir o corregir sitios'],
    ['/', 'Inicio']].forEach(function (d) {
     // En su propia página no se repite el enlace. La portada se compara

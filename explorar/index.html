@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=bc7ce74b">
-<script defer src="/nav.js?v=cb440bc2"></script>
+<script defer src="/nav.js?v=29d7350a"></script>
 <script defer src="/lugares.js?v=dce17dd5"></script>
 <script defer src="/auth.js?v=c7d7806f"></script>
 <script defer src="/sugerir.js?v=fbf31424"></script>
@@ -68,6 +68,22 @@
     font-size: var(--t-cuerpo);
   }
   .tiempo.abierto .tiempo-resumen { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+  /* Farmacias de guardia: una fila con la forma de la del tiempo. Es lo que
+     se busca con prisa (de noche, en domingo), así que va arriba y a un
+     toque, no escondida en el pie de la portada. HTML a secas, sin script:
+     tiene que salir aunque falle todo lo demás. */
+  .acceso-guardia {
+    margin: 10px 0 0; min-height: 48px; padding: 10px 14px;
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid var(--borde); border-radius: var(--r-lg);
+    background: var(--superficie); color: var(--texto); text-decoration: none;
+    font-size: var(--t-cuerpo);
+  }
+  .acceso-guardia:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  .acceso-guardia-icono { font-size: 1.25em; line-height: 1; }
+  .acceso-guardia-texto { flex: 1 1 auto; min-width: 0; font-weight: 700; }
+  .acceso-guardia-accion { color: var(--verde-claro); font-weight: 600; white-space: nowrap; }
   .tiempo-resumen:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
   .tiempo-temp { font-size: var(--t-seccion); font-weight: 700; }
   .tiempo-desc { color: var(--apagado); flex: 1 1 auto; min-width: 0; }
@@ -340,6 +356,14 @@
        encuentra este hueco pone aquí la frase y deja las tarjetas de la
        curiosidad y el sitio del día en el suyo. -->
   <div id="hueco-plan"></div>
+
+  <!-- Farmacias de guardia, a un toque desde la pantalla principal. Antes
+       solo estaba en el pie de la portada y casi nadie la encontraba. -->
+  <a class="acceso-guardia" href="/farmacias-de-guardia/">
+    <span class="acceso-guardia-icono" aria-hidden="true">💊</span>
+    <span class="acceso-guardia-texto">Farmacias de guardia</span>
+    <span class="acceso-guardia-accion">La más cercana →</span>
+  </a>
 
   <!-- «Qué pasa»: las tres últimas cosas que ha hecho la gente, con enlace
        a la cronología entera y al cuadro de honor. Va la primera, como la
