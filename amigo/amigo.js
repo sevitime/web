@@ -27,6 +27,9 @@
     if (!de) return ver('vacio');
     // El nombre lo ha escrito una persona: siempre `textContent`.
     $('titulo').textContent = de.nombre + ' te quiere añadir a sus amigos';
+    // Play se lo entrega a la app al instalarse, y la invitación sale sola
+    // (`InvitacionDeInstalacion` en la app).
+    $('conseguir').href += '&referrer=' + encodeURIComponent('amigo=' + codigo);
     ver('invita');
   }
 

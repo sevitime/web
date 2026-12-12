@@ -208,6 +208,8 @@
   leer().then((p) => {
     if (!p) { $('vacio').classList.remove('oculto'); return; }
     plan = p;
+    // Quien instale la app desde aquí la abre ya en este plan.
+    $('abrir-app').href += '&referrer=' + encodeURIComponent('plan=' + id);
     pintar();
   }).catch(() => $('sin-red').classList.remove('oculto'));
 
