@@ -12,6 +12,8 @@
 // nada. Y no se puede seguir a uno mismo —eso lo decide el servidor, que
 // devuelve `false`— ni a quien se salió del cuadro de honor, que no tiene
 // perfil público.
+//
+// Si ya sois amigos no hay botón: sus rutas llegan sin seguirle, como en la app.
 (function () {
   'use strict';
 
@@ -21,6 +23,7 @@
   let usuario = null;
   let caja = null;
   let sigo = false;
+  let amigos = false;
   let trabajando = false;
 
   function el(tag, clase, texto) {
@@ -54,6 +57,7 @@
 
   async function cargar() {
     sigo = false;
+    amigos = false;
     miNombre = null;
     if (!usuario || !sb()) return;
     try {
@@ -65,6 +69,12 @@
       const { data } = await sb().rpc('fn_a_quien_sigo');
       sigo = (data || []).some(function (f) { return f.nombre_publico === nombre; });
     } catch (_) { /* si no se sabe, se enseña «Seguir»: no se miente al revés */ }
+    try {
+      const { data } = await sb().rpc('fn_mis_amigos');
+      amigos = (data || []).some(function (a) {
+        return a.estado === 'amigos' && a.nombre === nombre;
+      });
+    } catch (_) { /* igual: sin saberlo, «Seguir» */ }
   }
 
   async function alternar(aviso) {
@@ -126,6 +136,11 @@
       caja.appendChild(b);
       caja.appendChild(el('p', 'perfil-seguir-nota',
         'Entra con Google para seguir a alguien y que te avisemos de sus rutas nuevas.'));
+      return;
+    }
+
+    if (amigos) {
+      caja.appendChild(el('p', 'perfil-amigos', 'Sois amigos'));
       return;
     }
 
