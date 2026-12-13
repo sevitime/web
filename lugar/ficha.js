@@ -692,7 +692,7 @@
     if (!seccion || !lista || !window.sevitimeLugares) return;
     if (typeof p.lat !== 'number' || typeof p.lon !== 'number') return;
     // Supabase se carga aparte y puede no estar todavía: se espera, como en
-    // `perfil/seguir.js`. Sin esto la sección se perdía en la primera visita
+    // `perfil/amistad.js`. Sin esto la sección se perdía en la primera visita
     // y aparecía solo al recargar.
     if (!cliente) {
       if (window.SEVI && window.SEVI.conSupabase) {

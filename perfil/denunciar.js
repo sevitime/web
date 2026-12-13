@@ -5,7 +5,7 @@
 // va en los tres sitios: aquí, en el enum de la app y en el CHECK de
 // `denuncias_perfil`.
 //
-// Pide cuenta, como seguir: denunciar sin sesión es acoso anónimo sin límite
+// Pide cuenta, como añadir a un amigo: denunciar sin sesión es acoso anónimo sin límite
 // real. Sin cuenta queda «Contactar con SeviTime», que acepta denuncias.
 //
 // Al enviar no se cuenta nunca qué pasa después: ni si ya lo habías
@@ -61,7 +61,7 @@
     notas.setAttribute('aria-label', 'Detalles de la denuncia (opcional)');
     form.appendChild(notas);
 
-    const aviso = el('p', 'perfil-seguir-aviso', '');
+    const aviso = el('p', 'perfil-aviso', '');
     aviso.setAttribute('role', 'status');
     form.appendChild(aviso);
 
@@ -104,7 +104,7 @@
       d.close();
       const hueco = document.getElementById('hueco-denunciar');
       if (hueco) {
-        const nota = hueco.querySelector('.perfil-seguir-aviso');
+        const nota = hueco.querySelector('.perfil-aviso');
         if (nota) nota.textContent = texto;
       }
     });
@@ -131,7 +131,7 @@
 
       const b = el('button', 'perfil-denunciar', 'Denunciar este perfil');
       b.type = 'button';
-      const aviso = el('p', 'perfil-seguir-aviso', '');
+      const aviso = el('p', 'perfil-aviso', '');
       aviso.setAttribute('role', 'status');
       donde.append(b, aviso);
 
@@ -147,7 +147,7 @@
       });
 
       // El perfil propio no lleva botón: lo decide `fn_mi_perfil`, igual que
-      // en `seguir.js`.
+      // en `amistad.js`.
       async function cambioDeSesion(user) {
         usuario = user;
         donde.hidden = false;

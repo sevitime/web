@@ -24,14 +24,14 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=eb031b32">
+<link rel="stylesheet" href="/estilo.css?v=f69d5054">
 <link rel="stylesheet" href="/perfil/perfil.css?v=15aa1f57">
 <script defer src="/nav.js?v=29d7350a"></script>
 <script defer src="/libs/supabase.min.js"></script>
 <script defer src="/auth.js?v=c7d7806f"></script>
-<script defer src="/perfil/seguir.js?v=f073dc87"></script>
-<script defer src="/perfil/denunciar.js?v=6ac44a4d"></script>
-<script defer src="/perfil/perfil.js?v=4bd97bab"></script>
+<script defer src="/perfil/amistad.js?v=641dd029"></script>
+<script defer src="/perfil/denunciar.js?v=6a3ef846"></script>
+<script defer src="/perfil/perfil.js?v=e6ef6aa1"></script>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -69,9 +69,9 @@
       <div class="perfil-identidad">
         <h1 id="nombre"></h1>
         <p id="titulo" class="perfil-titulo"></p>
-        <!-- `perfil/seguir.js`: seguir a esta persona, con las mismas
+        <!-- `perfil/amistad.js`: añadirla como amiga, con las mismas
              funciones que la app. -->
-        <div id="hueco-seguir"></div>
+        <div id="hueco-amistad"></div>
         <!-- `perfil/denunciar.js`: denunciar a esta persona, con la misma
              función que la app (`fn_denunciar_perfil`). -->
         <div id="hueco-denunciar" hidden></div>

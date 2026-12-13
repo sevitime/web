@@ -926,9 +926,9 @@ footer span { margin: 0 8px; }
   background: var(--gris-bg); color: var(--texto); font-size: var(--t-cuerpo);
 }
 
-/* ---------- seguir a alguien (`perfil/seguir.js`) ---------- */
-#hueco-seguir:empty { display: none; }
-.perfil-seguir {
+/* ---------- añadir a un amigo (`perfil/amistad.js`) ---------- */
+#hueco-amistad:empty { display: none; }
+.perfil-amistad {
   min-height: 44px;
   margin-top: 10px;
   padding: 0 20px;
@@ -940,19 +940,15 @@ footer span { margin: 0 8px; }
   font-size: var(--t-cuerpo);
   font-weight: 700;
 }
-/* Ya sigues: el botón baja a secundario, para que lo que destaque sea
-   «Seguir» y no «dejar de seguir». */
-.perfil-seguir.siguiendo {
-  background: var(--superficie);
-  color: var(--verde-claro);
-}
-.perfil-amigos { margin: 10px 0 0; font-weight: 600; color: var(--verde-claro); }
-.perfil-seguir:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
-.perfil-seguir-nota, .perfil-seguir-aviso {
+.perfil-amistad:disabled { opacity: .5; cursor: default; }
+.perfil-normas { display: block; margin-top: 10px; font-size: var(--t-cuerpo); }
+.perfil-amistad:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+.perfil-nota, .perfil-aviso {
   margin: 8px 0 0;
   font-size: var(--t-etiqueta);
   color: var(--apagado);
 }
+.perfil-aviso.perfil-amigos { font-size: var(--t-cuerpo); font-weight: 600; color: var(--verde-claro); }
 
 /* ---------- avisos push (la tarjeta de `avisos.js`) ---------- */
 .avisos {

@@ -110,8 +110,6 @@
 
     anadirStat(numero(perfil.xp), 'XP');
     anadirStat('#' + perfil.posicion, 'en el ranking');
-    if (perfil.seguidores != null) anadirStat(numero(perfil.seguidores), 'seguidores');
-    if (perfil.siguiendo != null) anadirStat(numero(perfil.siguiendo), 'siguiendo');
 
     if (perfil.bio) {
       const bio = document.getElementById('bio');
@@ -158,12 +156,12 @@
       abrir.href = intentPerfil(perfil.nombre_publico);
       abrir.hidden = false;
     }
-    // Seguir a esta persona. Va aquí y no antes porque hasta ahora no se
+    // Añadirla como amiga. Va aquí y no antes porque hasta ahora no se
     // sabía si el perfil existe ni cómo se llama exactamente.
-    if (window.SeviSeguir) {
-      window.SeviSeguir.iniciar(
+    if (window.SeviAmistad) {
+      window.SeviAmistad.iniciar(
         { nombre: perfil.nombre_publico },
-        document.getElementById('hueco-seguir')
+        document.getElementById('hueco-amistad')
       );
     }
     if (window.SeviDenunciar) {
