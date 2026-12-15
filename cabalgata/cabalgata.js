@@ -62,10 +62,14 @@
   }
 
   // --- La calle más cercana ---
+  // Si ya se sabe por dónde pasa cerca, el mensaje para compartir lo dice.
+  let calleCerca = null;
+
   function enseñar(lat, lon) {
     const { tramo, distancia } = C.masCercano(lat, lon);
     const hora = C.horaTexto(tramo.h);
     const cerca = distancia <= C.CERCA;
+    calleCerca = cerca ? { calle: tramo.n, hora } : null;
     $('cb-cerca-titulo').textContent = cerca
       ? 'Pasa cerca de ti hacia las ' + hora
       : 'Estás ' + C.textoDistancia(distancia) + ' del recorrido';
@@ -105,6 +109,37 @@
       boton.textContent = '¿Cuándo pasa cerca de mí?';
       $('aviso-ubicacion').hidden = false;
     }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+  });
+
+  // --- Compartir ---
+  // Esta página se reparte por los grupos de la familia: en el móvil, la
+  // hoja del sistema; en escritorio no existe, así que se copia.
+  const ENLACE = 'https://sevitime.com/cabalgata/';
+  function mensaje() {
+    return (calleCerca
+      ? 'La Cabalgata de Reyes pasa por ' + calleCerca.calle + ' hacia las ' + calleCerca.hora + ' el martes 5 de enero.'
+      : 'Cabalgata de Reyes en Sevilla, martes 5 de enero desde las 16:00.') +
+      ' Mira a qué hora pasa por tu calle: ' + ENLACE;
+  }
+  $('btn-compartir').addEventListener('click', async () => {
+    const aviso = $('aviso-compartir');
+    aviso.textContent = '';
+    const texto = mensaje();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Cabalgata de Reyes en Sevilla', text: texto });
+        return;
+      } catch (e) {
+        // Cerrar la hoja no es un fallo: no se copia nada a escondidas.
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(texto);
+      aviso.textContent = 'Copiado. Pégalo en el grupo que quieras.';
+    } catch (_) {
+      aviso.textContent = 'Copia este enlace: ' + ENLACE;
+    }
   });
 
   montarMapa();
