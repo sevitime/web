@@ -192,6 +192,9 @@
     else if (/deporte/.test(categoria)) { tema = 'deporte'; icono = '●'; }
     else if (/cultura|espectaculo|teatro|cine/.test(categoria)) { tema = 'cultura'; icono = '◆'; }
     else if (/tradicion/.test(categoria)) { tema = 'tradicion'; icono = '✺'; }
+    // La agenda cofrade (16-dic-2026): el tema de tradición, como el fondo de
+    // arcos que le da la app, con una cruz.
+    else if (/cofrade/.test(categoria)) { tema = 'tradicion'; icono = '✝'; }
 
     const caja = document.createElement('div');
     caja.className = 'evento-img-vacia ' + tema;

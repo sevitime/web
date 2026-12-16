@@ -615,9 +615,27 @@
 
     if (!todas.length) {
       const vacio = el('li', 'vacio');
+      const maximo = RADIOS[RADIOS.length - 1];
+      const puedeAmpliar = !estado.texto && estado.radio < maximo;
+      const hasta = (m) => (m < 1000 ? m + ' m' : (m / 1000) + ' km');
       vacio.appendChild(el('p', null, estado.texto
         ? 'No hay ningún sitio con ese nombre.'
-        : 'Aquí no hay sitios de este tipo. Prueba a ampliar la distancia.'));
+        : puedeAmpliar
+          ? 'A ' + hasta(estado.radio) + (estado.filtro === 'todos' ? ' no hay ningún sitio.' : ' no hay ninguno de este tipo.')
+          : (estado.filtro === 'todos' ? 'Aquí no hay sitios.' : 'Aquí no hay sitios de este tipo.')));
+      // Igual que en la app (16-dic-2026): ampliar es un botón, no un
+      // deberes. Filtra lo ya descargado, sin pedir nada más.
+      if (puedeAmpliar) {
+        const ampliar = el('button', 'vacio-enlace', 'Buscar hasta ' + hasta(maximo));
+        ampliar.type = 'button';
+        ampliar.addEventListener('click', () => {
+          estado.radio = maximo;
+          $('radio').value = String(maximo);
+          estado.visibles = POR_TANDA;
+          pintar();
+        });
+        vacio.appendChild(ampliar);
+      }
       const mapa = el('a', 'vacio-enlace', 'Buscar en el mapa');
       mapa.href = '/mapa/';
       vacio.appendChild(mapa);
