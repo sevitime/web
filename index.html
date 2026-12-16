@@ -33,7 +33,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" as="image" href="/capturas/explorar.webp" type="image/webp">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=f69d5054">
+<link rel="stylesheet" href="/estilo.css?v=a3029b02">
 <!-- El movimiento de la portada. Va aquí dentro, y no en un fichero aparte,
      por dos motivos: la clase `anim` tiene que estar puesta antes del primer
      pintado (si no, las tarjetas se verían un instante y luego se
@@ -66,7 +66,7 @@
   });
 })();
 </script>
-<script defer src="/nav.js?v=29d7350a"></script>
+<script defer src="/nav.js?v=17212f37"></script>
 <!-- Supabase (216 KB) no se carga aquí a propósito: auth.js lo pide solo si
      hay sesión, se vuelve del login o se pulsa «Entrar con Google». -->
 <script type="application/ld+json">
@@ -148,6 +148,14 @@
          le cambia el texto a este botón por la acción directa. -->
     <a class="hero-iphone" href="#llevatela">En iPhone, sin App Store</a>
   </div>
+  <!-- Lo que más se busca de Sevilla, a mano y no solo en el pie (16-dic-2026),
+       como las píldoras de la portada de la app. La de temporada lleva
+       `data-hasta` y `nav.js` la quita pasada esa hora. -->
+  <nav class="atajos" aria-label="Lo útil de hoy">
+    <a class="atajo atajo-temporada" href="/cabalgata/" data-hasta="2027-01-05T22:30:00+01:00">Cabalgata de Reyes: a qué hora pasa</a>
+    <a class="atajo" href="/farmacias-de-guardia/">Farmacias de guardia</a>
+    <a class="atajo" href="/tiendas-festivos/">¿Abren las tiendas?</a>
+  </nav>
   <ul class="senas">
     <li>Gratis y sin anuncios</li>
     <li>Actualizada a diario</li>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- GENERADO por tool/generar_farmacias.mjs desde farmacias-de-guardia/index.html. No lo edites a mano: se pisa. -->
+<head>
+<meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farmacia de guardia en Alcalá de Guadaíra hoy, abierta ahora — SeviTime</title>
+<meta name="description" content="Qué farmacia de guardia hay abierta ahora mismo en Alcalá de Guadaíra, de día, de noche y en domingo, con su teléfono y cómo llegar. Y las 24 farmacias de Alcalá de Guadaíra que se turnan las guardias, según el calendario del Colegio de Farmacéuticos de Sevilla.">
+<link rel="canonical" href="https://sevitime.com/farmacias-de-guardia/alcala-de-guadaira/">
+<meta property="og:title" content="Farmacia de guardia en Alcalá de Guadaíra, abierta ahora">
+<meta property="og:description" content="La de guardia ahora mismo en Alcalá de Guadaíra, con teléfono y cómo llegar.">
+<meta property="og:url" content="https://sevitime.com/farmacias-de-guardia/alcala-de-guadaira/">
+<meta property="og:image" content="https://sevitime.com/social.jpg">
+<meta property="og:locale" content="es_ES">
+<meta name="theme-color" content="#0F1C1A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F7F6" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SeviTime">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=a3029b02">
+<script defer src="/nav.js?v=17212f37"></script>
+<script defer src="/auth.js?v=c7d7806f"></script>
+<script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
+<script defer src="/farmacias-de-guardia/farmacias.js?v=e0f6d7f6"></script>
+<style>
+  .farmacias { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .farmacias .intro { margin: 0 0 4px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .fg-estado { margin: 16px 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .fg-lista { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+  .fg-item {
+    border: 1px solid var(--borde); border-radius: var(--r-lg);
+    background: var(--superficie); padding: 14px 16px;
+  }
+  .fg-cercana { border-color: var(--verde); border-width: 2px; }
+  .fg-marca {
+    display: inline-block; margin: 0 0 6px; padding: 2px 10px;
+    border-radius: var(--r-pill); background: var(--verde-solido); color: #fff;
+    font-size: var(--t-etiqueta); font-weight: 700;
+  }
+  .fg-calle { margin: 0; font-size: var(--t-item); font-weight: 700; color: var(--texto); }
+  .fg-indicaciones { margin: 4px 0 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .fg-meta { margin: 6px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); font-variant-numeric: tabular-nums; }
+  .fg-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .fg-accion {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+    border: 1px solid var(--verde); border-radius: var(--r-pill);
+    color: var(--texto); text-decoration: none; font-size: var(--t-cuerpo); font-weight: 600;
+  }
+  .fg-accion:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .fg-accion:hover { background: var(--gris-bg); } }
+  .fg-franjas { margin: 28px 0 0; }
+  .fg-franjas h2 { font-size: var(--t-seccion); color: var(--texto); margin: 0 0 8px; }
+  .fg-franjas ul { margin: 0; padding-left: 20px; font-size: var(--t-cuerpo); color: var(--apagado); }
+  .fg-franjas li { margin: 4px 0; }
+  .fg-pueblo { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; flex-wrap: wrap; }
+  /* El `display: flex` gana al `[hidden]` del navegador: sin esto el
+     desplegable no se escondía nunca (16-dic-2026). */
+  .fg-pueblo[hidden] { display: none; }
+  .fg-pueblo label { font-size: var(--t-cuerpo); font-weight: 700; color: var(--texto); }
+  .fg-pueblo select {
+    min-height: 44px; padding: 8px 12px; font: inherit; font-size: var(--t-cuerpo);
+    color: var(--texto); background: var(--superficie); border: 1px solid var(--borde);
+    border-radius: var(--r-sm); max-width: 100%;
+  }
+  .fg-todas, .fg-otros { margin: 28px 0 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .fg-todas h2, .fg-otros h2 { font-size: var(--t-seccion); color: var(--texto); margin: 0 0 8px; }
+  .fg-todas ul { margin: 8px 0 0; padding-left: 20px; }
+  .fg-todas li { margin: 4px 0; }
+  .fg-todas a, .fg-otros a { color: var(--verde-claro); }
+  .fg-pueblos {
+    list-style: none; margin: 0; padding: 0; display: grid; gap: 0 18px;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+  .fg-pueblos a { display: block; padding: 10px 0; border-bottom: 1px solid var(--borde); text-decoration: none; color: var(--texto); }
+  .fg-pueblos a:focus-visible, .fg-todas a:focus-visible, .fg-otros a:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .fg-pueblos a:hover { color: var(--verde-claro); } }
+  .fg-pie { margin: 24px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<noscript>
+  <p class="noscript-aviso">Esta página necesita JavaScript para cargar las farmacias de guardia. También puedes consultarlas en <a href="https://www.farmaceuticosdesevilla.es/ciudadanos/utilidades/localizador-de-farmacias/">el Colegio de Farmacéuticos de Sevilla</a>.</p>
+</noscript>
+
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <a href="/" class="nav-marca">
+      <img src="/icono.png" alt="" width="28" height="28">
+      <span>Sevi<span class="wordmark-time">Time</span></span>
+    </a>
+    <div class="nav-acciones">
+      <button class="nav-menu-toggle" type="button" aria-label="Abrir menú de navegación" aria-controls="nav-enlaces" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+      <div class="nav-enlaces" id="nav-enlaces">
+      <a href="/" class="nav-link">Inicio</a>
+      <a href="/explorar/" class="nav-link">Explorar</a>
+      <a href="/rutas/" class="nav-link">Rutas</a>
+      <a href="/eventos/" class="nav-link">Eventos</a>
+      <a href="/cronologia/" class="nav-link">Qué pasa</a>
+      <a href="/ranking/" class="nav-link">Cuadro de honor</a>
+      <a href="/mapa/" class="nav-link">Mapa</a>
+      <a href="/guardados/" class="nav-link">Guardados</a>
+      <a href="/ajustes/" class="nav-link">Ajustes</a>
+      <a href="/mapa/?modo=colaborar" class="nav-btn-mapa">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.46 4.84c-.29.1-.46.34-.46.63V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.54-1.84c.29-.1.46-.34.46-.63V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+        <span>Añadir o corregir sitios</span>
+      </a>
+      </div>
+      <div id="auth-seccion"></div>
+    </div>
+  </div>
+</nav>
+
+<header class="cabecera-app">
+  <div>
+    <h1>Farmacia de guardia en Alcalá de Guadaíra</h1>
+    <p id="subtitulo">Abiertas ahora mismo</p>
+  </div>
+</header>
+
+<main class="farmacias" id="contenido" tabindex="-1" data-pueblo="Alcalá de Guadaíra">
+
+  <p class="intro">La farmacia de guardia de Alcalá de Guadaíra que está abierta en este momento, con su teléfono y cómo llegar.</p>
+
+  <div class="fg-pueblo" id="caja-pueblo" hidden>
+    <label for="pueblo">Tu pueblo</label>
+    <select id="pueblo">
+      <option value="">Elige tu pueblo</option>
+    </select>
+  </div>
+
+  <div class="ubicacion-caja" id="caja-ubicacion">
+    <p>Con tu ubicación, la más cercana sale la primera.</p>
+    <button class="btn-ubicacion" id="btn-ubicacion" type="button">Ver la más cercana</button>
+  </div>
+  <p class="aviso-ubicacion" id="aviso-ubicacion" hidden>Sin tu ubicación salen las de tu pueblo. Puedes permitirla en el navegador y volver a intentarlo.</p>
+
+  <p class="fg-estado" id="estado" role="status">Cargando las farmacias de guardia…</p>
+
+  <div id="lista"></div>
+
+  <section class="fg-franjas">
+    <h2>Horarios de las guardias</h2>
+    <ul>
+      <li><strong>De día</strong>, de lunes a sábado, en la capital de 9:30 a 22:00: farmacias que no cierran a mediodía.</li>
+      <li><strong>Domingos</strong>, en la capital de 9:30 a 22:00. Los festivos entre semana tienen su propio turno de día.</li>
+      <li><strong>De noche</strong>, en la capital de 22:00 a 9:30 del día siguiente.</li>
+      <li><strong>En los pueblos</strong>, cada uno tiene su horario (en Lebrija, de 9:00 a 21:00): cada farmacia dice hasta cuándo está de guardia.</li>
+    </ul>
+  </section>
+
+  <!-- pueblos -->
+  <section class="fg-todas" aria-labelledby="fg-todas-titulo">
+    <h2 id="fg-todas-titulo">Las 24 farmacias que hacen guardia en Alcalá de Guadaíra</h2>
+    <p>Se turnan según el calendario del Colegio. Arriba sale la que está de guardia ahora.</p>
+    <ul>
+      <li>Avda. Constitución, 9 · <a href="tel:955612715">955 612 715</a></li>
+      <li>Avda. Escultora la Roldana, 12 · <a href="tel:954102770">954 102 770</a></li>
+      <li>Avda. Príncipe de Asturias, 1 · <a href="tel:955611693">955 611 693</a></li>
+      <li>Avda. Salud Gutíerrez. 3 · <a href="tel:955616946">955 616 946</a></li>
+      <li>Avda. Santa Lucía, 99 · <a href="tel:955687994">955 687 994</a></li>
+      <li>Avda. Santa Lucia,s/n · <a href="tel:955683768">955 683 768</a></li>
+      <li>C/ Habana, s/n, esq · <a href="tel:955686307">955 686 307</a></li>
+      <li>Duquesa de Talavera, 25 · <a href="tel:955685491">955 685 491</a></li>
+      <li>Harina, 13, calle frente a Correos de la calle Silos · <a href="tel:954102747">954 102 747</a></li>
+      <li>José María Pemán, 6 · <a href="tel:954100704">954 100 704</a></li>
+      <li>La Plazuela, 16 · <a href="tel:955685104">955 685 104</a></li>
+      <li>Madueño de los Aires, 39 · <a href="tel:955686504">955 686 504</a></li>
+      <li>Mairena, 28 · <a href="tel:955683984">955 683 984</a></li>
+      <li>Malasmañanas, 59, próxima polideportivo · <a href="tel:955612802">955 612 802</a></li>
+      <li>Ntra. Sra. del Águila, 53 · <a href="tel:955698771">955 698 771</a></li>
+      <li>Ntra. Sra. del Águila, 6 · <a href="tel:955681184">955 681 184</a></li>
+      <li>Ntra. Sra. del Águila,70 · <a href="tel:955682960">955 682 960</a></li>
+      <li>Pepe Luces, 20 · <a href="tel:955612655">955 612 655</a></li>
+      <li>Picuda, 1 próximo Mercadona de plaza de toros · <a href="tel:955612448">955 612 448</a></li>
+      <li>Plaza del Paraíso, 4 · <a href="tel:955683392">955 683 392</a></li>
+      <li>Plaza Pío XII, s/n · <a href="tel:954101703">954 101 703</a></li>
+      <li>Reyes Católicos, s/n · <a href="tel:955686872">955 686 872</a></li>
+      <li>Santander, 20 · <a href="tel:955683800">955 683 800</a></li>
+      <li>Silos, 91 · <a href="tel:955614039">955 614 039</a></li>
+    </ul>
+  </section>
+  <nav class="fg-otros" aria-label="Farmacias de guardia de otros pueblos">
+    <p>Cerca de Alcalá de Guadaíra: <a href="/farmacias-de-guardia/mairena-del-alcor/">Mairena del Alcor</a>, <a href="/farmacias-de-guardia/dos-hermanas/">Dos Hermanas</a>, <a href="/farmacias-de-guardia/el-viso-del-alcor/">El Viso del Alcor</a>, <a href="/farmacias-de-guardia/gelves/">Gelves</a>, <a href="/farmacias-de-guardia/san-juan-de-aznalfarache/">San Juan de Aznalfarache</a>, <a href="/farmacias-de-guardia/la-rinconada/">La Rinconada</a>. O <a href="/farmacias-de-guardia/">toda la provincia</a>.</p>
+  </nav>
+  <!-- /pueblos -->
+
+  <p class="fg-pie">
+    Están la capital y todos los pueblos de la provincia. Los turnos son los que publica el
+    <a href="https://www.farmaceuticosdesevilla.es/ciudadanos/utilidades/localizador-de-farmacias/" rel="noopener" target="_blank">Colegio Oficial de Farmacéuticos de Sevilla</a>
+    y aquí se ponen al día cada mañana. Si vas desde lejos, llama antes.
+    También en <a href="/">la app de SeviTime</a>.
+  </p>
+</main>
+
+<footer>
+  <a href="/sitios/">Sitios</a>
+  <span aria-hidden="true">·</span>
+  <a href="/farmacias-de-guardia/">Farmacias de guardia</a>
+  <span aria-hidden="true">·</span>
+  <a href="/tiendas-festivos/">Tiendas en festivos</a>
+  <span aria-hidden="true">·</span>
+  <a href="/cabalgata/">Cabalgata de Reyes</a>
+  <span aria-hidden="true">·</span>
+  <a href="/rutas/">Rutas</a>
+  <span aria-hidden="true">·</span>
+  <a href="/ranking/">Cuadro de honor</a>
+  <span aria-hidden="true">·</span>
+  <a href="/mapa/?modo=colaborar">Añadir o corregir sitios</a>
+  <span aria-hidden="true">·</span>
+  <a href="/derechos/">Imágenes y derechos</a>
+  <span aria-hidden="true">·</span>
+  <a href="/privacidad/">Privacidad</a>
+  <span aria-hidden="true">·</span>
+  <a href="mailto:sevitimeapp@gmail.com">Contacto</a>
+</footer>
+
+<script defer src="/visitas.js?v=a0509804"></script>
+</body>
+</html>

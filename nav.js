@@ -124,12 +124,16 @@ window.SeviLlegada = function (contenedor) {
    ['/ajustes/', 'Ajustes'], ['/buzon/', 'Buz\u00f3n'],
    ['/tu-perfil/', 'Tu perfil'], ['/pasaporte/', 'Pasaporte'],
    ['/farmacias-de-guardia/', 'Farmacias de guardia'],
+   ['/tiendas-festivos/', '\u00bfAbren las tiendas?'],
+   ['/cabalgata/', 'Cabalgata de Reyes', '2027-01-05T22:30:00+01:00'],
    ['/mapa/?modo=colaborar', 'A\u00f1adir o corregir sitios'],
    ['/', 'Inicio']].forEach(function (d) {
     // En su propia página no se repite el enlace. La portada se compara
     // entera: con `indexOf` toda ruta empieza por «/» y no se pondría nunca.
     if (d[0] === '/' ? location.pathname === '/' : location.pathname.indexOf(d[0]) === 0) return;
     if (menu.querySelector('a[href="' + d[0] + '"]')) return;
+    // Los de temporada, solo hasta su hora.
+    if (d[2] && Date.now() > Date.parse(d[2])) return;
     var enlace = document.createElement('a');
     enlace.className = 'nav-link';
     enlace.href = d[0];
@@ -707,4 +711,13 @@ window.SeviIOS = (function () {
   // Un par de segundos después de que la página esté hecha: lo primero que se
   // ve es la web, no un cartel.
   window.addEventListener('load', function () { setTimeout(mostrar, 2000); });
+}());
+
+// Lo de temporada que va escrito en el HTML (la píldora de la Cabalgata en
+// la portada) lleva `data-hasta`: pasada esa hora, fuera.
+(function () {
+  document.querySelectorAll('[data-hasta]').forEach(function (el) {
+    var hasta = Date.parse(el.getAttribute('data-hasta'));
+    if (!isNaN(hasta) && Date.now() > hasta) el.remove();
+  });
 }());

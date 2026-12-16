@@ -36,6 +36,11 @@
   let todas = [];
   let posicion = null;
 
+  // En la página de un pueblo (/farmacias-de-guardia/dos-hermanas/, que
+  // escribe tool/generar_farmacias.mjs) solo cuenta ese pueblo: sin
+  // desplegable, y con ubicación, sus farmacias por cercanía.
+  const fijo = document.getElementById('contenido').dataset.pueblo || '';
+
   function el(tag, clase, texto) {
     const n = document.createElement(tag);
     if (clase) n.className = clase;
@@ -116,6 +121,18 @@
     estado.hidden = true;
 
     let vistas;
+    if (fijo) {
+      cajaPueblo.hidden = true;
+      caja.hidden = !!posicion;
+      const delPueblo = abiertas.filter((f) => (f.municipio || 'Sevilla') === fijo);
+      if (!delPueblo.length) {
+        aviso('Ahora mismo no tenemos ninguna de guardia en ' + fijo +
+          '. Puede que la de esta franja sea la de un pueblo vecino: mira las de toda la provincia o el calendario del Colegio.');
+        return;
+      }
+      dibujar(posicion ? G.ordenar(delPueblo, posicion.lat, posicion.lon) : G.ordenar(delPueblo), ahora, false);
+      return;
+    }
     if (posicion) {
       // Con ubicación: toda la provincia, por cercanía.
       cajaPueblo.hidden = true;

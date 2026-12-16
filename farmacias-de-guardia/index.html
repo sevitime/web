@@ -23,11 +23,11 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=f69d5054">
-<script defer src="/nav.js?v=29d7350a"></script>
+<link rel="stylesheet" href="/estilo.css?v=a3029b02">
+<script defer src="/nav.js?v=17212f37"></script>
 <script defer src="/auth.js?v=c7d7806f"></script>
 <script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
-<script defer src="/farmacias-de-guardia/farmacias.js?v=b209a801"></script>
+<script defer src="/farmacias-de-guardia/farmacias.js?v=e0f6d7f6"></script>
 <style>
   .farmacias { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .farmacias .intro { margin: 0 0 4px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
@@ -59,12 +59,27 @@
   .fg-franjas ul { margin: 0; padding-left: 20px; font-size: var(--t-cuerpo); color: var(--apagado); }
   .fg-franjas li { margin: 4px 0; }
   .fg-pueblo { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; flex-wrap: wrap; }
+  /* El `display: flex` gana al `[hidden]` del navegador: sin esto el
+     desplegable no se escondía nunca (16-dic-2026). */
+  .fg-pueblo[hidden] { display: none; }
   .fg-pueblo label { font-size: var(--t-cuerpo); font-weight: 700; color: var(--texto); }
   .fg-pueblo select {
     min-height: 44px; padding: 8px 12px; font: inherit; font-size: var(--t-cuerpo);
     color: var(--texto); background: var(--superficie); border: 1px solid var(--borde);
     border-radius: var(--r-sm); max-width: 100%;
   }
+  .fg-todas, .fg-otros { margin: 28px 0 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .fg-todas h2, .fg-otros h2 { font-size: var(--t-seccion); color: var(--texto); margin: 0 0 8px; }
+  .fg-todas ul { margin: 8px 0 0; padding-left: 20px; }
+  .fg-todas li { margin: 4px 0; }
+  .fg-todas a, .fg-otros a { color: var(--verde-claro); }
+  .fg-pueblos {
+    list-style: none; margin: 0; padding: 0; display: grid; gap: 0 18px;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+  .fg-pueblos a { display: block; padding: 10px 0; border-bottom: 1px solid var(--borde); text-decoration: none; color: var(--texto); }
+  .fg-pueblos a:focus-visible, .fg-todas a:focus-visible, .fg-otros a:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .fg-pueblos a:hover { color: var(--verde-claro); } }
   .fg-pie { margin: 24px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
 </style>
 </head>
@@ -140,6 +155,65 @@
       <li><strong>En los pueblos</strong>, cada uno tiene su horario (en Lebrija, de 9:00 a 21:00): cada farmacia dice hasta cuándo está de guardia.</li>
     </ul>
   </section>
+
+  <!-- pueblos -->
+  <nav class="fg-otros" aria-labelledby="fg-pueblos-titulo">
+    <h2 id="fg-pueblos-titulo">Por pueblo</h2>
+    <ul class="fg-pueblos">
+      <li><a href="/farmacias-de-guardia/alcala-de-guadaira/">Alcalá de Guadaíra</a></li>
+      <li><a href="/farmacias-de-guardia/alcala-del-rio/">Alcalá del Río</a></li>
+      <li><a href="/farmacias-de-guardia/arahal/">Arahal</a></li>
+      <li><a href="/farmacias-de-guardia/bollullos-de-la-mitacion/">Bollullos de la Mitación</a></li>
+      <li><a href="/farmacias-de-guardia/bormujos/">Bormujos</a></li>
+      <li><a href="/farmacias-de-guardia/brenes/">Brenes</a></li>
+      <li><a href="/farmacias-de-guardia/camas/">Camas</a></li>
+      <li><a href="/farmacias-de-guardia/cantillana/">Cantillana</a></li>
+      <li><a href="/farmacias-de-guardia/carmona/">Carmona</a></li>
+      <li><a href="/farmacias-de-guardia/castilleja-de-la-cuesta/">Castilleja de la Cuesta</a></li>
+      <li><a href="/farmacias-de-guardia/cazalla-de-la-sierra/">Cazalla de la Sierra</a></li>
+      <li><a href="/farmacias-de-guardia/constantina/">Constantina</a></li>
+      <li><a href="/farmacias-de-guardia/coria-del-rio/">Coria del Río</a></li>
+      <li><a href="/farmacias-de-guardia/dos-hermanas/">Dos Hermanas</a></li>
+      <li><a href="/farmacias-de-guardia/ecija/">Écija</a></li>
+      <li><a href="/farmacias-de-guardia/el-cuervo/">El Cuervo</a></li>
+      <li><a href="/farmacias-de-guardia/el-viso-del-alcor/">El Viso del Alcor</a></li>
+      <li><a href="/farmacias-de-guardia/espartinas/">Espartinas</a></li>
+      <li><a href="/farmacias-de-guardia/estepa/">Estepa</a></li>
+      <li><a href="/farmacias-de-guardia/fuentes-de-andalucia/">Fuentes de Andalucía</a></li>
+      <li><a href="/farmacias-de-guardia/gelves/">Gelves</a></li>
+      <li><a href="/farmacias-de-guardia/gines/">Gines</a></li>
+      <li><a href="/farmacias-de-guardia/guillena/">Guillena</a></li>
+      <li><a href="/farmacias-de-guardia/la-algaba/">La Algaba</a></li>
+      <li><a href="/farmacias-de-guardia/la-puebla-de-cazalla/">La Puebla de Cazalla</a></li>
+      <li><a href="/farmacias-de-guardia/la-puebla-del-rio/">La Puebla del Río</a></li>
+      <li><a href="/farmacias-de-guardia/la-rinconada/">La Rinconada</a></li>
+      <li><a href="/farmacias-de-guardia/las-cabezas-de-san-juan/">Las Cabezas de San Juan</a></li>
+      <li><a href="/farmacias-de-guardia/lebrija/">Lebrija</a></li>
+      <li><a href="/farmacias-de-guardia/lora-del-rio/">Lora del Río</a></li>
+      <li><a href="/farmacias-de-guardia/los-palacios-y-villafranca/">Los Palacios y Villafranca</a></li>
+      <li><a href="/farmacias-de-guardia/mairena-del-alcor/">Mairena del Alcor</a></li>
+      <li><a href="/farmacias-de-guardia/mairena-del-aljarafe/">Mairena del Aljarafe</a></li>
+      <li><a href="/farmacias-de-guardia/marchena/">Marchena</a></li>
+      <li><a href="/farmacias-de-guardia/montellano/">Montellano</a></li>
+      <li><a href="/farmacias-de-guardia/moron-de-la-frontera/">Morón de la Frontera</a></li>
+      <li><a href="/farmacias-de-guardia/olivares/">Olivares</a></li>
+      <li><a href="/farmacias-de-guardia/osuna/">Osuna</a></li>
+      <li><a href="/farmacias-de-guardia/paradas/">Paradas</a></li>
+      <li><a href="/farmacias-de-guardia/pilas/">Pilas</a></li>
+      <li><a href="/farmacias-de-guardia/pruna/">Pruna</a></li>
+      <li><a href="/farmacias-de-guardia/san-juan-de-aznalfarache/">San Juan de Aznalfarache</a></li>
+      <li><a href="/farmacias-de-guardia/sanlucar-la-mayor/">Sanlúcar la Mayor</a></li>
+      <li><a href="/farmacias-de-guardia/santiponce/">Santiponce</a></li>
+      <li><a href="/farmacias-de-guardia/tocina/">Tocina</a></li>
+      <li><a href="/farmacias-de-guardia/tomares/">Tomares</a></li>
+      <li><a href="/farmacias-de-guardia/umbrete/">Umbrete</a></li>
+      <li><a href="/farmacias-de-guardia/utrera/">Utrera</a></li>
+      <li><a href="/farmacias-de-guardia/valencina-de-la-concepcion/">Valencina de la Concepción</a></li>
+      <li><a href="/farmacias-de-guardia/villanueva-del-rio-y-minas/">Villanueva del Río y Minas</a></li>
+      <li><a href="/farmacias-de-guardia/villaverde-del-rio/">Villaverde del Río</a></li>
+    </ul>
+  </nav>
+  <!-- /pueblos -->
 
   <p class="fg-pie">
     Están la capital y todos los pueblos de la provincia. Los turnos son los que publica el

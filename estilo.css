@@ -315,22 +315,50 @@ img { max-width: 100%; display: block; }
   margin: 0 auto 26px;
 }
 
+/* atajos: lo útil de hoy, debajo de los botones. Se tocan, así que no se
+   parecen a las señas de abajo, que solo informan: borde verde, letra más
+   gruesa y 44 px de alto. */
+.atajos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.hero a.atajo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--verde);
+  border-radius: var(--r-pill);
+  background: var(--superficie);
+  color: var(--texto);
+  font-size: var(--t-cuerpo);
+  font-weight: 600;
+  text-decoration: none;
+}
+.hero a.atajo:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .hero a.atajo:hover { text-decoration: none; filter: brightness(1.06); }
+}
+
 /* señas: sin registro / anónima / Android */
 .senas {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px 10px;
+  gap: 4px 18px;
   margin-top: 22px;
 }
+/* Texto, no píldoras (16-dic-2026): con los atajos encima, tres píldoras
+   más que no se tocan parecían botones y cargaban la cabecera. */
 .senas li {
   font-size: var(--t-etiqueta);
   color: var(--tenue);
-  border: 1px solid var(--borde);
-  border-radius: var(--r-pill);
-  padding: 4px 12px;
 }
+
 
 /* ---------- capturas ---------- */
 
@@ -910,6 +938,7 @@ footer span { margin: 0 8px; }
   border: 1px solid var(--borde); border-radius: var(--r-lg);
   background: var(--superficie);
 }
+.ubicacion-caja[hidden] { display: none; }
 .ubicacion-caja p { margin: 0; flex: 1 1 220px; font-size: var(--t-cuerpo); color: var(--apagado); }
 .btn-ubicacion {
   flex: 0 0 auto; min-height: 44px; padding: 0 18px;
@@ -1068,6 +1097,7 @@ footer span { margin: 0 8px; }
   .hero > h1 { animation-delay: 0.05s; }
   .hero > .claim { animation-delay: 0.11s; }
   .hero > .hero-acciones { animation-delay: 0.17s; }
+  .hero > .atajos { animation-delay: 0.2s; }
   .hero > .senas { animation-delay: 0.23s; }
 
   /* Las capturas, una detrás de otra. También sin script: están en la
