@@ -126,6 +126,7 @@ window.SeviLlegada = function (contenedor) {
    ['/farmacias-de-guardia/', 'Farmacias de guardia'],
    ['/tiendas-festivos/', '\u00bfAbren las tiendas?'],
    ['/gratis-hoy/', 'Gratis hoy'],
+   ['/gasolineras/', 'Gasolineras'],
    ['/cabalgata/', 'Cabalgata de Reyes', '2027-01-05T22:30:00+01:00'],
    ['/mapa/?modo=colaborar', 'A\u00f1adir o corregir sitios'],
    ['/', 'Inicio']].forEach(function (d) {
