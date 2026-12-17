@@ -136,7 +136,9 @@ test('los días son los mismos que en la app', { skip: !existsSync(APP) && 'sin 
   assert.deepEqual(C.FESTIVOS_COMUNES, mapa(trozo(dart, 'const _festivosComunes')));
   assert.deepEqual(C.NOMBRES_LOCALES_CAPITAL, mapa(trozo(dart, 'const _nombresLocalesCapital')));
   assert.deepEqual(C.APERTURAS_JUNTA, fechas(trozo(dart, 'const _aperturasJunta')));
-  assert.match(dart, /calendarioComercialHasta = DateTime\(2027, 12, 31\)/);
+  // Desde el 17-dic-2026 el calendario de la app va en `calendarioIncluido`
+  // (y en `app_config`); su fecha final es la de `hasta:`.
+  assert.match(trozo(dart, 'final calendarioIncluido', '\n);'), /hasta: DateTime\(2027, 12, 31\)/);
 
   const pueblos = readFileSync(PUEBLOS, 'utf8');
   assert.deepEqual(C.MUNICIPIOS, [...trozo(pueblos, 'const municipiosProvincia', '\n];').matchAll(/'([^']+)'/g)].map((m) => m[1]).slice(0));
