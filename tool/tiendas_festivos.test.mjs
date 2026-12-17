@@ -151,3 +151,26 @@ test('los días son los mismos que en la app', { skip: !existsSync(APP) && 'sin 
     .map((m) => [m[1], mapa(m[2])]));
   assert.deepEqual(C.PERMUTAS, perm);
 });
+
+// El calendario de Supabase (17-dic-2026): manda si no es más viejo.
+test('el calendario de Supabase se usa si es más nuevo, y no si es más viejo o está roto', () => {
+  const copia = JSON.parse(JSON.stringify({
+    actualizado: C.ACTUALIZADO, hasta: C.HASTA,
+    festivosComunes: C.FESTIVOS_COMUNES, nombresLocalesCapital: C.NOMBRES_LOCALES_CAPITAL,
+    aperturasJunta: C.APERTURAS_JUNTA, fiestasLocales: C.FIESTAS_LOCALES, permutas: C.PERMUTAS,
+  }));
+  assert.equal(C.diaComercial('2027-02-10'), null);
+
+  const vieja = { ...copia, actualizado: '2026-01-01', festivosComunes: { ...copia.festivosComunes, '2027-02-10': 'Prueba' } };
+  assert.equal(C.usarRemoto(JSON.stringify(vieja)), false);
+  assert.equal(C.usarRemoto('no es json'), false);
+  assert.equal(C.diaComercial('2027-02-10'), null);
+
+  const nueva = { ...vieja, actualizado: '2027-01-15' };
+  assert.equal(C.usarRemoto(JSON.stringify(nueva)), true);
+  assert.equal(C.diaComercial('2027-02-10').festivo, 'Prueba');
+
+  // Se deja como estaba para los demás tests.
+  assert.equal(C.usarRemoto(JSON.stringify(copia)), true);
+  assert.equal(C.diaComercial('2027-02-10'), null);
+});

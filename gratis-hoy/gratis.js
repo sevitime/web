@@ -78,7 +78,17 @@
     return DIAS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + MESES[d.getUTCMonth()];
   }
 
-  raiz.SeviGratis = { franjasDe, delDia, enCurso, horas, nombreDia, festivo, esHorarioDeVerano, diaIso, DIAS };
+  // Los de Supabase si son una guía válida y su `verificado` no es más
+  // viejo que el de los de aquí; si no, los de aquí.
+  function elegirDatos(locales, texto) {
+    let r = null;
+    try { r = texto ? JSON.parse(texto) : null; } catch (e) { r = null; }
+    const valido = r && typeof r.verificado === 'string' &&
+      Array.isArray(r.franjas) && r.franjas.length;
+    return valido && r.verificado >= locales.verificado ? r : locales;
+  }
+
+  raiz.SeviGratis = { elegirDatos, franjasDe, delDia, enCurso, horas, nombreDia, festivo, esHorarioDeVerano, diaIso, DIAS };
 
   // En la página: el recuadro de hoy.
   if (typeof document === 'undefined') return;
@@ -96,8 +106,16 @@
   const fila = document.querySelector('.gr-dia[data-dia="' + diaIso(raiz.SeviComercio.hoyEnSevilla(new Date())) + '"]');
   if (fila) fila.classList.add('gr-es-hoy');
 
-  fetch('/gratis-hoy/gratis.json')
-    .then((r) => r.json())
+  // La guía de Supabase (`app_config`, clave `gratis`, la misma que lee la
+  // app) si es válida y no más vieja que la de aquí; si no, gratis.json. Se
+  // espera también al calendario de Supabase: decide qué días son festivo.
+  const comercio = raiz.SeviComercio;
+  Promise.all([
+    fetch('/gratis-hoy/gratis.json').then((r) => r.json()),
+    comercio.leerConfig('gratis'),
+    comercio.cargarRemoto(),
+  ])
+    .then(([locales, remoto]) => elegirDatos(locales, remoto))
     .then((datos) => {
       const g = delDia(new Date(), datos);
       document.getElementById('gr-titulo').textContent =

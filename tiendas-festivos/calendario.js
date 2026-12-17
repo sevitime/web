@@ -11,7 +11,10 @@
 (function (raiz) {
   'use strict';
 
-  const HASTA = '2027-12-31';
+  let HASTA = '2027-12-31';
+  // Cuándo se revisaron los datos de aquí. Los de Supabase solo mandan si
+  // no son más viejos, igual que en la app (`calendarioIncluido`).
+  const ACTUALIZADO = '2026-12-17';
   const CAPITAL = 'Sevilla';
 
   // Nacionales y autonómicos: los de toda la provincia.
@@ -541,9 +544,65 @@
     };
   }
 
+  // Los datos de Supabase (17-dic-2026), los mismos que lee la app:
+  // `app_config`, clave `calendario_comercial`. Así un cambio del BOJA se
+  // corrige en un sitio y llega a las dos sin publicar nada. Lo de arriba
+  // es el respaldo: sin red, o si la fila está mal o es más vieja.
+  const API = 'https://kdqiwhvtovafugpcrumf.supabase.co/rest/v1/';
+  const KEY = 'sb_publishable_sBgKboeZMNaMLZWDekEW6A_1kG8JH8l';
+
+  // El valor de una clave de `app_config`, o null si no se puede.
+  function leerConfig(clave) {
+    if (typeof fetch === 'undefined') return Promise.resolve(null);
+    return fetch(API + 'app_config?select=value&enabled=eq.true&key=eq.' +
+        encodeURIComponent(clave), { headers: { apikey: KEY } })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((filas) => (filas[0] && filas[0].value) || null)
+      .catch(() => null);
+  }
+
+  // Se cambian por dentro y no se reasignan: lo exportado sigue apuntando
+  // a los mismos objetos.
+  function rellenar(destino, origen) {
+    Object.keys(destino).forEach((k) => { delete destino[k]; });
+    Object.assign(destino, origen);
+  }
+
+  // Pone el calendario de [texto] si es válido y no más viejo que el de
+  // aquí. Devuelve si lo ha puesto.
+  function usarRemoto(texto) {
+    let j;
+    try { j = JSON.parse(texto); } catch (e) { return false; }
+    const valido = j && typeof j.actualizado === 'string' && typeof j.hasta === 'string' &&
+      j.festivosComunes && Object.keys(j.festivosComunes).length &&
+      Array.isArray(j.aperturasJunta) && j.aperturasJunta.length &&
+      j.fiestasLocales && j.permutas;
+    if (!valido || j.actualizado < ACTUALIZADO) return false;
+    rellenar(FESTIVOS_COMUNES, j.festivosComunes);
+    rellenar(NOMBRES_LOCALES_CAPITAL, j.nombresLocalesCapital || {});
+    APERTURAS_JUNTA.splice(0, APERTURAS_JUNTA.length, ...j.aperturasJunta);
+    ES_APERTURA_JUNTA.clear();
+    j.aperturasJunta.forEach((d) => ES_APERTURA_JUNTA.add(d));
+    rellenar(FIESTAS_LOCALES, j.fiestasLocales);
+    rellenar(PERMUTAS, j.permutas);
+    HASTA = j.hasta;
+    return true;
+  }
+
+  // Una sola petición por página aunque lo pidan dos scripts.
+  let cargando = null;
+  function cargarRemoto() {
+    if (!cargando) {
+      cargando = leerConfig('calendario_comercial')
+        .then((t) => (t ? usarRemoto(t) : false));
+    }
+    return cargando;
+  }
+
   raiz.SeviComercio = {
     FESTIVOS_COMUNES, APERTURAS_JUNTA, MUNICIPIOS, FIESTAS_LOCALES, PERMUTAS, NOMBRES_LOCALES_CAPITAL,
-    HASTA, CAPITAL, diaComercial, avisoComercio, respuesta, respuestaProvincia, nombreDia, nombreDeLugar,
+    get HASTA() { return HASTA; }, ACTUALIZADO, usarRemoto, cargarRemoto, leerConfig,
+    CAPITAL, diaComercial, avisoComercio, respuesta, respuestaProvincia, nombreDia, nombreDeLugar,
     hoyEnSevilla, fiestasLocalesConocidas,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -70,3 +70,13 @@ test('los datos son los mismos que en la app', { skip: !existsSync(APP) && 'sin 
   const i = dart.indexOf("r'''\n") + 5;
   assert.equal(dart.slice(i, dart.indexOf("''';", i)), TEXTO);
 });
+
+// La guía de Supabase (17-dic-2026): manda si no es más vieja.
+test('la guía de Supabase se usa si es más nueva, y no si es más vieja o está rota', () => {
+  const nueva = { ...DATOS, verificado: '2027-03-01', fuente: 'Prueba' };
+  assert.equal(G.elegirDatos(DATOS, JSON.stringify(nueva)).fuente, 'Prueba');
+  const vieja = { ...nueva, verificado: '2026-01-01' };
+  assert.equal(G.elegirDatos(DATOS, JSON.stringify(vieja)), DATOS);
+  assert.equal(G.elegirDatos(DATOS, '{}'), DATOS);
+  assert.equal(G.elegirDatos(DATOS, null), DATOS);
+});
