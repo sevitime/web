@@ -28,7 +28,7 @@
 <script defer src="/nav.js?v=047a1341"></script>
 <script defer src="/auth.js?v=c7d7806f"></script>
 <script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
-<script defer src="/farmacias-de-guardia/farmacias.js?v=e0f6d7f6"></script>
+<script defer src="/farmacias-de-guardia/farmacias.js?v=6b8b27e8"></script>
 <style>
   .farmacias { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .farmacias .intro { margin: 0 0 4px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
@@ -131,9 +131,9 @@
   <p class="intro">La farmacia de guardia de Arahal que está abierta en este momento, con su teléfono y cómo llegar.</p>
 
   <div class="fg-pueblo" id="caja-pueblo" hidden>
-    <label for="pueblo">Tu pueblo</label>
+    <label for="pueblo">Tu municipio</label>
     <select id="pueblo">
-      <option value="">Elige tu pueblo</option>
+      <option value="">Elige tu municipio</option>
     </select>
   </div>
 
@@ -141,7 +141,7 @@
     <p>Con tu ubicación, la más cercana sale la primera.</p>
     <button class="btn-ubicacion" id="btn-ubicacion" type="button">Ver la más cercana</button>
   </div>
-  <p class="aviso-ubicacion" id="aviso-ubicacion" hidden>Sin tu ubicación salen las de tu pueblo. Puedes permitirla en el navegador y volver a intentarlo.</p>
+  <p class="aviso-ubicacion" id="aviso-ubicacion" hidden>Sin tu ubicación salen las de tu municipio. Puedes permitirla en el navegador y volver a intentarlo.</p>
 
   <p class="fg-estado" id="estado" role="status">Cargando las farmacias de guardia…</p>
 

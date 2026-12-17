@@ -53,7 +53,7 @@ test('sin pueblo: lo de la mayoría y dónde no es así', () => {
   const r = C.respuestaProvincia(sevilla('2026-12-08T12:00'));
   assert.equal(r.titulo, 'Hoy es festivo');
   assert.ok(r.texto.includes('En casi toda la provincia cierran'));
-  assert.ok(r.texto.endsWith('No es así en Sevilla capital: elige tu pueblo para verlo.'));
+  assert.ok(r.texto.endsWith('No es así en Sevilla capital: elige tu municipio para verlo.'));
   assert.deepEqual(C.respuestaProvincia(sevilla('2026-12-12T12:00')), {
     titulo: 'Mañana abren las tiendas',
     texto: 'Domingo de apertura. En toda la provincia pueden abrir los centros comerciales y las tiendas grandes.',

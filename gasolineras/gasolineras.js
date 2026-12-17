@@ -72,7 +72,7 @@
     }
     lista.replaceChildren();
     if (!posicion && !pueblo) {
-      estado.textContent = 'Elige tu pueblo o deja que veamos dónde estás.';
+      estado.textContent = 'Elige tu municipio o deja que veamos dónde estás.';
       return;
     }
     const r = G.ordenadas(todas, combustible, posicion

@@ -540,7 +540,7 @@
       titulo,
       texto: texto.replace('En toda la provincia', 'En casi toda la provincia')
         .replace('en toda la provincia', 'en casi toda la provincia') +
-        ' No es así en ' + donde + ': elige tu pueblo para verlo.',
+        ' No es así en ' + donde + ': elige tu municipio para verlo.',
     };
   }
 

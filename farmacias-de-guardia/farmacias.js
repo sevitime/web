@@ -153,7 +153,7 @@
     caja.hidden = false;
     const pueblo = select.value;
     if (!pueblo) {
-      aviso('¿Dónde estás? Elige tu pueblo o usa tu ubicación. Lo recordamos para la próxima vez.');
+      aviso('¿Dónde estás? Elige tu municipio o usa tu ubicación. Lo recordamos para la próxima vez.');
       return;
     }
     vistas = G.ordenar(abiertas.filter((f) => (f.municipio || 'Sevilla') === pueblo));
