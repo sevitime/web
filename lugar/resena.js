@@ -194,6 +194,11 @@
 
   async function enviar(rating, comentario, aviso, boton) {
     boton.disabled = true;
+    // Las normas y la edad, la primera vez: como en la app.
+    if (window.SeviNormas && !(await window.SeviNormas.asegurar())) {
+      boton.disabled = false;
+      return;
+    }
     aviso.textContent = 'Enviando…';
     if (fotosNuevas.length && window.SeviFotos) {
       const puede = await window.SeviFotos.asegurar();

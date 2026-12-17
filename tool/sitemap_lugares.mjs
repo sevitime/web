@@ -348,6 +348,10 @@ function cargarLugares() {
   const ctx = {
     console,
     fetch,
+    // lugares.js corta las descargas lentas con un AbortController.
+    AbortController,
+    setTimeout,
+    clearTimeout,
     localStorage: {
       getItem: (k) => (guardado.has(k) ? guardado.get(k) : null),
       setItem: (k, v) => guardado.set(k, String(v)),

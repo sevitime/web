@@ -459,6 +459,9 @@
   }
 
   async function asistir(e, voy, publico) {
+    // Las normas, la primera vez que se dice «Voy» (en la app, igual: van
+    // con la sesión del evento). Quitarse no las pide.
+    if (voy && window.SeviNormas && !(await window.SeviNormas.asegurar())) return;
     try {
       const { error } = await sb().rpc('fn_evento_asistir', {
         p_clave: claveEvento(e), p_nombre: e.nombre, p_lugar: e.lugar || null,
@@ -560,6 +563,11 @@
       const texto = area.value.trim();
       if (!texto) return;
       enviar.disabled = true;
+      // Las normas y la edad, la primera vez: como en la app.
+      if (window.SeviNormas && !(await window.SeviNormas.asegurar())) {
+        enviar.disabled = false;
+        return;
+      }
       let msg = 'Enviado. Se publicará cuando lo revisemos.';
       try {
         const { data, error } = await sb().rpc('fn_evento_comentar', {
