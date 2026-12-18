@@ -15,9 +15,11 @@
 //  * **Las obras van aparte y apagadas**: son muchas y duran meses; lo urgente
 //    (un accidente, un coche parado) no debe perderse entre ellas.
 //  * **Tocar algo en vivo enseña su ficha** y no abre «Añadir un sitio».
-//  * **Los trenes se deslizan** de la posición anterior a la nueva durante
-//    el intervalo, en vez de saltar (sin animación con «reducir movimiento»).
-//    Van, como mucho, 30 s por detrás de lo que dice Renfe.
+//  * **Lo que se mueve va aparte**, en `mapa/vivo-animado.js`: los trenes por
+//    su vía, la gente y los barcos (ambiente, no datos: el pie lo dice), los coches
+//    y la lluvia de Open-Meteo.
+//  * **Se abre en la ciudad, de cerca**, que es donde se ve movimiento; un
+//    botón aleja a toda la provincia.
 (function () {
   'use strict';
 
@@ -48,8 +50,12 @@
 
   // Cada botón lleva el mismo punto que su capa en el mapa (color y signo),
   // para saber qué es cada cosa sin leyenda aparte.
+  const AMBIENTE = '#6D4C41';
   const CAPAS = [
     { id: 'trenes', nombre: 'Trenes', encendida: true, color: RENFE },
+    { id: 'ambiente', nombre: 'Paseantes', encendida: true, color: AMBIENTE, signo: '☺' },
+    { id: 'vehiculos', nombre: 'Coches', encendida: true, color: '#546E7A', signo: '»' },
+    { id: 'lluvia', nombre: 'Lluvia', encendida: true, color: '#1E88E5', signo: '☂' },
     { id: 'incidencias', nombre: 'Tráfico', encendida: true, color: '#E53935', signo: '!' },
     { id: 'farmacias', nombre: 'Farmacias', encendida: true, color: FARMACIA, signo: '+' },
     { id: 'sevici', nombre: 'Sevici', encendida: true, color: SEVICI },
@@ -66,14 +72,13 @@
   let ultimoGesto = Date.now();
   let ultimaRespuesta = 0;
   let popup = null;
+  let sobreTren = false;
   // Lo nuestro: las filas tal cual y, aparte, lo que vale ahora.
   const propios = { farmacias: [], gasolineras: [], planes: [] };
   const ahora = { farmacias: [], gasolineras: [], planes: [] };
   let propiosCargados = 0;
-  // Trenes: id → { de, a } para deslizarlos.
-  const recorrido = {};
-  let inicioTramo = 0;
-  let animando = false;
+  const animado = window.SeviVivoAnimado;
+  const lluvia = window.SeviVivoLluvia;
   const encendidas = Object.fromEntries(CAPAS.map((c) => [c.id, c.encendida]));
 
   const oscuro = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -95,54 +100,6 @@
     return { type: 'FeatureCollection', features };
   }
 
-  function trenesGeo(d) {
-    const f = Math.min(1, (Date.now() - inicioTramo) / CADA_MS);
-    return coleccion((d.trenes || []).map((t) => {
-      const r = recorrido[t.id];
-      const lon = r ? r.de[0] + (r.a[0] - r.de[0]) * f : t.lon;
-      const lat = r ? r.de[1] + (r.a[1] - r.de[1]) * f : t.lat;
-      return punto(lon, lat, {
-        tipo: 'tren', linea: t.linea || 'Tren', retraso: t.retraso == null ? -1 : t.retraso,
-        parado: !!t.parado, cancelado: !!t.cancelado,
-      });
-    }));
-  }
-
-  /// Cada tren sale de donde se le ve ahora y va hacia su nueva posición.
-  function nuevoTramo(anteriores, nuevos) {
-    const visto = {};
-    const f = Math.min(1, (Date.now() - inicioTramo) / CADA_MS);
-    (anteriores || []).forEach((t) => {
-      const r = recorrido[t.id];
-      visto[t.id] = r ? [r.de[0] + (r.a[0] - r.de[0]) * f, r.de[1] + (r.a[1] - r.de[1]) * f] : [t.lon, t.lat];
-    });
-    Object.keys(recorrido).forEach((k) => delete recorrido[k]);
-    nuevos.forEach((t) => {
-      const de = visto[t.id];
-      // Más de 3 km de golpe no es un tren andando: es otro viaje o un dato
-      // nuevo; se pone directamente.
-      const lejos = de && Math.abs(de[0] - t.lon) + Math.abs(de[1] - t.lat) > 0.04;
-      recorrido[t.id] = { de: de && !lejos && !sinMovimiento() ? de : [t.lon, t.lat], a: [t.lon, t.lat] };
-    });
-    inicioTramo = Date.now();
-    if (!animando) animar();
-  }
-
-  let ultimoCuadro = 0;
-  function animar() {
-    if (!activo || !datos || Date.now() - inicioTramo >= CADA_MS || document.visibilityState !== 'visible') {
-      animando = false;
-      return;
-    }
-    animando = true;
-    // Diez cuadros por segundo bastan: un tren no corre tanto.
-    if (Date.now() - ultimoCuadro > 100 && map.getSource('vivo-trenes')) {
-      ultimoCuadro = Date.now();
-      map.getSource('vivo-trenes').setData(trenesGeo(datos));
-    }
-    requestAnimationFrame(animar);
-  }
-
   function propiosGeo() {
     return {
       farmacias: coleccion(ahora.farmacias.map((f, i) => punto(f.lon, f.lat, { tipo: 'farmacia', i }))),
@@ -154,7 +111,6 @@
   }
 
   function geojson(d) {
-    const trenes = trenesGeo(d);
     const trafico = (d.trafico || []).map((t) => punto(t.lon, t.lat, {
       tipo: 'trafico', clase: t.clase, titulo: t.titulo, detalle: t.detalle || '',
       carretera: t.carretera || '', km: t.km == null ? '' : String(t.km).replace('.', ','),
@@ -168,7 +124,6 @@
       tipo: 'sevici', i, bicis: e.bicis, vacia: e.bicis === 0 || !e.presta,
     }));
     return {
-      trenes,
       sevici: coleccion(sevici),
       incidencias: coleccion(trafico.filter((f) => f.properties.clase !== 'obras')),
       obras: coleccion(trafico.filter((f) => f.properties.clase === 'obras')),
@@ -180,12 +135,28 @@
 
   function montar() {
     if (activo && map && map.getLayer('sitios')) verSitios(false);
-    if (!activo || !map || !map.isStyleLoaded() || map.getSource('vivo-trenes')) return;
+    if (!activo || !map || !map.isStyleLoaded() || map.getSource('vivo-vias')) return;
     const borde = oscuro() ? '#0F1C1A' : '#ffffff';
     const texto = oscuro() ? '#E8F0EF' : '#1f2a29';
     const vacio = coleccion([]);
     FUENTES.forEach((c) => {
       map.addSource('vivo-' + c, { type: 'geojson', data: vacio });
+    });
+    // La vía de Cercanías, para que se vea por dónde van los trenes.
+    map.addLayer({
+      id: 'vivo-vias', type: 'line', source: 'vivo-vias',
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: {
+        'line-color': RENFE, 'line-opacity': oscuro() ? 0.5 : 0.35,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.5, 14, 3.5],
+      },
+    });
+    animado.cargarVias().then((v) => {
+      const f = map.getSource('vivo-vias');
+      if (!v || !f) return;
+      f.setData(coleccion(Object.values(v.lineas).map((c) => ({
+        type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: c },
+      }))));
     });
 
     map.addLayer({
@@ -221,9 +192,9 @@
     });
     // Sevici: azul; gris si no hay bici que coger. De cerca, cuántas hay.
     map.addLayer({
-      id: 'vivo-sevici', type: 'circle', source: 'vivo-sevici',
+      id: 'vivo-sevici', type: 'circle', source: 'vivo-sevici', minzoom: 11.5,
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 13, 6, 15, 10],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 11.5, 2, 13, 3.5, 14.5, 9, 16, 11],
         'circle-color': ['case', ['get', 'vacia'], VACIA, SEVICI],
         'circle-stroke-color': borde, 'circle-stroke-width': 1.5,
       },
@@ -264,14 +235,16 @@
     map.addLayer({
       id: 'vivo-farmacias', type: 'circle', source: 'vivo-farmacias',
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 6, 14, 10],
-        'circle-color': FARMACIA, 'circle-stroke-color': borde, 'circle-stroke-width': 2,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2.5, 12, 5, 14.5, 10],
+        'circle-color': FARMACIA, 'circle-stroke-color': borde,
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 13, 2],
       },
     });
     map.addLayer({
-      id: 'vivo-farmacias-cruz', type: 'symbol', source: 'vivo-farmacias',
+      id: 'vivo-farmacias-cruz', type: 'symbol', source: 'vivo-farmacias', minzoom: 12,
       layout: {
-        'text-field': '+', 'text-font': ['OpenSansRegular'], 'text-size': 15,
+        'text-field': '+', 'text-font': ['OpenSansRegular'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 12, 9, 14.5, 15],
         'text-allow-overlap': true, 'text-ignore-placement': true,
       },
       paint: { 'text-color': '#ffffff' },
@@ -292,33 +265,17 @@
       },
       paint: { 'text-color': '#ffffff' },
     });
-    // El tren: rojo de Renfe; con retraso de 5 min o más, aro ámbar.
-    map.addLayer({
-      id: 'vivo-trenes', type: 'circle', source: 'vivo-trenes',
-      paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 6, 13, 11],
-        'circle-color': ['case', ['get', 'cancelado'], '#757575', RENFE],
-        'circle-stroke-color': ['case', ['>=', ['get', 'retraso'], 5], '#FFB300', borde],
-        'circle-stroke-width': ['case', ['>=', ['get', 'retraso'], 5], 3.5, 2],
-      },
-    });
-    map.addLayer({
-      id: 'vivo-trenes-linea', type: 'symbol', source: 'vivo-trenes', minzoom: 9,
-      layout: {
-        'text-field': ['get', 'linea'], 'text-font': ['OpenSansRegular'],
-        'text-size': 11, 'text-anchor': 'bottom', 'text-offset': [0, -1.1],
-        'text-allow-overlap': true,
-      },
-      paint: { 'text-color': texto, 'text-halo-color': borde, 'text-halo-width': 1.6 },
-    });
     aplicarVisibilidad();
     pintar();
   }
 
-  const FUENTES = ['trenes', 'incidencias', 'farmacias', 'sevici', 'gasolineras', 'planes', 'obras', 'terremotos'];
+  const FUENTES = ['vias', 'incidencias', 'farmacias', 'sevici', 'gasolineras', 'planes', 'obras', 'terremotos'];
   // Cada botón y sus capas.
   const CAPAS_DE = {
-    trenes: ['vivo-trenes', 'vivo-trenes-linea'],
+    trenes: ['vivo-vias'],
+    ambiente: [],
+    vehiculos: [],
+    lluvia: [],
     incidencias: ['vivo-incidencias', 'vivo-incidencias-signo'],
     farmacias: ['vivo-farmacias', 'vivo-farmacias-cruz'],
     gasolineras: ['vivo-gasolineras', 'vivo-gasolineras-signo', 'vivo-gasolineras-precio'],
@@ -342,16 +299,30 @@
     SITIOS.forEach((id) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', si ? 'visible' : 'none'); });
   }
 
+  // Los límites de distritos y barrios, de cerca, solo son ruido morado.
+  function limites(si) {
+    if (map.getLayer('boundary')) map.setLayerZoomRange('boundary', 0, si ? 24 : 11.5);
+  }
+
   function aplicarVisibilidad() {
     const ver = (id, si) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', si ? 'visible' : 'none'); };
     verSitios(!activo);
+    limites(!activo);
     Object.keys(CAPAS_DE).forEach((c) => CAPAS_DE[c].forEach((id) => ver(id, encendidas[c])));
+    if (activo) animado.verCapas(Object.assign({}, encendidas));
   }
 
   function pintar() {
-    if (!map.getSource('vivo-trenes')) return;
+    if (!map.getSource('vivo-vias')) return;
     const g = Object.assign(datos ? geojson(datos) : {}, propiosGeo());
     Object.keys(g).forEach((c) => map.getSource('vivo-' + c).setData(g[c]));
+    if (datos) {
+      animado.ponerOndas(g.incidencias.features.map((f) => ({
+        punto: f.geometry.coordinates, color: f.properties.color, capa: 'incidencias', radio: 9,
+      })).concat(g.terremotos.features.map((f) => ({
+        punto: f.geometry.coordinates, color: '#8E24AA', capa: 'terremotos', radio: 10,
+      }))));
+    }
   }
 
   // --- Lo nuestro: farmacias, gasolineras y planes ------------------------
@@ -441,7 +412,9 @@
   chips.setAttribute('role', 'group');
   chips.setAttribute('aria-label', 'Qué enseñar');
   const pie = el('p', 'vivo-pie');
-  panel.append(cab, frase, avisos, chips, pie);
+  const alcance = el('button', 'vivo-alcance');
+  alcance.type = 'button';
+  panel.append(cab, frase, avisos, chips, alcance, pie);
 
   const botonesCapa = {};
   CAPAS.forEach((c) => {
@@ -494,8 +467,9 @@
     CAPAS.forEach((c) => {
       const b = botonesCapa[c.id];
       // Sevici cuenta bicis libres, no estaciones: es lo que se busca.
-      b.querySelector('.vivo-chip-texto').textContent = c.nombre + ' · ' + miles(cuantos(c.id)) +
-        (c.id === 'sevici' ? ' bicis' : '');
+      b.querySelector('.vivo-chip-texto').textContent = c.nombre + (c.id === 'ambiente' || c.id === 'vehiculos' ? ''
+        : c.id === 'lluvia' ? (lluvia.llueve() ? ' · ahora' : ' · no llueve')
+        : ' · ' + miles(cuantos(c.id)) + (c.id === 'sevici' ? ' bicis' : ''));
       b.setAttribute('aria-pressed', encendidas[c.id] ? 'true' : 'false');
     });
     if (!datos) return;
@@ -518,6 +492,7 @@
       ['AEMET', 'https://www.aemet.es/'],
       ['Sevici · JCDecaux', 'https://www.sevici.es/'],
       ['Colegios de Farmacéuticos', '/farmacias-de-guardia/'],
+      ['Open-Meteo', 'https://open-meteo.com/'],
       ['MITECO', 'https://geoportalgasolineras.es/'],
     ];
     pie.append(document.createTextNode('Actualizado ' + haceCuanto(ultimaRespuesta) + '. Datos de '));
@@ -530,6 +505,9 @@
       }
       pie.append(a, document.createTextNode(i === fuentes.length - 1 ? '.' : i === fuentes.length - 2 ? ' y ' : ', '));
     });
+    if ((encendidas.ambiente || encendidas.vehiculos) && !sinMovimiento()) {
+      pie.append(document.createTextNode(' La gente, los coches y los barcos son decoración, no datos.'));
+    }
   }
 
   // --- Ciclo --------------------------------------------------------------
@@ -541,13 +519,13 @@
     if (document.visibilityState === 'visible' && !quieto) {
       if (Date.now() - propiosCargados > PROPIOS_MS) await cargarPropios();
       calcularAhora();
+      lluvia.cargar().then(() => { if (activo) { pintarPanel(); animado.arrancar(); } });
       try {
         const r = await fetch(URL_EN_VIVO, { cache: 'no-store' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        const anteriores = datos && datos.trenes;
         datos = await r.json();
         ultimaRespuesta = Date.now();
-        nuevoTramo(anteriores, datos.trenes || []);
+        animado.ponerTrenes(datos.trenes || []);
         pintar();
       } catch (_) {
         pintar();
@@ -558,6 +536,28 @@
     temporizador = setTimeout(pedir, CADA_MS);
   }
 
+  // --- Encuadre: la ciudad o toda la provincia -----------------------------
+
+  const CIUDAD = [-5.9895, 37.3868];
+  const CERCA = 11;
+
+  function irA(provincia) {
+    // El centro, en el hueco que deja el panel (en el móvil, abajo).
+    const movil = window.innerWidth <= 600;
+    map.easeTo({
+      center: CIUDAD,
+      zoom: provincia ? 9.6 : 13.1,
+      offset: movil ? [0, (100 - panel.offsetHeight) / 2] : [0, 0],
+      duration: sinMovimiento() ? 0 : 900,
+    });
+  }
+
+  function pintarAlcance() {
+    alcance.textContent = map.getZoom() > CERCA ? 'Ver toda la provincia' : 'Acercar a la ciudad';
+  }
+
+  alcance.addEventListener('click', () => irA(map.getZoom() > CERCA));
+
   function encender() {
     if (activo) return;
     activo = true;
@@ -567,9 +567,13 @@
     pintarPanel();
     montar();
     pedir();
-    // Desde el barrio no se ven los trenes: se aleja lo justo para ver el
-    // área de Cercanías, salvo que ya se estuviera mirando de lejos.
-    if (map.getZoom() > 10.5) map.easeTo({ zoom: 10, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600 });
+    animado.encender(map, { puedeSeguir: () => Date.now() - ultimoGesto <= QUIETO_MS });
+    aplicarVisibilidad();
+    // El río, el centro y la vía de Santa Justa a la vez. Si ya se estaba
+    // mirando otro sitio (un pueblo), no se mueve de ahí.
+    const c = map.getCenter();
+    if (Math.hypot(c.lng - CIUDAD[0], c.lat - CIUDAD[1]) < 0.03) irA(false);
+    pintarAlcance();
     const url = new URL(location.href);
     url.searchParams.set('vivo', '1');
     history.replaceState(null, '', url);
@@ -578,9 +582,11 @@
   function apagar() {
     activo = false;
     clearTimeout(temporizador);
+    animado.apagar();
     if (popup) popup.remove();
     quitar();
     verSitios(true);
+    limites(true);
     panel.hidden = true;
     boton.hidden = false;
     boton.setAttribute('aria-pressed', 'false');
@@ -597,11 +603,15 @@
     window.addEventListener(ev, () => {
       const estabaQuieto = Date.now() - ultimoGesto > QUIETO_MS;
       ultimoGesto = Date.now();
-      if (activo && estabaQuieto) pedir();
+      if (activo && estabaQuieto) {
+        animado.arrancar();
+        pedir();
+      }
     }, { passive: true }));
   document.addEventListener('visibilitychange', () => {
-    if (activo && document.visibilityState === 'visible' && Date.now() - ultimaRespuesta > CADA_MS) pedir();
-    else if (activo && document.visibilityState === 'visible' && !animando) animar();
+    if (!activo || document.visibilityState !== 'visible') return;
+    animado.arrancar();
+    if (Date.now() - ultimaRespuesta > CADA_MS) pedir();
   });
 
   // --- Fichas -------------------------------------------------------------
@@ -624,6 +634,15 @@
       else if (p.retraso === 0) estado = 'A su hora';
       else estado = 'Sin dato de puntualidad';
       caja.appendChild(el('span', null, estado + (p.parado ? ' · en una estación' : ' · en marcha')));
+      if (!p.cancelado) {
+        const b = el('button', 'vivo-ficha-enlace vivo-seguir', 'Seguir este tren');
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          if (popup) popup.remove();
+          animado.seguir(p.id);
+        });
+        caja.appendChild(b);
+      }
     } else if (p.tipo === 'trafico') {
       caja.appendChild(el('strong', null, p.titulo + (p.carretera ? ' en la ' + p.carretera : '')));
       const lugar = [p.km ? 'km ' + p.km : '', p.municipio].filter(Boolean).join(' · ');
@@ -687,13 +706,22 @@
     return caja;
   }
 
-  const CAPAS_TOCABLES = ['vivo-trenes', 'vivo-incidencias', 'vivo-farmacias', 'vivo-sevici', 'vivo-gasolineras',
+  const CAPAS_TOCABLES = ['vivo-incidencias', 'vivo-farmacias', 'vivo-sevici', 'vivo-gasolineras',
     'vivo-planes', 'vivo-obras', 'vivo-terremotos'];
 
   /// Lo llama el clic del mapa antes que nada: si tocas algo en vivo, su
   /// ficha, y el clic no sigue (no abre «Añadir un sitio»).
   function alTocar(e) {
     if (!activo || !map) return false;
+    const tren = animado.trenEn(e.point, 18);
+    if (tren) {
+      const t = tren.dato;
+      abrirFicha(tren.lngLat, {
+        tipo: 'tren', id: t.id, linea: t.linea || 'Tren', retraso: t.retraso == null ? -1 : t.retraso,
+        parado: !!t.parado, cancelado: !!t.cancelado,
+      });
+      return true;
+    }
     const capas = CAPAS_TOCABLES.filter((id) => map.getLayer(id) &&
       map.getLayoutProperty(id, 'visibility') !== 'none');
     if (!capas.length) return false;
@@ -701,12 +729,16 @@
     const f = map.queryRenderedFeatures(
       [[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: capas })[0];
     if (!f) return false;
+    abrirFicha(f.geometry.coordinates, f.properties);
+    return true;
+  }
+
+  function abrirFicha(donde, props) {
     if (popup) popup.remove();
     popup = new maplibregl.Popup({ offset: 12, maxWidth: '280px' })
-      .setLngLat(f.geometry.coordinates)
-      .setDOMContent(ficha(f.properties))
+      .setLngLat(donde)
+      .setDOMContent(ficha(props))
       .addTo(map);
-    return true;
   }
 
   window.SeviVivo = { alTocar: alTocar };
@@ -716,6 +748,17 @@
     if (!map) return;
     document.body.append(boton, panel);
     map.on('styledata', montar);
+    // Al cambiar de tema, el último `styledata` puede llegar con el estilo a
+    // medias; en `idle` ya está entero. Solo si faltan las capas: `montar`
+    // toca el estilo, eso repinta, y repintar vuelve a dar `idle` sin fin.
+    map.on('idle', () => { if (activo && !map.getSource('vivo-vias')) montar(); });
+    map.on('zoomend', () => { if (activo) pintarAlcance(); });
+    map.on('mousemove', (e) => {
+      if (!activo) return;
+      const tren = !!animado.trenEn(e.point, 18);
+      if (tren !== sobreTren) map.getCanvas().style.cursor = tren ? 'pointer' : '';
+      sobreTren = tren;
+    });
     CAPAS_TOCABLES.forEach((id) => {
       map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });

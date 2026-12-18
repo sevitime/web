@@ -1083,3 +1083,18 @@ entradas al día sostenidas**: ahí se gana el primer puesto, o una pestaña.
 
 Y por eso tampoco se quitó el tiempo para hacerle sitio: se usa a diario,
 ocupa una línea y de él sale la frase del plan del día.
+
+## «En vivo» en el mapa (`mapa/en-vivo.js` y `mapa/vivo-animado.js`)
+
+- `en-vivo.js` pide los datos y lleva el panel, las capas y las fichas.
+  `vivo-animado.js` pinta lo que se mueve en un lienzo encima del mapa: trenes,
+  paseantes y barcos. **No animar con `setData`**: repinta el mapa entero.
+- **Son datos** los trenes (Renfe; entre aviso y aviso avanzan por la vía como
+  mucho 35 s) y la lluvia (`mapa/vivo-lluvia.js`, rejilla de Open-Meteo cada
+  15 min). **Son decoración** la gente, los coches y los barcos, y el pie del
+  panel lo dice: no quitar esa frase. Los coches frenan donde la DGT marca una
+  incidencia.
+- Se miraron librerías (deck.gl, mapbox-gl-rain-layer) y no compensan: pesan
+  más que todo esto junto o son para Mapbox.
+- `mapa/vias.json` (vías y dársena, de OpenStreetMap) lo genera
+  `tool/generar_vias.py`; solo hace falta repetirlo si cambia la red.

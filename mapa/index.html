@@ -47,7 +47,9 @@
 <script defer src="/mapa/estilo-mapa.js?v=5ea2d595"></script>
 <script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
 <script defer src="/gasolineras/logica.js?v=28d9e9fa"></script>
-<script defer src="/mapa/en-vivo.js?v=ccefdd65"></script>
+<script defer src="/mapa/vivo-lluvia.js?v=d29ca5b0"></script>
+<script defer src="/mapa/vivo-animado.js?v=4a622b35"></script>
+<script defer src="/mapa/en-vivo.js?v=a4d41b86"></script>
 <!-- Sin `defer` a propósito: el script de esta página va en línea y se
      ejecuta antes que los diferidos; necesita `SeviSugerir` ya disponible. -->
 <script src="/sugerir.js?v=fbf31424"></script>
@@ -416,7 +418,10 @@
   @media (prefers-reduced-motion: reduce) { .vivo-punto { animation: none; } }
   .vivo-panel {
     position: fixed; left: 12px; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); z-index: 30;
-    width: min(360px, calc(100vw - 24px)); max-height: 55vh; overflow-y: auto;
+    width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 130px); max-height: calc(100dvh - 130px); overflow-y: auto;
+    /* 0.999 a propósito: si el panel se desplaza por dentro, Chrome de
+       escritorio deja sin pintar el mapa que hay encima de él. */
+    opacity: 0.999;
     padding: 14px 16px; border: 1px solid var(--borde); border-radius: var(--r-lg);
     background: var(--superficie); color: var(--texto); box-shadow: var(--sombra-2);
   }
@@ -453,14 +458,24 @@
     background: color-mix(in srgb, var(--verde-solido) 14%, var(--superficie));
     border-color: var(--verde-solido); color: var(--texto);
   }
-  .vivo-pie { margin: 10px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); }
+  .vivo-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .vivo-alcance {
+    display: block; min-height: 36px; margin-top: 6px; padding: 0; border: 0; background: transparent;
+    color: var(--verde-claro); font: inherit; font-size: var(--t-etiqueta); font-weight: 700; cursor: pointer;
+  }
+  .vivo-alcance:focus-visible, .vivo-seguir:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  .vivo-ficha .vivo-seguir {
+    min-height: 36px; padding: 0; border: 0; background: transparent; font-family: inherit;
+    text-align: left; cursor: pointer;
+  }
+  .vivo-pie { margin: 4px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); }
   .vivo-pie a { color: var(--tenue); }
   .vivo-ficha { display: grid; gap: 2px; font-size: var(--t-cuerpo); color: var(--texto); }
   .vivo-ficha span { color: var(--apagado); font-size: var(--t-etiqueta); }
   .vivo-ficha .vivo-ficha-tenue { color: var(--tenue); }
   .vivo-ficha .vivo-ficha-enlace { margin-top: 4px; color: var(--verde-claro); font-weight: 700; font-size: var(--t-etiqueta); }
   @media (max-width: 600px) {
-    .vivo-panel { left: 8px; right: 8px; width: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+    .vivo-panel { left: 8px; right: 8px; width: auto; max-height: 55vh; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
     .vivo-frase { font-size: var(--t-cuerpo); margin: 6px 0 8px; }
     /* En el móvil los botones van en una fila que se desliza: el panel no se
        come medio mapa. */
