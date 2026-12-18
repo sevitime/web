@@ -37,6 +37,7 @@
 <script defer src="/cronologia/tira.js?v=ae0aa7f5"></script>
 <script defer src="/diario.js?v=a4876e15"></script>
 <script defer src="/explorar/tiempo.js?v=2f1eee15"></script>
+<script defer src="/explorar/atardecer.js?v=ea705d54"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -68,6 +69,73 @@
     font-size: var(--t-cuerpo);
   }
   .tiempo.abierto .tiempo-resumen { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+  /* El atardecer: la forma de la fila del tiempo, con el azulejo y la
+     cabecera de la hoja en los colores del cielo (#FFB74D, #FF7043,
+     #D81B60, los de la app). Lo demás, los colores de la web. */
+  .atardecer {
+    width: 100%; margin: 10px 0 0; padding: 12px 14px; cursor: pointer;
+    display: flex; align-items: flex-start; gap: 12px; text-align: left;
+    border: 1px solid rgba(255, 112, 67, 0.4); border-radius: var(--r-lg);
+    background: var(--superficie); color: var(--texto); font: inherit;
+  }
+  .atardecer:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  .atardecer-azulejo {
+    flex: 0 0 auto; width: 40px; height: 40px; border-radius: var(--r-sm);
+    display: grid; place-items: center; color: #fff;
+    background: linear-gradient(#FFB74D, #FF7043, #D81B60);
+  }
+  .atardecer-cuerpo { display: grid; gap: 3px; min-width: 0; }
+  .atardecer-titulo { font-size: var(--t-cuerpo); font-weight: 800; }
+  .atardecer-linea, .atardecer-detalle { font-size: var(--t-etiqueta); color: var(--apagado); }
+  .atardecer-linea { font-variant-numeric: tabular-nums; }
+  .atardecer-detalle { line-height: 1.35; }
+  .atardecer-bonito { color: #FFA270; }
+  .atardecer-despejado { color: #FFD54F; }
+  .atardecer-regular { color: var(--apagado); }
+  .atardecer-nublado { color: #90A4AE; }
+  @media (prefers-color-scheme: light) {
+    .atardecer-bonito { color: #D84315; }
+    .atardecer-despejado { color: #B26A00; }
+    .atardecer-nublado { color: #546E7A; }
+  }
+  .hoja-atardecer { max-height: 90vh; overflow-y: auto; outline: none; }
+  .atardecer-cabecera {
+    position: relative; overflow: hidden; padding: 20px; border-radius: var(--r-lg);
+    color: #fff; background: linear-gradient(135deg, #FFB74D, #FF7043, #D81B60);
+  }
+  .atardecer-sol { position: absolute; right: -6px; bottom: -18px; color: rgba(255, 255, 255, 0.22); }
+  .hoja .atardecer-cabecera h2 { margin: 0; color: #fff; display: grid; }
+  .atardecer-antes { font-size: var(--t-etiqueta); font-weight: 600; opacity: 0.9; }
+  .atardecer-grande { font-size: 44px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .atardecer-chapas { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .atardecer-chapa {
+    padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--t-etiqueta);
+    font-weight: 700; background: rgba(255, 255, 255, 0.26);
+  }
+  .atardecer-chapa.tenue { background: rgba(255, 255, 255, 0.16); }
+  .hoja > p.atardecer-explica { margin: 16px 0 14px; color: var(--texto); line-height: 1.4; }
+  .atardecer-nubes { display: grid; gap: 8px; }
+  .atardecer-capa { display: grid; grid-template-columns: 7em 1fr 3.2em; align-items: center; gap: 8px; }
+  .atardecer-capa-nombre { display: grid; font-size: var(--t-etiqueta); color: var(--apagado); }
+  .atardecer-capa-nombre strong { color: var(--texto); }
+  .atardecer-barra { height: 8px; border-radius: var(--r-pill); background: var(--borde); overflow: hidden; }
+  .atardecer-barra span { display: block; height: 100%; background: #FF7043; }
+  .atardecer-capa-valor { text-align: right; font-size: var(--t-etiqueta); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hoja > p.atardecer-dato { margin: 14px 0 0; font-size: var(--t-etiqueta); }
+  .atardecer-subtitulo { margin: 20px 0 6px; font-size: var(--t-item); font-weight: 800; color: var(--texto); }
+  .atardecer-miradores { list-style: none; margin: 0; padding: 0; }
+  .atardecer-mirador {
+    display: flex; align-items: center; gap: 12px; padding: 10px 4px; min-height: 48px;
+    border-radius: var(--r-sm); color: var(--texto); text-decoration: none;
+  }
+  .atardecer-mirador:hover { background: var(--gris-bg); }
+  .atardecer-mirador:focus-visible { outline: 3px solid var(--verde-claro); }
+  .atardecer-mirador-texto { display: grid; flex: 1 1 auto; min-width: 0; }
+  .atardecer-mirador-texto span { font-size: var(--t-etiqueta); color: var(--apagado); }
+  .atardecer-mirador-flecha { color: var(--tenue); font-size: 22px; }
+  .hoja > p.atardecer-pie { margin: 16px 0 4px; font-size: var(--t-etiqueta); color: var(--tenue); }
+  .atardecer-pie a { color: var(--tenue); }
 
   /* Farmacias de guardia: una fila con la forma de la del tiempo. Es lo que
      se busca con prisa (de noche, en domingo), así que va arriba y a un
@@ -357,6 +425,12 @@
        encuentra este hueco pone aquí la frase y deja las tarjetas de la
        curiosidad y el sitio del día en el suyo. -->
   <div id="hueco-plan"></div>
+
+  <!-- El atardecer (18-dic-2026), como la tarjeta de la app: a qué hora se
+       pone el sol y si pinta bonito. Solo de tres horas antes a veinte
+       minutos después; el resto del día el hueco se queda vacío. Va con el
+       tiempo porque sale de las nubes. Lo pinta `explorar/atardecer.js`. -->
+  <div id="hueco-atardecer"></div>
 
   <!-- Farmacias de guardia, a un toque desde la pantalla principal. Antes
        solo estaba en el pie de la portada y casi nadie la encontraba. -->
