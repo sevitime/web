@@ -11,7 +11,8 @@
 //    se corrigen sin saltos ni marcha atrás. Nunca se adelantan más de
 //    `MAX_ADELANTO_S` al último aviso.
 //  * **La gente, los coches y los barcos son ambiente, no datos**: el panel
-//    lo dice y se apagan con su botón. Los coches sí frenan donde la DGT
+//    lo dice. La gente y los coches van apagados de serie, porque
+//    ensuciaban el mapa, y tienen su botón. Los coches sí frenan donde la DGT
 //    marca una incidencia, y hay más o menos según la hora.
 //  * **La lluvia es un dato**: si llueve en lo que se mira, llueve, salen los
 //    paraguas y los coches van con luces.
@@ -760,8 +761,8 @@
       coches.forEach((x) => pintarCoche(x, t, mpp, luces));
     }
     if (!quieto()) ondas.forEach((o) => pintarOnda(o, t));
+    if (cerca && !quieto()) barcos.forEach((b) => pintarBarco(b, t, mpp));
     if (ver.ambiente && cerca && !quieto()) {
-      barcos.forEach((b) => pintarBarco(b, t, mpp));
       const h = segunZoom(13, 12, 16.5, 25);
       gente.forEach((g) => pintarPersona(g, t, h));
     }
@@ -791,8 +792,8 @@
         });
       }
     }
-    if (ver.ambiente && map.getZoom() >= ZOOM_GENTE) {
-      gente.forEach((g) => andar(g, dt, mpp));
+    if (map.getZoom() >= ZOOM_GENTE) {
+      if (ver.ambiente) gente.forEach((g) => andar(g, dt, mpp));
       barcos.forEach((b) => {
         b.s += b.sentido * b.paso * mpp * dt;
         if (b.s < 0 || b.s > rio.largo) {

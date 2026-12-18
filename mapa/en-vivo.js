@@ -53,8 +53,6 @@
   const AMBIENTE = '#6D4C41';
   const CAPAS = [
     { id: 'trenes', nombre: 'Trenes', encendida: true, color: RENFE },
-    { id: 'ambiente', nombre: 'Paseantes', encendida: true, color: AMBIENTE, signo: '☺' },
-    { id: 'vehiculos', nombre: 'Coches', encendida: true, color: '#546E7A', signo: '»' },
     { id: 'lluvia', nombre: 'Lluvia', encendida: true, color: '#1E88E5', signo: '☂' },
     { id: 'incidencias', nombre: 'Tráfico', encendida: true, color: '#E53935', signo: '!' },
     { id: 'farmacias', nombre: 'Farmacias', encendida: true, color: FARMACIA, signo: '+' },
@@ -63,6 +61,10 @@
     { id: 'gasolineras', nombre: 'Gasolineras', encendida: false, color: GASOLINERA, signo: '€' },
     { id: 'obras', nombre: 'Obras', encendida: false, color: '#90A4AE' },
     { id: 'terremotos', nombre: 'Terremotos', encendida: true, color: '#8E24AA', aro: true },
+    // Decoración, apagada de serie: con todo lo demás, ensuciaba el mapa
+    // (lo dijo Selu al verlo el 18-dic-2026).
+    { id: 'ambiente', nombre: 'Paseantes', encendida: false, color: AMBIENTE, signo: '☺' },
+    { id: 'vehiculos', nombre: 'Coches', encendida: false, color: '#546E7A', signo: '»' },
   ];
 
   let map = null;
@@ -505,8 +507,10 @@
       }
       pie.append(a, document.createTextNode(i === fuentes.length - 1 ? '.' : i === fuentes.length - 2 ? ' y ' : ', '));
     });
-    if ((encendidas.ambiente || encendidas.vehiculos) && !sinMovimiento()) {
-      pie.append(document.createTextNode(' La gente, los coches y los barcos son decoración, no datos.'));
+    if (!sinMovimiento()) {
+      const adorno = [encendidas.ambiente && 'la gente', encendidas.vehiculos && 'los coches', 'los barcos'].filter(Boolean);
+      const lista = adorno.length > 1 ? adorno.slice(0, -1).join(', ') + ' y ' + adorno[adorno.length - 1] : adorno[0];
+      pie.append(document.createTextNode(' ' + lista[0].toUpperCase() + lista.slice(1) + ' son decoración, no datos.'));
     }
   }
 

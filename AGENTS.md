@@ -1092,7 +1092,8 @@ ocupa una línea y de él sale la frase del plan del día.
 - **Son datos** los trenes (Renfe; entre aviso y aviso avanzan por la vía como
   mucho 35 s) y la lluvia (`mapa/vivo-lluvia.js`, rejilla de Open-Meteo cada
   15 min). **Son decoración** la gente, los coches y los barcos, y el pie del
-  panel lo dice: no quitar esa frase. Los coches frenan donde la DGT marca una
+  panel lo dice: no quitar esa frase. La gente y los coches van apagados de
+  serie (ensuciaban el mapa). Los coches frenan donde la DGT marca una
   incidencia.
 - Se miraron librerías (deck.gl, mapbox-gl-rain-layer) y no compensan: pesan
   más que todo esto junto o son para Mapbox.
