@@ -20,11 +20,11 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=91cee065">
+<link rel="stylesheet" href="/estilo.css?v=deecb0c7">
 <script defer src="/nav.js?v=047a1341"></script>
-<script defer src="/lugares.js?v=dce17dd5"></script>
+<script defer src="/lugares.js?v=751439c8"></script>
 <script defer src="/auth.js?v=c7d7806f"></script>
-<script defer src="/guardados/guardados.js?v=5c0ecd01"></script>
+<script defer src="/guardados/guardados.js?v=5c42a09a"></script>
 <style>
   .guardados { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .guardados h1 {
@@ -71,6 +71,28 @@
   .g-quitar:hover { color: var(--error); background: var(--gris-bg); }
   .g-quitar:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
   .g-aviso { position: absolute; right: 56px; bottom: 4px; font-size: var(--t-etiqueta); color: var(--error); }
+
+  .g-herramientas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .g-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+  .g-cabecera > p { margin: 0; }
+  .g-mapa-boton { flex: 0 0 auto; color: var(--verde-claro); font-weight: 600; }
+  .g-orden-aviso { margin: 0 0 12px; font-size: var(--t-etiqueta); color: var(--apagado); }
+  .g-orden-aviso:empty { display: none; }
+  #mapa-guardados {
+    height: 46vh; min-height: 280px; max-height: 440px; margin: 0 0 14px;
+    border: 1px solid var(--borde); border-radius: var(--r-lg); overflow: hidden;
+  }
+  .g-herramientas[hidden], .g-mapa-boton[hidden], #mapa-guardados[hidden] { display: none; }
+  .g-marca {
+    width: 34px; height: 34px; padding: 0; border: 2px solid #fff; border-radius: 50%;
+    display: grid; place-items: center; font-size: 16px; line-height: 1; cursor: pointer;
+  }
+  .g-marca:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  .maplibregl-popup-content { background: var(--superficie) !important; border: 1px solid var(--borde); border-radius: var(--r-sm); }
+  .maplibregl-popup-tip { border-top-color: var(--superficie) !important; border-bottom-color: var(--superficie) !important; }
+  .maplibregl-popup-close-button { color: var(--apagado); }
+  .g-popup { display: grid; gap: 4px; padding: 2px 14px 2px 2px; font-size: var(--t-cuerpo); color: var(--texto); }
+  .g-popup a { color: var(--verde-claro); font-weight: 600; }
 
   .g-vacio {
     list-style: none; border: 1px solid var(--borde); border-radius: var(--r-lg);
@@ -143,9 +165,16 @@
 </header>
 
 <main class="guardados" id="contenido" tabindex="-1">
-  <p class="resumen" id="resumen" aria-live="polite"></p>
+  <div class="g-cabecera">
+    <p class="resumen" id="resumen" aria-live="polite"></p>
+    <button class="chip g-mapa-boton" id="btn-mapa" type="button" aria-controls="mapa-guardados" aria-expanded="false" hidden>Ver en el mapa</button>
+  </div>
 
   <div class="pestanas" id="pestanas" role="group" aria-label="Qué guardados ver"></div>
+
+  <div class="g-herramientas" id="herramientas" role="group" aria-label="En qué orden" hidden></div>
+  <p class="g-orden-aviso" id="aviso" role="status"></p>
+  <div id="mapa-guardados" hidden></div>
 
   <ul class="g-lista" id="lista" aria-busy="true">
     <li class="hueso" aria-hidden="true"></li>

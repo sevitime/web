@@ -26,16 +26,19 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=91cee065">
+<link rel="stylesheet" href="/estilo.css?v=deecb0c7">
 <script defer src="/nav.js?v=047a1341"></script>
-<script defer src="/lugares.js?v=dce17dd5"></script>
+<script defer src="/lugares.js?v=751439c8"></script>
 <script defer src="/auth.js?v=c7d7806f"></script>
 <script defer src="/sugerir.js?v=fbf31424"></script>
 <script defer src="/pasaporte/sellos.js?v=7614df0c"></script>
-<script defer src="/explorar/explorar.js?v=a293c776"></script>
+<script defer src="/transporte/paradas.js?v=76197334"></script>
+<script defer src="/explorar/tu-parada.js?v=12f6686b"></script>
+<script defer src="/explorar/ficha-destacado.js?v=4b47e76a"></script>
+<script defer src="/diario.js?v=aeb1eaa8"></script>
+<script defer src="/explorar/explorar.js?v=1b7e0f9f"></script>
 <script defer src="/cronologia/comun.js?v=7ab6b751"></script>
 <script defer src="/cronologia/tira.js?v=ae0aa7f5"></script>
-<script defer src="/diario.js?v=a4876e15"></script>
 <script defer src="/explorar/tiempo.js?v=2f1eee15"></script>
 <script defer src="/explorar/atardecer.js?v=ea705d54"></script>
 <script type="application/ld+json">
@@ -435,6 +438,10 @@
        encuentra este hueco pone aquí la frase y deja las tarjetas de la
        curiosidad y el sitio del día en el suyo. -->
   <div id="hueco-plan"></div>
+
+  <!-- Tu parada (19-dic-2026), como en la app: solo para quien ha marcado
+       alguna con la estrella en /transporte/. `explorar/tu-parada.js`. -->
+  <div id="hueco-parada"></div>
 
   <!-- El atardecer (18-dic-2026), como la tarjeta de la app: a qué hora se
        pone el sol y si pinta bonito. Solo de tres horas antes a veinte

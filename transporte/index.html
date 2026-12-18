@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Transporte en Sevilla — SeviTime</title>
-<meta name="description" content="La parada de Tussam, la estación de metro y la de Sevici que tienes más cerca, con las líneas y las bicis libres.">
+<meta name="description" content="La parada de Tussam, la estación de metro y la de Sevici que tienes más cerca, con cuándo sale lo siguiente y las bicis libres.">
 <link rel="canonical" href="https://sevitime.com/transporte/">
 <meta name="theme-color" content="#0F1C1A" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F2F7F6" media="(prefers-color-scheme: light)">
@@ -18,10 +18,11 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=91cee065">
+<link rel="stylesheet" href="/estilo.css?v=deecb0c7">
 <script defer src="/nav.js?v=047a1341"></script>
 <script defer src="/auth.js?v=c7d7806f"></script>
-<script defer src="/transporte/transporte.js?v=5c1cf87b"></script>
+<script defer src="/transporte/paradas.js?v=76197334"></script>
+<script defer src="/transporte/transporte.js?v=6640f8ce"></script>
 <style>
   .transporte { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .transporte h1 {
@@ -47,12 +48,42 @@
   .t-detalle { font-size: var(--t-etiqueta); color: var(--apagado); }
   .t-dist { flex: 0 0 auto; font-size: var(--t-cuerpo); font-weight: 700; color: var(--verde-claro); }
   .t-lineas { display: flex; flex-wrap: wrap; gap: 5px; }
-  /* El número de línea va sobre su color oficial, y en blanco: son los
+  /* El número de línea va sobre su color oficial, en blanco o en negro según se lea (`textoSobre`): son los
      colores de Tussam y no se tocan. */
   .t-linea {
     min-width: 30px; padding: 2px 7px; border-radius: 6px;
     color: #fff; font-size: var(--t-etiqueta); font-weight: 700; text-align: center;
   }
+  .con-salidas { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 8px; }
+  .con-salidas .t-estrella { grid-column: 3; }
+  .t-salidas { grid-column: 1 / -1; display: grid; gap: 6px; min-width: 0; }
+  #tus-paradas { scroll-margin-top: 16px; }
+  .t-estrella {
+    flex: 0 0 auto; width: 44px; height: 44px; margin: -10px -10px -10px -6px; padding: 0;
+    border: none; border-radius: 50%; background: transparent; color: var(--tenue);
+    font-size: 24px; line-height: 1; cursor: pointer;
+  }
+  .t-estrella.marcada { color: var(--dorado-texto); }
+  .t-estrella:focus-visible, .t-mas:focus-visible, .t-pista button:focus-visible {
+    outline: 3px solid var(--verde-claro); outline-offset: 2px;
+  }
+  .t-mas {
+    justify-self: start; min-height: 44px; margin: -6px 0; padding: 0; border: none;
+    background: transparent; color: var(--verde-claro); font: inherit;
+    font-size: var(--t-etiqueta); font-weight: 700; cursor: pointer;
+  }
+  .t-pista {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 20px; padding: 4px 4px 4px 14px;
+    border-radius: var(--r-lg); background: var(--gris-bg); color: var(--texto);
+  }
+  .t-pista[hidden] { display: none; }
+  .t-pista > span { color: var(--dorado-texto); font-size: 20px; }
+  .t-pista p { flex: 1 1 auto; margin: 0; padding: 8px 0; font-size: var(--t-cuerpo); }
+  .t-pista button {
+    flex: 0 0 auto; width: 44px; height: 44px; border: none; border-radius: 50%;
+    background: transparent; color: var(--apagado); font-size: 22px; cursor: pointer;
+  }
+  .t-nota { margin: 0; font-size: var(--t-etiqueta); color: var(--tenue); }
   .t-nada { margin: 0; font-size: var(--t-cuerpo); color: var(--tenue); }
 </style>
 </head>
@@ -103,14 +134,26 @@
 
 <main class="transporte" id="contenido" tabindex="-1">
 
+  <!-- Las que se han marcado con la estrella (19-dic-2026). Van antes de pedir
+       la ubicación porque no la necesitan. -->
+  <div id="tus-paradas"></div>
+
   <div class="ubicacion-caja" id="ubicacion-caja">
-    <p>Para esto hace falta saber dónde estás: todo lo que enseña esta página es «lo que tengo cerca».</p>
+    <p>Dinos dónde estás y te enseñamos las paradas que tienes cerca y cuándo sale lo siguiente.</p>
     <button class="btn-ubicacion" id="btn-ubicacion" type="button">Ver lo que tengo cerca</button>
   </div>
 
   <p class="t-estado" id="estado" role="status" hidden></p>
 
+  <div class="t-pista" id="pista-estrella" hidden>
+    <span aria-hidden="true">★</span>
+    <p>Marca tu parada con la estrella y verás sus salidas nada más entrar en Explorar.</p>
+    <button type="button" id="pista-cerrar" aria-label="Cerrar">×</button>
+  </div>
+
   <div id="secciones"></div>
+
+  <p class="t-nota" id="nota-horario" hidden>Las horas de Tussam, metro y Cercanías son las del horario publicado, no en directo.</p>
 </main>
 
 <footer>

@@ -131,6 +131,7 @@
         }
         estado.origen = punto;
         estado.ubicacionReal = true;
+        avisar('sevi:ubicacion', estado.origen);
         estado.orden = 'distancia';
         estado.visibles = POR_TANDA;
         $('orden').value = 'distancia';
@@ -167,6 +168,12 @@
   // donde está. Se guarda aquí, no en el servidor.
   function guardarPermiso() {
     try { localStorage.setItem('sevi-ubicacion-ok', '1'); } catch (_) { /* sin almacenamiento */ }
+  }
+
+  // Para las tarjetas de arriba, que van en su propio fichero: la ubicación y
+  // los sitios ya los tiene esta página, no hay que pedirlos otra vez.
+  function avisar(nombre, detalle) {
+    document.dispatchEvent(new CustomEvent(nombre, { detail: detalle }));
   }
 
   function yaDioPermiso() {
@@ -279,6 +286,7 @@
         }
         estado.origen = punto;
         estado.ubicacionReal = true;
+        avisar('sevi:ubicacion', estado.origen);
         guardarPermiso();
         $('ubicacion-caja').hidden = true;
         avisoUbicacion.hidden = true;
@@ -756,6 +764,7 @@
         if (L.metros(punto, L.SEVILLA) > LEJOS) return;
         estado.origen = punto;
         estado.ubicacionReal = true;
+        avisar('sevi:ubicacion', estado.origen);
         estado.orden = 'distancia';
         $('orden').value = 'distancia';
         pintar();
@@ -768,6 +777,7 @@
   Promise.all([L.cargar(), cargarNotas()])
     .then(([sitios, notas]) => {
       estado.sitios = sitios;
+      avisar('sevi:sitios', sitios);
       estado.notas = notas;
       pintar();
     })

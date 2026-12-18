@@ -2024,3 +2024,36 @@ dialog.aceptacion-fotos::backdrop { background: rgba(0, 0, 0, 0.55); }
 @media (prefers-reduced-motion: reduce) {
   .late-ahora { animation: none; }
 }
+
+.diario-ficha { display: inline-block; margin-top: 8px; font-size: var(--t-cuerpo); }
+
+/* Cuándo sale lo siguiente: en /transporte/ y en «Tu parada» de /explorar/
+   (`filaLinea` de transporte/paradas.js). El número va sobre el color oficial
+   de la línea, en blanco. */
+.salida { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: var(--t-cuerpo); }
+.salida-linea {
+  flex: 0 0 auto; min-width: 34px; padding: 2px 7px; border-radius: 6px;
+  color: #fff; font-size: var(--t-etiqueta); font-weight: 700; text-align: center;
+}
+.salida-destino {
+  flex: 1 1 auto; min-width: 0; color: var(--apagado);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.salida-hora {
+  flex: 0 0 auto; color: var(--texto); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+
+.tu-parada {
+  display: grid; gap: 8px; margin: 10px 0 0; padding: 12px 14px;
+  border: 1px solid var(--borde); border-radius: var(--r-lg);
+  background: var(--superficie); color: var(--texto); text-decoration: none;
+}
+.tu-parada:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+.tu-parada-cab { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tu-parada-estrella { flex: 0 0 auto; color: var(--dorado-texto); font-size: 18px; line-height: 1; }
+.tu-parada-nombre {
+  flex: 1 1 auto; min-width: 0; font-size: var(--t-cuerpo);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tu-parada-dist, .tu-parada-nada { flex: 0 0 auto; font-size: var(--t-etiqueta); color: var(--apagado); }
+.tu-parada-espera { --hueso-alto: 112px; margin-top: 10px; }

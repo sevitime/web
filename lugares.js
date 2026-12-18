@@ -848,6 +848,10 @@ const CATEGORIAS_LUGARES = {
       // 19-nov-2026 (campo suelto, no etiqueta de OSM). Lo mismo que lee la
       // lupa de la app: con toda la provincia hay veinte «Bar Manolo».
       municipio: e.municipio || null,
+      // Cómo se llama también. Solo para reconocer el lugar destacado del día
+      // (`explorar/ficha-destacado.js`): no se enseña.
+      otrosNombres: [t.alt_name, t.old_name].filter(Boolean).join(';').split(';')
+        .map((n) => n.trim()).filter(Boolean),
       // Si OpenStreetMap lo enlaza con Wikipedia o Wikidata. No se enseña:
       // sirve para saber qué sitios son conocidos (`ordenarSinUbicacion`).
       conArticulo: !!(t.wikipedia || t.wikidata),

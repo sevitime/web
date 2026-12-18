@@ -52,6 +52,10 @@
   const $ = (id) => document.getElementById(id);
   let usuario = null;
   let activa = PESTANAS[0].id;
+  let orden = 'recientes';
+  let punto = null;    // dónde está quien mira, si lo ha dicho
+  let mapa = null;     // { map, marcas } cuando se ha abierto
+  let mapaAbierto = false;
   const listas = {};   // id de pestaña -> filas, o null si no se ha pedido
 
   function el(tag, clase, texto) {
@@ -109,6 +113,198 @@
     }
   }
 
+  // --- Orden y mapa (19-dic-2026), como `GuardadosScreen` en la app ----------
+
+  // Con menos no hay nada que ordenar.
+  const MINIMO_PARA_ORDENAR = 4;
+
+  const ORDENES = [
+    { id: 'cerca', etiqueta: 'Más cerca' },
+    { id: 'nombre', etiqueta: 'Por nombre' },
+    { id: 'recientes', etiqueta: 'Recientes' },
+  ];
+
+  function coordenadas(fila) {
+    const s = fila.place_json || {};
+    let lat = Number(s.lat);
+    let lon = Number(s.lon);
+    if (s.lat == null || s.lon == null || !isFinite(lat) || !isFinite(lon)) {
+      // Los guardados más viejos no las llevan dentro, pero la clave sí.
+      const partes = String(fila.place_key || '').split('_').map(Number);
+      lat = partes[0];
+      lon = partes[1];
+    }
+    return isFinite(lat) && isFinite(lon) ? { lat: lat, lon: lon } : null;
+  }
+
+  function nombreDe(fila) {
+    return (fila.place_json && fila.place_json.name) || fila.place_name || 'Un sitio';
+  }
+
+  function distancia(fila) {
+    const c = coordenadas(fila);
+    return punto && c && window.sevitimeLugares
+      ? window.sevitimeLugares.metros(punto, c) : Infinity;
+  }
+
+  function ordenadas(filas) {
+    if (orden === 'nombre') {
+      return filas.slice().sort(function (a, b) {
+        return nombreDe(a).localeCompare(nombreDe(b), 'es');
+      });
+    }
+    if (orden === 'cerca' && punto) {
+      return filas.slice().sort(function (a, b) {
+        const x = distancia(a);
+        const y = distancia(b);
+        return x === y ? 0 : x - y;
+      });
+    }
+    return filas;
+  }
+
+  function ubicar(alFallar) {
+    if (!navigator.geolocation) { alFallar(); return; }
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        punto = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+        orden = 'cerca';
+        // La misma marca que Explorar: quien ya ha dicho que sí no tiene que
+        // volver a pulsar.
+        try { localStorage.setItem('sevi-ubicacion-ok', '1'); } catch (_) {}
+        pintar();
+      },
+      alFallar,
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  }
+
+  function elegirOrden(id) {
+    $('aviso').textContent = '';
+    if (id === 'cerca' && !punto) {
+      $('aviso').textContent = 'Buscando tu ubicación…';
+      ubicar(function () {
+        $('aviso').textContent = 'Sin tu ubicación no podemos ordenar por cercanía.';
+      });
+      return;
+    }
+    orden = id;
+    pintar();
+  }
+
+  function pintarHerramientas(filas) {
+    const caja = $('herramientas');
+    caja.textContent = '';
+    if (!usuario || !filas || !filas.length) {
+      caja.hidden = true;
+      $('btn-mapa').hidden = true;
+      $('mapa-guardados').hidden = true;
+      return;
+    }
+    caja.hidden = filas.length < MINIMO_PARA_ORDENAR;
+    if (filas.length >= MINIMO_PARA_ORDENAR) {
+      ORDENES.forEach(function (o) {
+        const b = el('button', 'chip' + (o.id === orden ? ' seleccionado' : ''), o.etiqueta);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', o.id === orden ? 'true' : 'false');
+        b.addEventListener('click', function () { elegirOrden(o.id); });
+        caja.appendChild(b);
+      });
+    }
+    const m = $('btn-mapa');
+    m.hidden = false;
+    m.textContent = mapaAbierto ? 'Ocultar el mapa' : 'Ver en el mapa';
+    m.setAttribute('aria-expanded', mapaAbierto ? 'true' : 'false');
+    $('mapa-guardados').hidden = !mapaAbierto;
+    if (mapaAbierto) pintarMapa(filas);
+  }
+
+  // Las librerías del mapa pesan más que el resto de la página: se piden la
+  // primera vez que se abre, no a todo el mundo.
+  let librerias = null;
+  function cargarLibrerias() {
+    if (!librerias) {
+      const hoja = document.createElement('link');
+      hoja.rel = 'stylesheet';
+      hoja.href = '/libs/maplibre-gl.css';
+      document.head.appendChild(hoja);
+      librerias = ['/libs/maplibre-gl.js', '/libs/pmtiles.js', '/mapa/estilo-mapa.js']
+        .reduce(function (antes, src) {
+          return antes.then(function () {
+            return new Promise(function (bien, mal) {
+              const s = document.createElement('script');
+              s.src = src;
+              s.onload = bien;
+              s.onerror = mal;
+              document.head.appendChild(s);
+            });
+          });
+        }, Promise.resolve());
+      librerias.catch(function () { librerias = null; });
+    }
+    return librerias;
+  }
+
+  async function pintarMapa(filas) {
+    try {
+      await cargarLibrerias();
+    } catch (_) {
+      $('aviso').textContent = 'No se ha podido cargar el mapa.';
+      return;
+    }
+    if (!mapaAbierto) return;
+    if (!mapa) {
+      usarProtocoloTeselas();
+      const oscuro = window.matchMedia('(prefers-color-scheme: dark)');
+      const map = new maplibregl.Map({
+        container: 'mapa-guardados',
+        style: sevitimeEstiloMapa(oscuro.matches),
+        center: [-5.9925, 37.3886],
+        zoom: 12,
+        maxBounds: SEVITIME_PROVINCIA_BOUNDS,
+        attributionControl: true,
+        // Quieto para la rueda: está en una página que se desplaza.
+        scrollZoom: false,
+      });
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      vigilarTeselas(map);
+      oscuro.addEventListener('change', function (e) {
+        map.setStyle(sevitimeEstiloMapa(e.matches));
+      });
+      mapa = { map: map, marcas: [], claves: '' };
+    }
+    mapa.map.resize();
+    // Cambiar el orden de la lista no mueve el mapa; cambiar de lista, sí.
+    const claves = filas.map(function (f) { return f.place_key; }).sort().join();
+    if (claves === mapa.claves) return;
+    mapa.claves = claves;
+    mapa.marcas.forEach(function (m) { m.remove(); });
+    const limites = new maplibregl.LngLatBounds();
+    mapa.marcas = filas.map(function (fila) {
+      const c = coordenadas(fila);
+      if (!c) return null;
+      limites.extend([c.lon, c.lat]);
+      const info = infoDelTipo((fila.place_json || {}).tipo);
+      const b = el('button', 'g-marca', info.emoji);
+      b.type = 'button';
+      b.style.background = info.color;
+      const dentro = el('div', 'g-popup');
+      dentro.appendChild(el('strong', null, nombreDe(fila)));
+      const a = el('a', null, 'Ver su ficha');
+      a.href = '/lugar/?k=' + encodeURIComponent(fila.place_key);
+      dentro.appendChild(a);
+      const marca = new maplibregl.Marker({ element: b })
+        .setLngLat([c.lon, c.lat])
+        .setPopup(new maplibregl.Popup({ offset: 20, maxWidth: '240px' }).setDOMContent(dentro))
+        .addTo(mapa.map);
+      // Después de ponerla: MapLibre le escribe «Map marker» a todas.
+      b.setAttribute('aria-label', nombreDe(fila));
+      return marca;
+    }).filter(Boolean);
+    if (!limites.isEmpty()) {
+      mapa.map.fitBounds(limites, { padding: 48, maxZoom: 15, animate: false });
+    }
+  }
+
   // --- Pintado -------------------------------------------------------------
 
   // El emoji y la etiqueta del tipo salen de `lugares.js`, que es el mismo
@@ -145,7 +341,11 @@
     const meta = el('span', 'g-meta');
     meta.appendChild(el('span', null, info.label));
     const fecha = cuando(fila[p.fecha]);
-    if (fecha) {
+    const lejos = distancia(fila);
+    if (isFinite(lejos)) {
+      meta.appendChild(el('span', 'g-punto', '·'));
+      meta.appendChild(el('span', null, window.sevitimeLugares.formatDist(lejos)));
+    } else if (fecha) {
       meta.appendChild(el('span', 'g-punto', '·'));
       meta.appendChild(el('span', null, (p.id === 'visitas' ? 'Fuiste el ' : 'Guardado el ') + fecha));
     }
@@ -188,6 +388,8 @@
     const lista = $('lista');
     lista.textContent = '';
     lista.removeAttribute('aria-busy');
+    $('aviso').textContent = '';
+    pintarHerramientas(listas[activa]);
 
     if (!usuario) {
       $('resumen').textContent = '';
@@ -232,7 +434,7 @@
       return;
     }
 
-    filas.forEach(function (fila) { lista.appendChild(tarjeta(p, fila)); });
+    ordenadas(filas).forEach(function (fila) { lista.appendChild(tarjeta(p, fila)); });
   }
 
   // --- Arranque ------------------------------------------------------------
@@ -256,7 +458,17 @@
     const resultados = await Promise.all(PESTANAS.map(cargar));
     PESTANAS.forEach(function (p, i) { listas[p.id] = resultados[i]; });
     pintar();
+    // Quien ya dio permiso en Explorar los ve por cercanía sin pulsar nada,
+    // como en la app.
+    let permiso = false;
+    try { permiso = localStorage.getItem('sevi-ubicacion-ok') === '1'; } catch (_) {}
+    if (permiso && !punto) ubicar(function () {});
   }
+
+  $('btn-mapa').addEventListener('click', function () {
+    mapaAbierto = !mapaAbierto;
+    pintar();
+  });
 
   window.SEVI.onAuth.push(cambioDeSesion);
   const cliente = sb();

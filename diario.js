@@ -304,11 +304,36 @@
       var a = enlaceVideo(v, 'Ver el vídeo');
       if (a) art.appendChild(a);
     });
-    // Sin enlace a propósito: `lugar_destacado` guarda nombre y coordenadas,
-    // no la clave del sitio, y `/mapa/` solo entiende `lat`/`lon` cuando se
-    // va a sugerir algo. Un enlace que no lleva donde dice es peor que
-    // ninguno. Cuando la tabla tenga `place_key`, aquí va «Ver la ficha».
+    // La ficha, si se reconoce entre los sitios que ya ha bajado Explorar
+    // (`explorar/ficha-destacado.js`). Si no, sin enlace: uno que no lleva
+    // donde dice es peor que ninguno.
+    enlazarFicha(art, d);
     return art;
+  }
+
+  // Los sitios los baja `explorar.js` y pueden llegar antes o después que el
+  // destacado: se enlaza cuando están los dos.
+  var sitios = null;
+  var pendiente = null;
+
+  document.addEventListener('sevi:sitios', function (e) {
+    sitios = e.detail;
+    if (pendiente) pendiente();
+  });
+
+  function enlazarFicha(art, d) {
+    var F = window.SeviFichaDestacado;
+    var L = window.sevitimeLugares;
+    if (!F || !L) return;
+    pendiente = function () {
+      pendiente = null;
+      var p = F.buscar(d, sitios, L.metros);
+      if (!p) return;
+      var a = el('a', 'diario-plan-sitio diario-ficha', 'Ver su ficha');
+      a.href = '/lugar/?k=' + encodeURIComponent(L.claveDe(p.lat, p.lon));
+      art.appendChild(a);
+    };
+    if (sitios) pendiente();
   }
 
   // --- Arranque -------------------------------------------------------------
@@ -350,7 +375,7 @@
       pedir('efemerides?select=year,text,wiki_title,imagen_url,foto_credito' +
         '&month_day=eq.' +
         encodeURIComponent(h.monthDay) + '&limit=1'),
-      pedir('lugar_destacado?select=nombre,descripcion,imagen_url,foto_credito,' +
+      pedir('lugar_destacado?select=nombre,descripcion,lat,lon,imagen_url,foto_credito,' +
         'fecha_forzada,fiesta_movil&activo=eq.true&order=id.asc'),
     ]).then(function (res) {
       var efemeride = Array.isArray(res[0]) && res[0].length ? res[0][0] : null;
