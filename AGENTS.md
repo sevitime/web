@@ -1088,13 +1088,12 @@ ocupa una línea y de él sale la frase del plan del día.
 
 - `en-vivo.js` pide los datos y lleva el panel, las capas y las fichas.
   `vivo-animado.js` pinta lo que se mueve en un lienzo encima del mapa: trenes,
-  paseantes y barcos. **No animar con `setData`**: repinta el mapa entero.
+  barcos y lluvia. **No animar con `setData`**: repinta el mapa entero.
 - **Son datos** los trenes (Renfe; entre aviso y aviso avanzan por la vía como
   mucho 35 s) y la lluvia (`mapa/vivo-lluvia.js`, rejilla de Open-Meteo cada
-  15 min). **Son decoración** la gente, los coches y los barcos, y el pie del
-  panel lo dice: no quitar esa frase. La gente y los coches van apagados de
-  serie (ensuciaban el mapa). Los coches frenan donde la DGT marca una
-  incidencia.
+  15 min). **Son decoración** los barcos, y el pie del panel lo
+  dice: no quitar esa frase. Gente y coches se probaron y se quitaron el
+  18-dic-2026: ensuciaban el mapa y gastaban batería.
 - Se miraron librerías (deck.gl, mapbox-gl-rain-layer) y no compensan: pesan
   más que todo esto junto o son para Mapbox.
 - `mapa/vias.json` (vías y dársena, de OpenStreetMap) lo genera

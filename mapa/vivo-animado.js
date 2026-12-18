@@ -1,24 +1,18 @@
 // Lo que se mueve en «En vivo» (18-dic-2026): trenes que siguen su vía,
-// coches, gente paseando, barcos en la dársena y la lluvia (`vivo-lluvia.js`). Lo enciende `mapa/en-vivo.js`.
+// barcos en la dársena y la lluvia (`vivo-lluvia.js`). Lo enciende `mapa/en-vivo.js`.
 //
 // Decisiones:
 //  * **Un lienzo 2D encima del mapa**, no capas de MapLibre: mover un punto
 //    en una capa obliga a repintar el mapa entero; aquí solo se redibujan
-//    unas decenas de figuras. A 30 cuadros por segundo de cerca y 20 de
-//    lejos, y nada con la pestaña oculta o tras 10 min sin tocar.
+//    unas pocas figuras, a 20 cuadros por segundo (30 al seguir un tren), y nada con la pestaña oculta o tras 10 min sin tocar.
 //  * **Los trenes son datos**: la posición es la de Renfe. Entre un aviso y
 //    el siguiente (unos 30-40 s) avanzan por la vía a su última velocidad, y
 //    se corrigen sin saltos ni marcha atrás. Nunca se adelantan más de
 //    `MAX_ADELANTO_S` al último aviso.
-//  * **La gente, los coches y los barcos son ambiente, no datos**: el panel
-//    lo dice. La gente y los coches van apagados de serie, porque
-//    ensuciaban el mapa, y tienen su botón. Los coches sí frenan donde la DGT
-//    marca una incidencia, y hay más o menos según la hora.
-//  * **La lluvia es un dato**: si llueve en lo que se mira, llueve, salen los
-//    paraguas y los coches van con luces.
-//  * **La gente pasea donde se pasea**: por las calles peatonales y los
-//    caminos que ya trae el mapa, en cualquier pueblo. Más por la tarde, poca
-//    de madrugada.
+//  * **Los barcos son decoración, no datos**, y el panel lo dice. Hubo también
+//    gente y coches el 18-dic-2026: ensuciaban el mapa y gastaban batería, y
+//    se quitaron el mismo día.
+//  * **La lluvia es un dato**: si llueve en lo que se mira, llueve.
 //  * Con «reducir movimiento», trenes quietos en su sitio y sin ambiente.
 (function () {
   'use strict';
@@ -33,7 +27,7 @@
   // al revés). Comprobado con los datos del 18-dic-2026; en las líneas que no
   // están aquí se espera a ver dos posiciones.
   const IMPARES = { C1: 1, C3: 1, C5: -1 };
-  const ZOOM_GENTE = 12.7;
+  const ZOOM_BARCOS = 12.7;
   // Desde aquí, una nube taparía el barrio entero: llueve en la pantalla.
   const ZOOM_LLUVIA = 12;
 
@@ -146,17 +140,7 @@
     e.s += paso * sentido;
   }
 
-  /// Cuánta gente hay en la calle a cada hora (de 0 a 1).
-  function animacionDeLaHora(h) {
-    if (h < 7) return 0.12;
-    if (h < 9) return 0.45;
-    if (h < 14) return 0.9;
-    if (h < 17) return 0.65;
-    if (h < 22) return 1;
-    return 0.5;
-  }
-
-  const puro = { medir, enMetro, proyectar, viaDe, anotar, avanzar, animacionDeLaHora };
+  const puro = { medir, enMetro, proyectar, viaDe, anotar, avanzar };
   if (typeof document === 'undefined') {
     globalThis.SeviVivoAnimado = { puro };
     return;
@@ -172,16 +156,13 @@
   let alto = 0;
   let encendido = false;
   let puedeSeguir = () => true;
-  let ver = { trenes: true, ambiente: true, vehiculos: true, lluvia: true, incidencias: true, terremotos: true };
+  let ver = { trenes: true, lluvia: true, incidencias: true, terremotos: true };
   let vias = null;
   let rio = null;
   let pendientes = null;
   let trenes = [];
   let ondas = [];
-  let gente = [];
   let barcos = [];
-  let coches = [];
-  let mojado = 0;
   let seguido = null;
   let cuadro = 0;
   let ultimo = 0;
@@ -192,8 +173,6 @@
   const temaOscuro = matchMedia('(prefers-color-scheme: dark)');
   const quieto = () => menosMovimiento.matches;
   const oscuro = () => temaOscuro.matches;
-  const azar = (a, b) => a + Math.random() * (b - a);
-  const uno = (l) => l[Math.floor(Math.random() * l.length)];
   const segundos = () => performance.now() / 1000;
 
   function horaEnSevilla() {
@@ -212,116 +191,6 @@
   const px = (p) => map.project(p);
   const dentro = (p, margen) => p.x > -margen && p.y > -margen && p.x < ancho + margen && p.y < alto + margen;
 
-  // --- Gente --------------------------------------------------------------
-
-  const ROPA = ['#E53935', '#1E88E5', '#FDD835', '#8E24AA', '#00897B', '#FB8C00', '#EC407A', '#5C6BC0', '#FFFFFF', '#43A047'];
-  const PIEL = ['#F3C9A5', '#E0AC7E', '#B97A4B', '#7B4B2A'];
-  const PELO = ['#3E2723', '#1B1B1B', '#8D5524', '#D7B46A', '#BDBDBD'];
-  const PANTALON = ['#37474F', '#263238', '#5D4037', '#3949AB'];
-  const PERRO = ['#8D6E63', '#4E342E', '#EFEBE9', '#D7A86E'];
-
-  const nudo = (p) => p[0].toFixed(4) + ',' + p[1].toFixed(4);
-
-  /// Una red por la que moverse: las líneas que se ven de esas clases, de las
-  /// teselas que ya están bajadas (no cuesta ni una petición), y qué líneas
-  /// empiezan o acaban en cada nudo. En las de un solo sentido solo se entra
-  /// por el principio.
-  function buscarRed(filtro) {
-    const red = { lineas: [], cruces: new Map() };
-    if (!map.getSource('openmaptiles')) return red;
-    const b = map.getBounds();
-    const minimo = escala() * 14;
-    const vistas = new Set();
-    map.querySourceFeatures('openmaptiles', { sourceLayer: 'transportation', filter: filtro }).forEach((f) => {
-      const g = f.geometry;
-      const partes = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
-      partes.forEach((c) => {
-        const clave = nudo(c[0]) + nudo(c[c.length - 1]) + c.length;
-        if (c.length < 2 || vistas.has(clave) || !c.some((p) => b.contains(p))) return;
-        vistas.add(clave);
-        const l = medir(c);
-        if (l.largo < 8) return;
-        l.clase = f.properties.class;
-        l.unico = f.properties.oneway === 1;
-        l.corta = l.largo < minimo;
-        red.lineas.push(l);
-        [[c[0], 1], [c[c.length - 1], -1]].forEach(([p, sentido]) => {
-          if (l.unico && sentido < 0) return;
-          const k = nudo(p);
-          if (!red.cruces.has(k)) red.cruces.set(k, []);
-          red.cruces.get(k).push({ l, sentido });
-        });
-      });
-    });
-    return red;
-  }
-
-  const ANDANDO = ['all', ['==', ['get', 'class'], 'path'],
-    ['in', ['get', 'subclass'], ['literal', ['pedestrian', 'footway', 'path']]]];
-  const NINGUNA = { lineas: [], cruces: new Map() };
-  let calles = NINGUNA;
-
-  /// Una línea al azar, con más papeletas cuanto más larga (y más `peso`).
-  function sorteo(lineas, peso) {
-    const total = lineas.reduce((n, l) => n + l.largo * peso(l), 0);
-    return () => {
-      let x = Math.random() * total;
-      return lineas.find((l) => (x -= l.largo * peso(l)) <= 0) || lineas[0];
-    };
-  }
-
-  function persona(l, s, sentido) {
-    return {
-      l, s, sentido, lado: azar(-0.15, 0.15), paso: azar(5, 9), fase: azar(0, 6), nace: segundos(),
-      ropa: uno(ROPA), piel: uno(PIEL), pelo: uno(PELO), pantalon: uno(PANTALON), talla: azar(0.9, 1.1),
-      perro: Math.random() < 0.12 ? uno(PERRO) : null, bolso: Math.random() < 0.2,
-      paraguas: Math.random() < 0.8 ? uno(ROPA) : null,
-    };
-  }
-
-  /// Reparte la gente por metros de calle: más en una avenida que en un
-  /// callejón. De vez en cuando, en pareja.
-  function poblar() {
-    calles = ver.ambiente && map.getZoom() >= ZOOM_GENTE ? buscarRed(ANDANDO) : NINGUNA;
-    const b = map.getBounds();
-    gente = calles.lineas.length ? gente.filter((g) => b.contains(enMetro(g.l, g.s))) : [];
-    const largas = calles.lineas.filter((l) => !l.corta);
-    const total = largas.reduce((n, l) => n + l.largo, 0);
-    if (!total) return;
-    const cabida = Math.min(ancho < 700 ? 46 : 90, total / escala() / 45);
-    const cuantos = Math.round(cabida * animacionDeLaHora(horaEnSevilla()) * (mojado ? 0.6 : 1));
-    const sacar = sorteo(largas, () => 1);
-    gente.length = Math.min(gente.length, cuantos);
-    for (let intento = 0; gente.length < cuantos && intento < cuantos * 6; intento++) {
-      const l = sacar();
-      const s = Math.random() * l.largo;
-      if (!b.contains(enMetro(l, s))) continue;
-      const p = persona(l, s, Math.random() < 0.5 ? 1 : -1);
-      gente.push(p);
-      if (Math.random() < 0.3 && gente.length < cuantos) {
-        gente.push(Object.assign(persona(l, s, p.sentido), { paso: p.paso, lado: p.lado + 0.5, perro: null }));
-      }
-    }
-  }
-
-  function andar(g, dt, mpp) {
-    g.s += g.sentido * g.paso * mpp * dt;
-    if (g.s > 0 && g.s < g.l.largo) return;
-    // Al final de la calle, sigue por otra que empiece ahí; si no hay, se da
-    // la vuelta.
-    const fin = g.s <= 0 ? g.l.puntos[0] : g.l.puntos[g.l.puntos.length - 1];
-    const otras = (calles.cruces.get(nudo(fin)) || []).filter((c) => c.l !== g.l);
-    if (otras.length) {
-      const c = uno(otras);
-      g.l = c.l;
-      g.sentido = c.sentido;
-      g.s = c.sentido > 0 ? 0.01 : c.l.largo - 0.01;
-    } else {
-      g.sentido = -g.sentido;
-      g.s = Math.max(0.01, Math.min(g.l.largo - 0.01, g.s));
-    }
-  }
-
   function bola(x, y, r, color) {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -336,217 +205,6 @@
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
-  }
-
-  function sombra(x, y, rx, ry) {
-    ctx.fillStyle = 'rgba(0,0,0,0.2)';
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0, 0, 7);
-    ctx.fill();
-  }
-
-  function pintarPersona(g, t, h) {
-    const p = px(enMetro(g.l, g.s));
-    if (!dentro(p, 20)) return null;
-    const q = px(enMetro(g.l, g.s + g.sentido * 2 * escala()));
-    const mira = q.x < p.x ? -1 : 1;
-    const x = p.x + g.lado * h;
-    const y = p.y + g.lado * h * 0.35;
-    const a = h * g.talla;
-    const zancada = Math.sin(t * g.paso * 1.1 + g.fase);
-    const bote = Math.abs(zancada) * a * 0.04;
-    ctx.globalAlpha = Math.min(1, (t - g.nace) * 1.5);
-    ctx.lineCap = 'round';
-    sombra(x, y, a * 0.24, a * 0.09);
-    const cadera = y - a * 0.38 - bote;
-    const hombro = y - a * 0.68 - bote;
-    raya(x, cadera, x + zancada * a * 0.17, y, a * 0.13, g.pantalon);
-    raya(x, cadera, x - zancada * a * 0.17, y, a * 0.13, g.pantalon);
-    // El borde fino separa la ropa clara del suelo claro.
-    raya(x, cadera, x, hombro, a * 0.36, oscuro() ? 'rgba(0,0,0,0.55)' : 'rgba(38,50,56,0.5)');
-    raya(x, cadera, x, hombro, a * 0.27, g.ropa);
-    raya(x, hombro + a * 0.04, x - zancada * a * 0.2, cadera + a * 0.02, a * 0.09, g.piel);
-    if (g.bolso) bola(x - mira * a * 0.2, cadera, a * 0.1, '#6D4C41');
-    const cabeza = hombro - a * 0.2;
-    bola(x - mira * a * 0.02, cabeza - a * 0.03, a * 0.17, g.pelo);
-    bola(x + mira * a * 0.04, cabeza + a * 0.02, a * 0.135, g.piel);
-    if (mojado && g.paraguas) {
-      const cy = cabeza - a * 0.28;
-      raya(x + mira * a * 0.16, cadera - a * 0.1, x + mira * a * 0.08, cy - a * 0.2, a * 0.05, '#455A64');
-      ctx.fillStyle = g.paraguas;
-      ctx.strokeStyle = 'rgba(38,50,56,0.5)';
-      ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.ellipse(x + mira * a * 0.08, cy + a * 0.04, a * 0.46, a * 0.34, 0, Math.PI, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-    if (g.perro) pintarPerro(g, x + mira * a * 0.85, y + 1, a, mira, t);
-    ctx.globalAlpha = 1;
-  }
-
-  function pintarPerro(g, x, y, a, mira, t) {
-    const pata = Math.sin(t * g.paso * 2 + g.fase) * a * 0.09;
-    raya(x - mira * a * 0.8, y - a * 0.42, x, y - a * 0.27, 0.6, 'rgba(90,90,90,0.8)');
-    sombra(x, y, a * 0.24, a * 0.07);
-    [-0.14, 0.12].forEach((d, i) => raya(x + d * a, y - a * 0.16, x + d * a + (i ? pata : -pata), y, a * 0.07, g.perro));
-    raya(x - a * 0.15, y - a * 0.2, x + a * 0.14, y - a * 0.2, a * 0.17, g.perro);
-    raya(x - mira * a * 0.2, y - a * 0.22, x - mira * a * 0.3, y - a * 0.36 + pata * 0.6, a * 0.06, g.perro);
-    bola(x + mira * a * 0.25, y - a * 0.3, a * 0.11, g.perro);
-  }
-
-  // --- Coches, furgonetas, autobuses, camiones y motos --------------------
-
-  // Cuántos van por cada tipo de vía y a qué paso (píxeles por segundo).
-  const VIAS = {
-    motorway: { peso: 3, paso: 30 }, trunk: { peso: 2.4, paso: 26 }, primary: { peso: 2, paso: 19 },
-    secondary: { peso: 1.3, paso: 16 }, tertiary: { peso: 0.8, paso: 13 },
-  };
-  const RODANDO = ['in', ['get', 'class'], ['literal', Object.keys(VIAS)]];
-  const CARROCERIA = ['#E53935', '#1E88E5', '#FAFAFA', '#FAFAFA', '#90A4AE', '#546E7A', '#FDD835', '#43A047', '#37474F'];
-  let carreteras = NINGUNA;
-
-  /// Largo y ancho respecto a un coche.
-  const TIPOS = { coche: [1, 1], moto: [0.6, 0.5], furgoneta: [1.25, 1.1], bus: [2.1, 1.2], camion: [2.3, 1.2] };
-
-  function coche(l, s, sentido) {
-    const n = Math.random();
-    const fuera = l.clase === 'motorway' || l.clase === 'trunk';
-    const tipo = n < 0.66 ? 'coche' : n < 0.75 ? (fuera ? 'camion' : 'moto') : n < 0.86 ? 'furgoneta'
-      : n < 0.93 ? (fuera ? 'camion' : 'bus') : 'coche';
-    return {
-      l, s, sentido, tipo, color: tipo === 'bus' ? '#E64A19' : tipo === 'camion' ? uno(['#1565C0', '#00897B', '#C62828', '#F9A825']) : uno(CARROCERIA),
-      prisa: azar(0.8, 1.2), marcha: 1, nace: segundos(), muere: 0, angulo: null,
-    };
-  }
-
-  function ponerCoches() {
-    carreteras = ver.vehiculos ? buscarRed(RODANDO) : NINGUNA;
-    const b = map.getBounds();
-    coches = carreteras.lineas.length ? coches.filter((c) => b.contains(enMetro(c.l, c.s))) : [];
-    const largas = carreteras.lineas.filter((l) => !l.corta);
-    if (!largas.length) return;
-    const metrosDeVia = largas.reduce((n, l) => n + l.largo, 0);
-    const cabida = Math.min(ancho < 700 ? 50 : 110, metrosDeVia / escala() / 60);
-    const cuantos = Math.round(cabida * animacionDeLaHora(horaEnSevilla()));
-    coches.length = Math.min(coches.length, cuantos);
-    const sacar = sorteo(largas, (l) => VIAS[l.clase].peso);
-    for (let i = 0; coches.length < cuantos && i < cuantos * 6; i++) {
-      const l = sacar();
-      const s = Math.random() * l.largo;
-      if (b.contains(enMetro(l, s))) coches.push(coche(l, s, l.unico || Math.random() < 0.5 ? 1 : -1));
-    }
-  }
-
-  function rodar(c, dt, t, mpp) {
-    if (c.muere) return;
-    const p = enMetro(c.l, c.s);
-    // Donde la DGT marca una incidencia, se va despacio.
-    const atasco = ondas.some((o) => o.capa === 'incidencias' && metros(o.punto, p) < Math.max(500, 30 * mpp));
-    const quiere = (atasco ? 0.2 : 1) * (mojado ? 0.8 : 1);
-    c.marcha += (quiere - c.marcha) * Math.min(1, dt * 1.5);
-    c.s += c.sentido * VIAS[c.l.clase].paso * segunZoom(9.5, 0.3, 14, 1) * c.prisa * c.marcha * mpp * dt;
-    if (c.s > 0 && c.s < c.l.largo) return;
-    const fin = c.s <= 0 ? c.l.puntos[0] : c.l.puntos[c.l.puntos.length - 1];
-    const otras = (carreteras.cruces.get(nudo(fin)) || []).filter((o) => o.l !== c.l);
-    const sigue = otras.length ? uno(otras) : engancharse(c, fin);
-    if (!sigue) {
-      c.muere = t;
-      return;
-    }
-    c.l = sigue.l;
-    c.sentido = sigue.sentido;
-    c.s = sigue.s == null ? (sigue.sentido > 0 ? 0.01 : sigue.l.largo - 0.01) : sigue.s;
-  }
-
-  /// En el borde de una tesela (o en una incorporación) la carretera sigue en
-  /// otra línea que no empieza justo ahí: la que pase a menos de 15 m y lleve
-  /// el mismo rumbo.
-  function engancharse(c, fin) {
-    const atras = enMetro(c.l, c.s <= 0 ? 15 : c.l.largo - 15);
-    const rumbo = Math.atan2((fin[1] - atras[1]) * KY, (fin[0] - atras[0]) * KX);
-    for (const l of carreteras.lineas) {
-      if (l === c.l) continue;
-      const q = proyectar(l, fin);
-      if (q.d > 15) continue;
-      for (const sentido of l.unico ? [1] : [1, -1]) {
-        if (sentido > 0 ? l.largo - q.s < 25 : q.s < 25) continue;
-        const a = enMetro(l, q.s);
-        const b = enMetro(l, q.s + sentido * 20);
-        const giro = Math.atan2((b[1] - a[1]) * KY, (b[0] - a[0]) * KX) - rumbo;
-        if (Math.cos(giro) > 0.75) return { l, sentido, s: q.s + sentido * 0.01 };
-      }
-    }
-    return null;
-  }
-
-  function pintarCoche(c, t, mpp, luces) {
-    const p = px(enMetro(c.l, c.s));
-    if (!dentro(p, 20)) return;
-    const q = px(enMetro(c.l, c.s + c.sentido * 4 * mpp));
-    // El giro se suaviza: en una esquina no salta.
-    if (Math.hypot(q.x - p.x, q.y - p.y) > 0.5) {
-      const a = Math.atan2(q.y - p.y, q.x - p.x);
-      c.angulo = c.angulo == null ? a : c.angulo + Math.atan2(Math.sin(a - c.angulo), Math.cos(a - c.angulo)) * 0.35;
-    }
-    const [kl, km] = TIPOS[c.tipo];
-    const l = segunZoom(9.5, 4.5, 16.5, 17) * kl;
-    const m = segunZoom(9.5, 2.8, 16.5, 8) * km;
-    ctx.save();
-    ctx.globalAlpha = c.muere ? Math.max(0, 1 - (t - c.muere) * 2) : Math.min(1, (t - c.nace) * 2);
-    ctx.translate(p.x, p.y);
-    ctx.rotate(c.angulo || 0);
-    // Por la derecha, salvo que la calzada ya sea de un solo sentido.
-    if (!c.l.unico) ctx.translate(0, m * 0.65);
-    if (luces) {
-      ctx.fillStyle = 'rgba(255,236,170,0.28)';
-      ctx.beginPath();
-      ctx.moveTo(l / 2, -m * 0.3);
-      ctx.lineTo(l / 2 + m * 2.6, -m * 0.9);
-      ctx.lineTo(l / 2 + m * 2.6, m * 0.9);
-      ctx.lineTo(l / 2, m * 0.3);
-      ctx.fill();
-    }
-    ctx.fillStyle = 'rgba(0,0,0,0.2)';
-    caja(-l / 2 + 0.4, -m / 2 + 1, l, m, m * 0.3);
-    ctx.fill();
-    ctx.strokeStyle = oscuro() ? 'rgba(0,0,0,0.6)' : 'rgba(38,50,56,0.6)';
-    ctx.lineWidth = 0.8;
-    const pieza = (x, w, color, alto2) => {
-      ctx.fillStyle = color;
-      caja(x, -(alto2 || m) / 2, w, alto2 || m, m * 0.3);
-      ctx.fill();
-      ctx.stroke();
-    };
-    if (c.tipo === 'moto') {
-      pieza(-l / 2, l, '#263238', m * 0.6);
-      bola(0, 0, m * 0.5, c.color);
-    } else if (c.tipo === 'camion') {
-      pieza(-l / 2, l * 0.68, '#ECEFF1');
-      pieza(l * 0.22, l * 0.28, c.color);
-    } else {
-      pieza(-l / 2, l, c.color);
-      // Los detalles, solo cuando se ven.
-      if (l > 7) {
-        ctx.fillStyle = 'rgba(38,50,56,0.85)';
-        if (c.tipo === 'bus') {
-          ctx.fillRect(l * 0.4, -m * 0.36, l * 0.05, m * 0.72);
-          ctx.fillStyle = 'rgba(255,255,255,0.85)';
-          ctx.fillRect(-l * 0.38, -m * 0.2, l * 0.3, m * 0.4);
-          ctx.fillRect(l * 0.04, -m * 0.2, l * 0.24, m * 0.4);
-        } else {
-          ctx.fillRect(l * 0.12, -m * 0.36, l * 0.14, m * 0.72);
-          ctx.fillRect(-l * 0.36, -m * 0.32, l * 0.1, m * 0.64);
-        }
-      }
-    }
-    if (luces || c.marcha < 0.5) {
-      ctx.fillStyle = '#FF1744';
-      ctx.fillRect(-l / 2 - 0.3, -m * 0.42, 1.2, m * 0.24);
-      ctx.fillRect(-l / 2 - 0.3, m * 0.18, 1.2, m * 0.24);
-    }
-    ctx.restore();
   }
 
   // --- Barcos -------------------------------------------------------------
@@ -753,25 +411,17 @@
     const t = segundos();
     const mpp = escala();
     ctx.clearRect(0, 0, ancho, alto);
-    const cerca = map.getZoom() >= ZOOM_GENTE;
-    const c = map.getCenter();
-    mojado = ver.lluvia ? lluvia.en(c.lng, c.lat) : 0;
-    if (ver.vehiculos && !quieto()) {
-      const luces = oscuro() || mojado > 0;
-      coches.forEach((x) => pintarCoche(x, t, mpp, luces));
-    }
+    const cerca = map.getZoom() >= ZOOM_BARCOS;
     if (!quieto()) ondas.forEach((o) => pintarOnda(o, t));
     if (cerca && !quieto()) barcos.forEach((b) => pintarBarco(b, t, mpp));
-    if (ver.ambiente && cerca && !quieto()) {
-      const h = segunZoom(13, 12, 16.5, 25);
-      gente.forEach((g) => pintarPersona(g, t, h));
-    }
     if (ver.trenes && vias) trenes.forEach((e) => pintarTren(e, t, mpp));
     if (!ver.lluvia) return;
     if (map.getZoom() < ZOOM_LLUVIA) {
       lluvia.pintarNubes(ctx, px, dentro, quieto() ? 0.5 : t, segunZoom(8, 11, 12, 22), oscuro());
-    } else if (mojado && !quieto()) {
-      lluvia.pintarLluvia(ctx, ancho, alto, t, mojado, oscuro());
+    } else if (!quieto()) {
+      const c = map.getCenter();
+      const mojado = lluvia.en(c.lng, c.lat);
+      if (mojado) lluvia.pintarLluvia(ctx, ancho, alto, t, mojado, oscuro());
     }
   }
 
@@ -779,21 +429,7 @@
     const t = segundos();
     const mpp = escala();
     if (vias) trenes.forEach((e) => { if (e.via) avanzar(e, dt, t, vias[e.via].largo); });
-    if (ver.vehiculos) {
-      coches.forEach((c) => rodar(c, dt, t, mpp));
-      // El que se queda sin carretera se desvanece y sale otro por otro lado.
-      if (coches.some((c) => c.muere && t - c.muere > 0.5)) {
-        const vivos = carreteras.lineas.filter((l) => !l.corta);
-        const sacar = sorteo(vivos, (l) => VIAS[l.clase].peso);
-        coches = coches.map((c) => {
-          if (!c.muere || t - c.muere <= 0.5) return c;
-          const l = sacar();
-          return coche(l, Math.random() * l.largo, l.unico || Math.random() < 0.5 ? 1 : -1);
-        });
-      }
-    }
-    if (map.getZoom() >= ZOOM_GENTE) {
-      if (ver.ambiente) gente.forEach((g) => andar(g, dt, mpp));
+    if (map.getZoom() >= ZOOM_BARCOS) {
       barcos.forEach((b) => {
         b.s += b.sentido * b.paso * mpp * dt;
         if (b.s < 0 || b.s > rio.largo) {
@@ -808,7 +444,7 @@
     cuadro = 0;
     if (!encendido || quieto() || document.visibilityState !== 'visible' || !puedeSeguir()) return;
     cuadro = requestAnimationFrame(vuelta);
-    const cada = seguido || map.getZoom() >= ZOOM_GENTE ? 33 : 50;
+    const cada = seguido ? 33 : 50;
     // El margen evita que una pantalla de 60 Hz se quede en 20 cuadros.
     if (ms - ultimo < cada - 4) return;
     // Tras una pausa (otra pestaña) se sigue donde estaba, sin dar un salto.
@@ -865,16 +501,6 @@
     return viasPedidas;
   }
 
-  let esperaGente = null;
-  function repoblar() {
-    clearTimeout(esperaGente);
-    esperaGente = setTimeout(() => {
-      if (!encendido || quieto()) return;
-      poblar();
-      ponerCoches();
-    }, 150);
-  }
-
   const alMover = () => dibujar();
   const alMedir = () => { medirLienzo(); dibujar(); };
   const soltar = () => { seguido = null; };
@@ -898,11 +524,9 @@
       medirLienzo();
       map.on('render', alMover);
       map.on('resize', alMedir);
-      map.on('idle', repoblar);
       map.on('dragstart', soltar);
       cargarVias();
       botar();
-      repoblar();
       arrancar();
     },
     apagar() {
@@ -911,14 +535,10 @@
       seguido = null;
       cancelAnimationFrame(cuadro);
       cuadro = 0;
-      clearTimeout(esperaGente);
       map.off('render', alMover);
       map.off('resize', alMedir);
-      map.off('idle', repoblar);
       map.off('dragstart', soltar);
       lienzo.remove();
-      gente = [];
-      coches = [];
       trenes = [];
     },
     arrancar,
@@ -928,9 +548,7 @@
       ondas = lista.map((o, i) => Object.assign({ fase: (i * 0.37) % 1 }, o));
     },
     verCapas(v) {
-      const faltan = (v.ambiente && !ver.ambiente) || (v.vehiculos && !ver.vehiculos);
       ver = v;
-      if (encendido && faltan) repoblar();
       dibujar();
     },
     /// El tren que hay bajo un punto de la pantalla, con su sitio.
@@ -948,6 +566,6 @@
       arrancar();
     },
     // Para las pruebas y para mirar cuánto hay pintado.
-    estado: () => ({ trenes: trenes.length, gente: gente.length, coches: coches.length, mojado, barcos: barcos.length, animando: !!cuadro, seguido }),
+    estado: () => ({ trenes: trenes.length, barcos: barcos.length, animando: !!cuadro, seguido }),
   };
 })();

@@ -16,8 +16,7 @@
 //    (un accidente, un coche parado) no debe perderse entre ellas.
 //  * **Tocar algo en vivo enseña su ficha** y no abre «Añadir un sitio».
 //  * **Lo que se mueve va aparte**, en `mapa/vivo-animado.js`: los trenes por
-//    su vía, la gente y los barcos (ambiente, no datos: el pie lo dice), los coches
-//    y la lluvia de Open-Meteo.
+//    su vía, la lluvia de Open-Meteo y los barcos (decoración: el pie lo dice).
 //  * **Se abre en la ciudad, de cerca**, que es donde se ve movimiento; un
 //    botón aleja a toda la provincia.
 (function () {
@@ -50,7 +49,6 @@
 
   // Cada botón lleva el mismo punto que su capa en el mapa (color y signo),
   // para saber qué es cada cosa sin leyenda aparte.
-  const AMBIENTE = '#6D4C41';
   const CAPAS = [
     { id: 'trenes', nombre: 'Trenes', encendida: true, color: RENFE },
     { id: 'lluvia', nombre: 'Lluvia', encendida: true, color: '#1E88E5', signo: '☂' },
@@ -61,10 +59,6 @@
     { id: 'gasolineras', nombre: 'Gasolineras', encendida: false, color: GASOLINERA, signo: '€' },
     { id: 'obras', nombre: 'Obras', encendida: false, color: '#90A4AE' },
     { id: 'terremotos', nombre: 'Terremotos', encendida: true, color: '#8E24AA', aro: true },
-    // Decoración, apagada de serie: con todo lo demás, ensuciaba el mapa
-    // (lo dijo Selu al verlo el 18-dic-2026).
-    { id: 'ambiente', nombre: 'Paseantes', encendida: false, color: AMBIENTE, signo: '☺' },
-    { id: 'vehiculos', nombre: 'Coches', encendida: false, color: '#546E7A', signo: '»' },
   ];
 
   let map = null;
@@ -275,8 +269,6 @@
   // Cada botón y sus capas.
   const CAPAS_DE = {
     trenes: ['vivo-vias'],
-    ambiente: [],
-    vehiculos: [],
     lluvia: [],
     incidencias: ['vivo-incidencias', 'vivo-incidencias-signo'],
     farmacias: ['vivo-farmacias', 'vivo-farmacias-cruz'],
@@ -469,8 +461,7 @@
     CAPAS.forEach((c) => {
       const b = botonesCapa[c.id];
       // Sevici cuenta bicis libres, no estaciones: es lo que se busca.
-      b.querySelector('.vivo-chip-texto').textContent = c.nombre + (c.id === 'ambiente' || c.id === 'vehiculos' ? ''
-        : c.id === 'lluvia' ? (lluvia.llueve() ? ' · ahora' : ' · no llueve')
+      b.querySelector('.vivo-chip-texto').textContent = c.nombre + (c.id === 'lluvia' ? (lluvia.llueve() ? ' · ahora' : ' · no llueve')
         : ' · ' + miles(cuantos(c.id)) + (c.id === 'sevici' ? ' bicis' : ''));
       b.setAttribute('aria-pressed', encendidas[c.id] ? 'true' : 'false');
     });
@@ -508,9 +499,7 @@
       pie.append(a, document.createTextNode(i === fuentes.length - 1 ? '.' : i === fuentes.length - 2 ? ' y ' : ', '));
     });
     if (!sinMovimiento()) {
-      const adorno = [encendidas.ambiente && 'la gente', encendidas.vehiculos && 'los coches', 'los barcos'].filter(Boolean);
-      const lista = adorno.length > 1 ? adorno.slice(0, -1).join(', ') + ' y ' + adorno[adorno.length - 1] : adorno[0];
-      pie.append(document.createTextNode(' ' + lista[0].toUpperCase() + lista.slice(1) + ' son decoración, no datos.'));
+      pie.append(document.createTextNode(' Los barcos son decoración, no datos.'));
     }
   }
 
