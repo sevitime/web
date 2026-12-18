@@ -177,6 +177,28 @@ test('los días son los mismos que en la app', { skip: !existsSync(APP) && 'sin 
   assert.deepEqual(C.PERMUTAS, perm);
 });
 
+const CENTROS_APP = new URL('../../sevitime/lib/data/centros_comerciales.dart', import.meta.url);
+test('los centros comerciales son los mismos que en la app', { skip: !existsSync(CENTROS_APP) && 'sin el repo de la app al lado' }, () => {
+  const { verificado, centros } = JSON.parse(readFileSync(CENTROS_APP, 'utf8').match(/r'''([\s\S]*?)'''/)[1]);
+  assert.deepEqual(CENTROS, centros);
+  assert.equal(globalThis.SeviCentros.VERIFICADO, verificado);
+});
+
+test('los centros de Supabase se usan si son más nuevos, y no si son más viejos o están rotos', () => {
+  const { usarRemoto, VERIFICADO } = globalThis.SeviCentros;
+  const copia = JSON.parse(JSON.stringify(CENTROS));
+  const con = (verificado, centros) => JSON.stringify({ verificado, centros });
+  assert.equal(usarRemoto('no es json'), false);
+  assert.equal(usarRemoto(con('2026-01-01', [])), false);
+  assert.equal(usarRemoto(con('2027-01-02', [{ ...copia[0], pueblo: 'Cádiz' }])), false);
+  assert.equal(usarRemoto(con('2027-01-02', [{ ...copia[0], web: 'javascript:1' }])), false);
+  assert.deepEqual(CENTROS, copia);
+  assert.equal(usarRemoto(con('2027-01-02', [copia[0]])), true);
+  assert.equal(CENTROS.length, 1);
+  assert.equal(usarRemoto(con(VERIFICADO, copia)), true);
+  assert.deepEqual(CENTROS, copia);
+});
+
 // El calendario de Supabase (17-dic-2026): manda si no es más viejo.
 test('el calendario de Supabase se usa si es más nuevo, y no si es más viejo o está roto', () => {
   const copia = JSON.parse(JSON.stringify({

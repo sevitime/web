@@ -2,6 +2,11 @@
 // web de cada uno (mirado el 18-dic-2026). El calendario de al lado dice qué
 // días PUEDEN abrir; esto, quién ha dicho que abre y a qué hora.
 //
+// Los mismos datos que la app (lib/data/centros_comerciales.dart): el test
+// comprueba que coinciden. Las dos leen además `app_config`, clave
+// `centros_comerciales`, y manda si no es más vieja: con cambiar esa fila
+// basta.
+//
 // Reglas para tocarlo:
 // - Solo entra lo que el propio centro publica. Si no da la hora, `null`: se
 //   enlaza su web en vez de suponerla.
@@ -10,6 +15,8 @@
 //   contradice) y Los Alcores (la suya está sin actualizar desde enero).
 (function (raiz) {
   'use strict';
+
+  const VERIFICADO = '2026-12-18';
 
   // `normal`: de lunes a sábado. `apertura`: domingos y festivos de apertura.
   // `dias`: días con horario propio. `ocio`: restaurantes y cine, también
@@ -68,5 +75,23 @@
     return hora < horas[1] ? 'Abierto ahora' : 'Ya ha cerrado';
   }
 
-  raiz.SeviCentros = { CENTROS, centrosDelDia, ahora };
+  // Pone los de [texto] si son válidos y no más viejos que los de aquí.
+  // Devuelve si los ha puesto.
+  function usarRemoto(texto) {
+    let j;
+    try { j = JSON.parse(texto); } catch (e) { return false; }
+    const valido = j && typeof j.verificado === 'string' && Array.isArray(j.centros) &&
+      j.centros.every((c) => c && c.nombre && typeof c.hasta === 'string' &&
+        /^https:\/\//.test(c.web) && raiz.SeviComercio.MUNICIPIOS.includes(c.pueblo));
+    if (!valido || j.verificado < VERIFICADO) return false;
+    CENTROS.splice(0, CENTROS.length, ...j.centros);
+    return true;
+  }
+
+  function cargarRemoto() {
+    return raiz.SeviComercio.leerConfig('centros_comerciales')
+      .then((t) => (t ? usarRemoto(t) : false));
+  }
+
+  raiz.SeviCentros = { CENTROS, VERIFICADO, centrosDelDia, ahora, usarRemoto, cargarRemoto };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -229,7 +229,8 @@
 
   pintar();
   // Lo de Supabase llega después: si trae algo más nuevo, se vuelve a pintar.
-  C.cargarRemoto().then(function (cambio) { if (cambio) pintar(); });
+  Promise.all([C.cargarRemoto(), window.SeviCentros.cargarRemoto()])
+    .then(function (cambios) { if (cambios.some(Boolean)) pintar(); });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') pintar();
   });
