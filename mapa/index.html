@@ -45,7 +45,9 @@
 <script defer src="/libs/pmtiles.js"></script>
 <script defer src="/libs/supabase.min.js"></script>
 <script defer src="/mapa/estilo-mapa.js?v=5ea2d595"></script>
-<script defer src="/mapa/en-vivo.js?v=65539c22"></script>
+<script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
+<script defer src="/gasolineras/logica.js?v=28d9e9fa"></script>
+<script defer src="/mapa/en-vivo.js?v=06af3154"></script>
 <!-- Sin `defer` a propósito: el script de esta página va en línea y se
      ejecuta antes que los diferidos; necesita `SeviSugerir` ya disponible. -->
 <script src="/sugerir.js?v=fbf31424"></script>
@@ -443,8 +445,15 @@
   .vivo-ficha { display: grid; gap: 2px; font-size: var(--t-cuerpo); color: var(--texto); }
   .vivo-ficha span { color: var(--apagado); font-size: var(--t-etiqueta); }
   .vivo-ficha .vivo-ficha-tenue { color: var(--tenue); }
+  .vivo-ficha .vivo-ficha-enlace { margin-top: 4px; color: var(--verde-claro); font-weight: 700; font-size: var(--t-etiqueta); }
   @media (max-width: 600px) {
     .vivo-panel { left: 8px; right: 8px; width: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+    .vivo-frase { font-size: var(--t-cuerpo); margin: 6px 0 8px; }
+    /* En el móvil los botones van en una fila que se desliza: el panel no se
+       come medio mapa. */
+    .vivo-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+    .vivo-chips::-webkit-scrollbar { display: none; }
+    .vivo-chip { flex: 0 0 auto; }
   }
   .maplibregl-popup-content {
     background: var(--superficie) !important; color: var(--texto);
