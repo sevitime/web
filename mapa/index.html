@@ -47,7 +47,7 @@
 <script defer src="/mapa/estilo-mapa.js?v=5ea2d595"></script>
 <script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
 <script defer src="/gasolineras/logica.js?v=28d9e9fa"></script>
-<script defer src="/mapa/en-vivo.js?v=06af3154"></script>
+<script defer src="/mapa/en-vivo.js?v=ccefdd65"></script>
 <!-- Sin `defer` a propósito: el script de esta página va en línea y se
      ejecuta antes que los diferidos; necesita `SeviSugerir` ya disponible. -->
 <script src="/sugerir.js?v=fbf31424"></script>
@@ -439,7 +439,20 @@
     background: transparent; color: var(--apagado); font: inherit; font-size: var(--t-etiqueta);
     font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
   }
-  .vivo-chip[aria-pressed="true"] { background: var(--verde-solido); border-color: var(--verde-solido); color: #fff; }
+  .vivo-chip { display: inline-flex; align-items: center; gap: 6px; padding-left: 7px; }
+  .vivo-chip-icono {
+    display: inline-grid; place-items: center; width: 18px; height: 18px; flex: 0 0 auto;
+    border-radius: 50%; background: var(--c); color: #fff; font-size: 12px; font-weight: 800; line-height: 1;
+    box-shadow: 0 0 0 1.5px var(--superficie);
+  }
+  .vivo-chip-aro { background: color-mix(in srgb, var(--c) 25%, transparent); border: 2px solid var(--c); }
+  .vivo-chip[aria-pressed="false"] .vivo-chip-icono { opacity: 0.55; }
+  /* Encendido: borde y fondo suave, no relleno verde. Así el icono de cada
+     capa (algunos verdes, como farmacias) se ve siempre. */
+  .vivo-chip[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--verde-solido) 14%, var(--superficie));
+    border-color: var(--verde-solido); color: var(--texto);
+  }
   .vivo-pie { margin: 10px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); }
   .vivo-pie a { color: var(--tenue); }
   .vivo-ficha { display: grid; gap: 2px; font-size: var(--t-cuerpo); color: var(--texto); }

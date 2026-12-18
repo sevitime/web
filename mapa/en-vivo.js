@@ -3,7 +3,8 @@
 //
 // Todo llega de una sola función del servidor (`en-vivo`, en el repo de la
 // app), que junta las fuentes y las guarda su rato: Cercanías de Renfe, las
-// incidencias de la DGT, los terremotos del IGN y los avisos de la AEMET.
+// incidencias de la DGT, los terremotos del IGN, los avisos de la AEMET y
+// las estaciones de Sevici.
 // Lo nuestro (farmacias de guardia, gasolineras abiertas y planes de hoy) se
 // lee aquí de las mismas tablas y con la misma lógica que sus páginas
 // (`SeviGuardias`, `SeviGasolineras`), para no tener dos reglas.
@@ -31,6 +32,8 @@
   const FARMACIA = '#2E7D32';
   const GASOLINERA = '#37474F';
   const PLAN = '#00897B';
+  const SEVICI = '#1565C0';
+  const VACIA = '#9E9E9E';
   const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const CLASES = {
@@ -43,14 +46,17 @@
     obras: { color: '#90A4AE', nombre: 'Obras' },
   };
 
+  // Cada botón lleva el mismo punto que su capa en el mapa (color y signo),
+  // para saber qué es cada cosa sin leyenda aparte.
   const CAPAS = [
-    { id: 'trenes', nombre: 'Trenes', encendida: true },
-    { id: 'incidencias', nombre: 'Tráfico', encendida: true },
-    { id: 'farmacias', nombre: 'Farmacias', encendida: true },
-    { id: 'gasolineras', nombre: 'Gasolineras', encendida: false },
-    { id: 'planes', nombre: 'Planes hoy', encendida: true },
-    { id: 'obras', nombre: 'Obras', encendida: false },
-    { id: 'terremotos', nombre: 'Terremotos', encendida: true },
+    { id: 'trenes', nombre: 'Trenes', encendida: true, color: RENFE },
+    { id: 'incidencias', nombre: 'Tráfico', encendida: true, color: '#E53935', signo: '!' },
+    { id: 'farmacias', nombre: 'Farmacias', encendida: true, color: FARMACIA, signo: '+' },
+    { id: 'sevici', nombre: 'Sevici', encendida: true, color: SEVICI },
+    { id: 'planes', nombre: 'Planes hoy', encendida: true, color: PLAN },
+    { id: 'gasolineras', nombre: 'Gasolineras', encendida: false, color: GASOLINERA, signo: '€' },
+    { id: 'obras', nombre: 'Obras', encendida: false, color: '#90A4AE' },
+    { id: 'terremotos', nombre: 'Terremotos', encendida: true, color: '#8E24AA', aro: true },
   ];
 
   let map = null;
@@ -158,8 +164,12 @@
     const terremotos = dentro(d.terremotos || []).map((t) => punto(t.lon, t.lat, {
       tipo: 'terremoto', magnitud: t.magnitud || 0, zona: t.zona || '', cuando: t.cuando || '', km: t.km,
     }));
+    const sevici = (d.sevici || []).map((e, i) => punto(e.lon, e.lat, {
+      tipo: 'sevici', i, bicis: e.bicis, vacia: e.bicis === 0 || !e.presta,
+    }));
     return {
       trenes,
+      sevici: coleccion(sevici),
       incidencias: coleccion(trafico.filter((f) => f.properties.clase !== 'obras')),
       obras: coleccion(trafico.filter((f) => f.properties.clase === 'obras')),
       terremotos: coleccion(terremotos),
@@ -208,6 +218,23 @@
         'text-anchor': 'top', 'text-offset': [0, 0.9], 'text-max-width': 10, 'text-optional': true,
       },
       paint: { 'text-color': texto, 'text-halo-color': borde, 'text-halo-width': 1.6 },
+    });
+    // Sevici: azul; gris si no hay bici que coger. De cerca, cuántas hay.
+    map.addLayer({
+      id: 'vivo-sevici', type: 'circle', source: 'vivo-sevici',
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 13, 6, 15, 10],
+        'circle-color': ['case', ['get', 'vacia'], VACIA, SEVICI],
+        'circle-stroke-color': borde, 'circle-stroke-width': 1.5,
+      },
+    });
+    map.addLayer({
+      id: 'vivo-sevici-num', type: 'symbol', source: 'vivo-sevici', minzoom: 14.5,
+      layout: {
+        'text-field': ['to-string', ['get', 'bicis']], 'text-font': ['OpenSansRegular'], 'text-size': 10,
+        'text-allow-overlap': true, 'text-ignore-placement': true,
+      },
+      paint: { 'text-color': '#ffffff' },
     });
     // Gasolineras: gris pizarra con «€»; de cerca, el precio de la 95.
     map.addLayer({
@@ -288,7 +315,7 @@
     pintar();
   }
 
-  const FUENTES = ['trenes', 'incidencias', 'farmacias', 'gasolineras', 'planes', 'obras', 'terremotos'];
+  const FUENTES = ['trenes', 'incidencias', 'farmacias', 'sevici', 'gasolineras', 'planes', 'obras', 'terremotos'];
   // Cada botón y sus capas.
   const CAPAS_DE = {
     trenes: ['vivo-trenes', 'vivo-trenes-linea'],
@@ -296,6 +323,7 @@
     farmacias: ['vivo-farmacias', 'vivo-farmacias-cruz'],
     gasolineras: ['vivo-gasolineras', 'vivo-gasolineras-signo', 'vivo-gasolineras-precio'],
     planes: ['vivo-planes', 'vivo-planes-nombre'],
+    sevici: ['vivo-sevici', 'vivo-sevici-num'],
     obras: ['vivo-obras'],
     terremotos: ['vivo-terremotos'],
   };
@@ -420,6 +448,10 @@
     const b = el('button', 'vivo-chip');
     b.type = 'button';
     b.dataset.capa = c.id;
+    const icono = el('span', 'vivo-chip-icono' + (c.aro ? ' vivo-chip-aro' : ''), c.signo || '');
+    icono.setAttribute('aria-hidden', 'true');
+    icono.style.setProperty('--c', c.color);
+    b.append(icono, el('span', 'vivo-chip-texto'));
     b.addEventListener('click', () => {
       encendidas[c.id] = !encendidas[c.id];
       aplicarVisibilidad();
@@ -441,11 +473,15 @@
     if (ahora[id] && id !== 'trenes') return ahora[id].length;
     if (!datos) return 0;
     if (id === 'trenes') return (datos.trenes || []).length;
+    if (id === 'sevici') return (datos.sevici || []).reduce((n, e) => n + (e.presta ? e.bicis : 0), 0);
     if (id === 'terremotos') return dentro(datos.terremotos || []).length;
     if (ahora[id]) return ahora[id].length;
     const t = datos.trafico || [];
     return id === 'obras' ? t.filter((x) => x.clase === 'obras').length : t.filter((x) => x.clase !== 'obras').length;
   }
+
+  // «2.370»: el formato español no pone punto con cuatro cifras.
+  const miles = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
   function haceCuanto(ms) {
     const s = Math.round((Date.now() - ms) / 1000);
@@ -457,7 +493,9 @@
   function pintarPanel() {
     CAPAS.forEach((c) => {
       const b = botonesCapa[c.id];
-      b.textContent = c.nombre + ' · ' + cuantos(c.id);
+      // Sevici cuenta bicis libres, no estaciones: es lo que se busca.
+      b.querySelector('.vivo-chip-texto').textContent = c.nombre + ' · ' + miles(cuantos(c.id)) +
+        (c.id === 'sevici' ? ' bicis' : '');
       b.setAttribute('aria-pressed', encendidas[c.id] ? 'true' : 'false');
     });
     if (!datos) return;
@@ -478,6 +516,7 @@
       ['DGT', 'https://nap.dgt.es/'],
       ['IGN', 'https://www.ign.es/'],
       ['AEMET', 'https://www.aemet.es/'],
+      ['Sevici · JCDecaux', 'https://www.sevici.es/'],
       ['Colegios de Farmacéuticos', '/farmacias-de-guardia/'],
       ['MITECO', 'https://geoportalgasolineras.es/'],
     ];
@@ -604,6 +643,14 @@
         a.href = 'tel:' + f.telefono;
         caja.appendChild(a);
       }
+    } else if (p.tipo === 'sevici') {
+      const e = (datos.sevici || [])[p.i];
+      caja.appendChild(el('strong', null, 'Sevici · ' + e.nombre));
+      caja.appendChild(el('span', null, !e.presta ? 'Ahora no presta bicis'
+        : e.bicis === 1 ? '1 bici libre' : e.bicis + ' bicis libres'));
+      caja.appendChild(el('span', null, !e.recoge ? 'Ahora no recoge bicis'
+        : e.huecos === 1 ? '1 hueco para dejarla' : e.huecos + ' huecos para dejarla'));
+      caja.appendChild(el('span', 'vivo-ficha-tenue', 'Datos de Sevici · JCDecaux, ' + haceCuanto(ultimaRespuesta)));
     } else if (p.tipo === 'gasolinera') {
       const g = ahora.gasolineras[p.i];
       const S = window.SeviGasolineras;
@@ -640,7 +687,7 @@
     return caja;
   }
 
-  const CAPAS_TOCABLES = ['vivo-trenes', 'vivo-incidencias', 'vivo-farmacias', 'vivo-gasolineras',
+  const CAPAS_TOCABLES = ['vivo-trenes', 'vivo-incidencias', 'vivo-farmacias', 'vivo-sevici', 'vivo-gasolineras',
     'vivo-planes', 'vivo-obras', 'vivo-terremotos'];
 
   /// Lo llama el clic del mapa antes que nada: si tocas algo en vivo, su
