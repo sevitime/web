@@ -8,7 +8,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 await import('../tiendas-festivos/calendario.js');
+await import('../tiendas-festivos/centros.js');
 const C = globalThis.SeviComercio;
+const { CENTROS, centrosDelDia, ahora } = globalThis.SeviCentros;
 const { conBloque } = await import('./generar_tiendas.mjs');
 
 // Hora de Sevilla en invierno = UTC+1; en abril, UTC+2.
@@ -50,19 +52,53 @@ test('la Feria es de la capital; Dos Hermanas tiene sus fiestas', () => {
 });
 
 test('sin pueblo: lo de la mayoría y dónde no es así', () => {
-  const r = C.respuestaProvincia(sevilla('2026-12-08T12:00'));
-  assert.equal(r.titulo, 'Hoy es festivo');
-  assert.ok(r.texto.includes('En casi toda la provincia cierran'));
-  assert.ok(r.texto.endsWith('No es así en Sevilla capital: elige tu municipio para verlo.'));
-  assert.deepEqual(C.respuestaProvincia(sevilla('2026-12-12T12:00')), {
-    titulo: 'Mañana abren las tiendas',
-    texto: 'Domingo de apertura. En toda la provincia pueden abrir los centros comerciales y las tiendas grandes.',
-  });
+  assert.deepEqual(C.estadoProvincia('2026-12-08'),
+    { fecha: '2026-12-08', tipo: 'cierra', festivo: 'La Inmaculada', otros: ['Sevilla capital'] });
+  assert.deepEqual(C.estadoProvincia('2026-12-20'),
+    { fecha: '2026-12-20', tipo: 'abre', festivo: null, otros: [] });
 });
 
-test('los textos dicen el pueblo', () => {
-  assert.equal(C.respuesta(sevilla('2026-12-08T12:00'), 'Osuna').texto,
-    'Festivo: La Inmaculada. En Osuna cierran los centros comerciales y las tiendas grandes; las pequeñas pueden abrir.');
+test('cada día tiene respuesta: laborable, de apertura o cerrado', () => {
+  assert.equal(C.estado('2026-12-18').tipo, 'normal');
+  assert.equal(C.estado('2026-12-20').tipo, 'abre');
+  assert.equal(C.estado('2027-02-07').tipo, 'cierra');
+  assert.deepEqual(C.estado('2026-12-25', 'Osuna'), { fecha: '2026-12-25', tipo: 'cierra', festivo: 'Navidad' });
+  assert.equal(C.estado('2028-01-02'), null);
+});
+
+test('lo siguiente: el próximo domingo o festivo y la próxima apertura', () => {
+  assert.equal(C.siguiente('2026-12-18', 'Osuna', (e) => e.tipo !== 'normal').fecha, '2026-12-20');
+  assert.equal(C.siguiente('2026-12-20', '', (e) => e.tipo !== 'normal').fecha, '2026-12-25');
+  assert.equal(C.siguiente('2027-02-07', 'Sevilla', (e) => e.tipo === 'abre').fecha, '2027-03-01');
+});
+
+test('los centros: abren cuando puede su pueblo, y con la hora que publican', () => {
+  for (const c of CENTROS) assert.ok(C.MUNICIPIOS.includes(c.pueblo), c.nombre);
+  const de = (fecha, nombre, pueblo) => centrosDelDia(fecha, pueblo).find((c) => c.nombre === nombre);
+  assert.deepEqual(de('2026-12-20', 'IKEA').horas, ['11:00', '20:00']);
+  // El 6 de diciembre abría Mairena y no la capital; el 8, al revés.
+  assert.equal(de('2026-12-06', 'Metromar').abre, true);
+  assert.equal(de('2026-12-06', 'Lagoh').abre, false);
+  assert.equal(de('2026-12-08', 'Metromar').abre, false);
+  assert.equal(de('2026-12-08', 'Lagoh').abre, true);
+  // Sin hora publicada no se supone ninguna.
+  assert.equal(de('2026-12-20', 'AireSur').horas, null);
+  assert.equal(de('2026-12-24', 'Lagoh').horas, null);
+  assert.deepEqual(de('2026-12-24', 'IKEA').horas, ['10:00', '15:00']);
+  // En Navidad no se promete ni el cine.
+  assert.equal(de('2026-12-25', 'Lagoh').ocio, false);
+  assert.equal(de('2027-01-17', 'Lagoh').ocio, true);
+  // Caducado, no sale; y el pueblo elegido va primero.
+  assert.equal(de('2027-01-03', 'IKEA'), undefined);
+  assert.deepEqual(centrosDelDia('2027-02-01'), []);
+  assert.equal(centrosDelDia('2026-12-20', 'Utrera')[0].nombre, 'Almazara Plaza');
+});
+
+test('un centro a cada hora', () => {
+  const h = ['10:00', '22:00'];
+  assert.equal(ahora(h, '09:59'), 'Abre a las 10:00');
+  assert.equal(ahora(h, '10:00'), 'Abierto ahora');
+  assert.equal(ahora(h, '22:00'), 'Ya ha cerrado');
 });
 
 test('un domingo normal antes del puente: mañana abren, y el martes', () => {
@@ -97,18 +133,8 @@ test('Jueves Santo abre y Viernes Santo no: se dice', () => {
   assert.ok(a.texto.endsWith('Mañana (Viernes Santo) es festivo y cierran.'));
 });
 
-test('un día cualquiera no tiene aviso; la página dice que es normal y cuándo la próxima', () => {
+test('un día cualquiera no tiene aviso', () => {
   assert.equal(C.avisoComercio(sevilla('2026-12-10T12:00')), null);
-  assert.deepEqual(C.respuesta(sevilla('2026-12-10T12:00')), {
-    titulo: 'Hoy las tiendas abren con normalidad',
-    texto: 'Es un día laborable en Sevilla capital. El próximo domingo o festivo de apertura es el domingo 13 de diciembre.',
-  });
-});
-
-test('un domingo sin apertura, la página lo dice', () => {
-  const r = C.respuesta(sevilla('2027-02-07T12:00'));
-  assert.equal(r.titulo, 'Hoy no es domingo de apertura');
-  assert.ok(r.texto.endsWith('El próximo domingo o festivo de apertura es el lunes 1 de marzo.'));
 });
 
 test('de madrugada cuenta el día de Sevilla, no el de UTC', () => {
@@ -118,7 +144,6 @@ test('de madrugada cuenta el día de Sevilla, no el de UTC', () => {
 
 test('fuera del calendario no se inventa nada', () => {
   assert.equal(C.diaComercial('2028-01-01'), null);
-  assert.equal(C.respuesta(sevilla('2028-01-02T12:00')).titulo, 'Aún no tenemos el calendario de este año');
 });
 
 test('la lista escrita en la página está al día', () => {

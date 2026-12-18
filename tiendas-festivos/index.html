@@ -26,18 +26,108 @@
 <link rel="stylesheet" href="/estilo.css?v=91cee065">
 <script defer src="/nav.js?v=047a1341"></script>
 <script defer src="/auth.js?v=c7d7806f"></script>
-<script defer src="/tiendas-festivos/calendario.js?v=baf42b07"></script>
-<script defer src="/tiendas-festivos/tiendas.js?v=a4594d6d"></script>
+<script defer src="/tiendas-festivos/calendario.js?v=7f84f0a7"></script>
+<script defer src="/tiendas-festivos/centros.js?v=76587bd7"></script>
+<script defer src="/tiendas-festivos/tiendas.js?v=2aa94bc6"></script>
 <style>
-  .tiendas { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
-  .tf-hoy {
-    border: 2px solid var(--verde); border-radius: var(--r-lg);
-    background: var(--superficie); padding: 16px 18px; margin: 0 0 8px;
+  .tiendas { max-width: 760px; margin: 0 auto; padding: 16px 16px 60px; }
+  .tf-pueblo { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+  .tf-pueblo label { font-size: var(--t-cuerpo); color: var(--apagado); flex: none; }
+  .tf-pueblo select {
+    flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 8px 12px; font: inherit;
+    font-size: 16px; font-weight: 600; color: var(--texto); background: var(--superficie);
+    border: 1px solid var(--borde); border-radius: var(--r-sm);
   }
-  .tf-hoy h2 { margin: 0; font-size: var(--t-seccion); color: var(--texto); }
-  .tf-hoy p { margin: 6px 0 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
-  .tf-anio { margin: 28px 0 0; }
-  .tf-anio h2 { margin: 0 0 4px; font-size: var(--t-seccion); color: var(--texto); }
+
+  /* La respuesta: el escaparate con la persiana subida o bajada. */
+  .tf-hoy { border-radius: var(--r-lg); overflow: hidden; color: #fff; background: #3C4A4D; }
+  .tf-hoy.abre { background: #00796B; }
+  .tf-hoy-arriba { display: flex; align-items: center; gap: 12px; padding: 18px 18px 16px; }
+  .tf-hoy-letra { flex: 1 1 auto; min-width: 0; }
+  .tf-dia { margin: 0; font-size: var(--t-cuerpo); font-weight: 600; }
+  .tf-hoy h2 {
+    margin: 2px 0 6px; font-size: clamp(28px, 8.4vw, 40px); font-weight: 800;
+    line-height: 1.08; letter-spacing: -0.03em; color: #fff; text-wrap: balance;
+  }
+  .tf-hoy-letra p:last-child { margin: 0; font-size: var(--t-cuerpo); line-height: 1.45; text-wrap: pretty; }
+  .tf-tienda { flex: none; width: clamp(84px, 25vw, 124px); height: auto; display: block; }
+  .tf-persiana { transform: scaleY(1); transform-origin: 0 44px; transition: transform .7s cubic-bezier(.3, .9, .3, 1); }
+  .abre .tf-persiana { transform: scaleY(.1); }
+  @media (prefers-reduced-motion: reduce) { .tf-persiana { transition: none; } }
+  .tf-luego { margin: 0; padding: 12px 18px; background: rgba(0, 0, 0, .18); font-size: var(--t-cuerpo); line-height: 1.45; }
+  .tf-luego strong { font-weight: 700; }
+
+  .tf-compartir {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    min-height: 44px; margin: 10px 0 0; font: inherit; font-size: var(--t-cuerpo); font-weight: 600;
+    color: var(--verde-claro); background: none; border: 1px solid var(--borde);
+    border-radius: var(--r-sm); cursor: pointer;
+  }
+  .tf-compartir:active { background: var(--superficie); }
+  .tf-aviso { margin: 6px 0 0; font-size: var(--t-etiqueta); color: var(--apagado); text-align: center; }
+  .tf-aviso:empty { display: none; }
+
+  .tf-caja {
+    margin: 20px 0 0; padding: 14px; background: var(--superficie);
+    border: 1px solid var(--borde); border-radius: var(--r-lg);
+  }
+  .tf-mes { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
+  .tf-mes h2 { margin: 0; font-size: var(--t-item); font-weight: 700; color: var(--texto); }
+  .tf-mes h2::first-letter { text-transform: uppercase; }
+  .tf-mes button {
+    width: 44px; height: 44px; display: grid; place-items: center; color: var(--verde-claro);
+    background: none; border: 0; border-radius: var(--r-sm); cursor: pointer;
+  }
+  .tf-mes button:disabled { opacity: .3; cursor: default; }
+  .tf-semana, .tf-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .tf-semana span { text-align: center; font-size: var(--t-etiqueta); color: var(--tenue); }
+  .tf-dias { margin-top: 4px; }
+  .tf-dias button {
+    height: 44px; padding: 0; font: inherit; font-size: 15px; font-variant-numeric: tabular-nums;
+    color: var(--texto); background: none; border: 0; border-radius: var(--r-sm); cursor: pointer;
+  }
+  .tf-dias .cierra { color: var(--gris-fg); background: var(--gris-bg); text-decoration: line-through; }
+  .tf-dias .abre { color: #fff; background: var(--verde-solido); font-weight: 700; }
+  .tf-dias .pasado { opacity: .45; }
+  .tf-dias .es-hoy { box-shadow: inset 0 0 0 1.5px var(--tenue); }
+  .tf-dias [aria-pressed="true"] { outline: 2.5px solid var(--dorado-texto); outline-offset: 1px; }
+  .tiendas button:focus-visible, .tiendas select:focus-visible, .tiendas summary:focus-visible,
+  .tf-centros a:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  .tf-leyenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font-size: var(--t-etiqueta); color: var(--apagado); }
+  .tf-leyenda span::before {
+    content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 6px;
+    border-radius: 4px; vertical-align: -1px; background: var(--verde-solido);
+  }
+  .tf-leyenda .cierra::before { background: var(--gris-bg); box-shadow: inset 0 0 0 1px var(--tenue); }
+
+  .tf-elegido { margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--borde); }
+  .tf-elegido h3 { margin: 0; font-size: var(--t-item); font-weight: 700; color: var(--texto); }
+  .tf-elegido h3::first-letter { text-transform: uppercase; }
+  .tf-elegido > p { margin: 2px 0 0; font-size: var(--t-cuerpo); line-height: 1.45; color: var(--apagado); text-wrap: pretty; }
+  .tf-centros { list-style: none; margin: 8px 0 0; padding: 0; }
+  .tf-centros a {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px;
+    padding: 7px 0; color: var(--texto); text-decoration: none; border-top: 1px solid var(--borde);
+  }
+  .tf-centros li:first-child a { border-top: 0; }
+  .tf-centro { font-size: var(--t-cuerpo); font-weight: 600; line-height: 1.35; }
+  .tf-centro small, .tf-horas small { display: block; font-size: var(--t-etiqueta); font-weight: 400; color: var(--apagado); }
+  .tf-horas { flex: none; text-align: right; font-size: var(--t-cuerpo); font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .tf-horas .ahora { color: var(--verde-claro); font-weight: 600; }
+  .tf-horas.web { font-weight: 400; font-size: var(--t-etiqueta); color: var(--verde-claro); }
+  .tf-elegido > .tf-fuente { margin-top: 8px; font-size: var(--t-etiqueta); color: var(--tenue); }
+
+  .tf-anio { margin: 12px 0 0; border: 1px solid var(--borde); border-radius: var(--r-lg); padding: 0 14px; }
+  .tf-caja + .tf-anio { margin-top: 20px; }
+  .tf-anio[open] { padding-bottom: 14px; }
+  .tf-anio summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; }
+  .tf-anio summary::-webkit-details-marker { display: none; }
+  .tf-anio summary::after {
+    content: ''; width: 8px; height: 8px; margin: -4px 4px 0 0; transform: rotate(45deg);
+    border-right: 2px solid var(--verde-claro); border-bottom: 2px solid var(--verde-claro);
+  }
+  .tf-anio[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+  .tf-anio summary h2 { margin: 0; font-size: var(--t-cuerpo); font-weight: 600; color: var(--texto); }
   .tf-anio h3 { margin: 16px 0 6px; font-size: var(--t-item); color: var(--texto); }
   .tf-lista { margin: 0; padding-left: 20px; font-size: var(--t-cuerpo); color: var(--apagado); }
   .tf-lista li { margin: 3px 0; }
@@ -45,13 +135,6 @@
   .tf-pasado { opacity: .55; }
   .tf-es-hoy { color: var(--texto); font-weight: 700; }
   .tf-es-hoy::after { content: ' · hoy'; color: var(--verde-claro); }
-  .tf-pueblo { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; flex-wrap: wrap; }
-  .tf-pueblo label { font-size: var(--t-cuerpo); font-weight: 700; color: var(--texto); }
-  .tf-pueblo select {
-    min-height: 44px; padding: 8px 12px; font: inherit; font-size: var(--t-cuerpo);
-    color: var(--texto); background: var(--superficie); border: 1px solid var(--borde);
-    border-radius: var(--r-sm); max-width: 100%;
-  }
   .tf-nota { margin: 0 0 6px; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
   .tf-tabla-caja { overflow-x: auto; }
   .tf-tabla { width: 100%; border-collapse: collapse; font-size: var(--t-etiqueta); color: var(--apagado); }
@@ -60,7 +143,8 @@
   .tf-tabla tbody th { color: var(--texto); font-weight: 600; }
   .tf-tabla tr.tf-mio { background: var(--superficie); }
   .tf-tabla tr.tf-mio th { color: var(--verde-claro); }
-  .tf-pie { margin: 24px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
+  .tf-pie { margin: 20px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
+  .tf-pie a { color: var(--verde-claro); }
 </style>
 </head>
 <body>
@@ -114,14 +198,56 @@
     </select>
   </div>
 
-  <div class="tf-hoy" id="tf-hoy" role="status" hidden>
-    <h2 id="tf-titulo"></h2>
-    <p id="tf-texto"></p>
+  <div id="tf-vivo" hidden>
+  <div class="tf-hoy" id="tf-hoy">
+    <div class="tf-hoy-arriba" role="status">
+      <div class="tf-hoy-letra">
+        <p class="tf-dia" id="tf-dia"></p>
+        <h2 id="tf-titulo"></h2>
+        <p id="tf-texto"></p>
+      </div>
+      <svg class="tf-tienda" viewBox="0 0 120 112" aria-hidden="true">
+        <rect x="12" y="30" width="96" height="76" rx="4" fill="#F4EBD9"/>
+        <rect x="20" y="44" width="80" height="62" fill="#FCC440"/>
+        <path d="M28 106V84h14v22zM46 106V76h12v30z" fill="#C98A1B"/>
+        <circle cx="35" cy="77" r="7" fill="#B5452F"/><circle cx="52" cy="69" r="7" fill="#00796B"/>
+        <rect x="68" y="52" width="26" height="54" fill="#8A5A1C"/><rect x="72" y="57" width="18" height="26" fill="#FFE7A8"/>
+        <g class="tf-persiana">
+          <rect x="20" y="44" width="80" height="62" fill="#AEBBBD"/>
+          <path d="M20 54h80M20 64h80M20 74h80M20 84h80M20 94h80" stroke="#8C9B9E" stroke-width="2"/>
+          <rect x="52" y="98" width="16" height="4" rx="2" fill="#5F6F72"/>
+        </g>
+        <path d="M14 8h92l8 26H6z" fill="#fff"/>
+        <path d="M14 8h15.3l-4.9 26H6zM44.7 8H60v26H42.800zM75.300 8h15.400l4.900 26H77.200z" fill="#C0472F"/>
+        <path d="M6 34h18.400a9.200 9 0 0 1-18.400 0zM42.800 34H60a8.600 9 0 0 1-17.200 0zM77.200 34h18.400a9.200 9 0 0 1-18.400 0z" fill="#C0472F"/>
+        <path d="M24.400 34h18.400a9.200 9 0 0 1-18.400 0zM60 34h17.200a8.600 9 0 0 1-17.200 0zM95.600 34H114a9.200 9 0 0 1-18.400 0z" fill="#fff"/>
+        <path d="M2 106h116" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p class="tf-luego" id="tf-luego"></p>
+  </div>
+  <button type="button" class="tf-compartir" id="tf-compartir">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.500 7.500L12 3l4.500 4.500M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+    Compartir
+  </button>
+  <p class="tf-aviso" id="tf-aviso" role="status"></p>
+
+  <section class="tf-caja" aria-labelledby="tf-mes">
+    <div class="tf-mes">
+      <button type="button" id="tf-antes" aria-label="Mes anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="tf-mes" aria-live="polite"></h2>
+      <button type="button" id="tf-despues" aria-label="Mes siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="tf-semana" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="tf-dias" id="tf-dias"></div>
+    <p class="tf-leyenda"><span>Domingo o festivo de apertura</span><span class="cierra">Cierran las grandes</span></p>
+    <div class="tf-elegido" id="tf-elegido" aria-live="polite"></div>
+  </section>
   </div>
 
 <!-- calendario -->
-  <section class="tf-anio" aria-labelledby="tf-2026">
-    <h2 id="tf-2026">2026</h2>
+  <details class="tf-anio">
+    <summary><h2>Todas las fechas de 2026</h2></summary>
     <h3>Domingos y festivos de apertura de la Junta</h3>
     <p class="tf-nota">Los mismos en toda Andalucía; cada pueblo puede cambiar hasta dos (abajo).</p>
     <ul class="tf-lista">
@@ -272,9 +398,9 @@
       </tbody>
     </table>
     </div>
-  </section>
-  <section class="tf-anio" aria-labelledby="tf-2027">
-    <h2 id="tf-2027">2027</h2>
+  </details>
+  <details class="tf-anio">
+    <summary><h2>Todas las fechas de 2027</h2></summary>
     <h3>Domingos y festivos de apertura de la Junta</h3>
     <p class="tf-nota">Los mismos en toda Andalucía; cada pueblo puede cambiar hasta dos (abajo).</p>
     <ul class="tf-lista">
@@ -425,7 +551,7 @@
       </tbody>
     </table>
     </div>
-  </section>
+  </details>
 <!-- /calendario -->
 
   <p class="tf-pie">

@@ -39,8 +39,8 @@ export function bloque() {
       return `      <tr data-pueblo="${m}"><th scope="row">${C.nombreDeLugar(m)}</th><td>${fiestas}</td><td>${cambios || '—'}</td></tr>`;
     });
     partes.push(
-      `  <section class="tf-anio" aria-labelledby="tf-${anio}">`,
-      `    <h2 id="tf-${anio}">${anio}</h2>`,
+      `  <details class="tf-anio">`,
+      `    <summary><h2>Todas las fechas de ${anio}</h2></summary>`,
       `    <h3>Domingos y festivos de apertura de la Junta</h3>`,
       `    <p class="tf-nota">Los mismos en toda Andalucía; cada pueblo puede cambiar hasta dos (abajo).</p>`,
       `    <ul class="tf-lista">`,
@@ -61,7 +61,7 @@ export function bloque() {
       `      </tbody>`,
       `    </table>`,
       `    </div>`,
-      `  </section>`,
+      `  </details>`,
     );
   }
   return partes.join('\n');

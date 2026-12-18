@@ -487,61 +487,40 @@
     return null;
   }
 
-  function proximaApertura(desde, municipio) {
-    for (let f = sumarDias(desde, 1); f <= HASTA; f = sumarDias(f, 1)) {
-      if (esApertura(f, municipio)) return f;
-    }
-    return null;
+  // Qué pasa un día, también los que no tienen nada de especial:
+  // «normal» (laborable), «abre» (domingo o festivo de apertura) o «cierra»
+  // (domingo o festivo sin ella). null fuera del calendario.
+  function estado(fecha, municipio = CAPITAL) {
+    if (fecha < '2026-01-01' || fecha > HASTA) return null;
+    const d = diaComercial(fecha, municipio);
+    if (d) return { fecha, tipo: d.apertura ? 'abre' : 'cierra', festivo: d.festivo };
+    return { fecha, tipo: diaSemana(fecha) === 0 ? 'cierra' : 'normal', festivo: null };
   }
 
-  // La respuesta de la página para un pueblo, que la tiene que dar siempre:
-  // lo de la app y, si hoy y mañana son normales, qué pasa hoy y cuándo es la
-  // próxima.
-  function respuesta(ahora, municipio = CAPITAL) {
-    const hoy = hoyEnSevilla(ahora);
-    if (hoy > HASTA) {
-      return { titulo: 'Aún no tenemos el calendario de este año', texto: 'Consúltalo en el BOJA o en tu ayuntamiento.' };
-    }
-    const aviso = avisoComercio(ahora, municipio);
-    if (aviso) return aviso;
-    const lugar = nombreDeLugar(municipio);
-    const proxima = proximaApertura(hoy, municipio);
-    const cola = proxima ? ' El próximo domingo o festivo de apertura es el ' + nombreDia(proxima) + '.' : '';
-    if (diaSemana(hoy) === 0) {
-      return {
-        titulo: 'Hoy no es domingo de apertura',
-        texto: 'En ' + lugar + ' cierran los centros comerciales y las tiendas grandes; las pequeñas pueden abrir.' + cola,
-      };
-    }
-    return { titulo: 'Hoy las tiendas abren con normalidad', texto: 'Es un día laborable en ' + lugar + '.' + cola };
-  }
-
-  // Sin pueblo elegido: lo que pasa en la mayoría, dicho de toda la
-  // provincia, y los pueblos donde no es así. Ningún pueblo por delante.
-  function respuestaProvincia(ahora) {
+  // Lo mismo sin pueblo elegido: lo que pasa en la mayoría y, en `otros`,
+  // los pueblos donde no es así. Ningún pueblo por delante.
+  function estadoProvincia(fecha) {
     const grupos = new Map();
     for (const m of MUNICIPIOS) {
-      const r = respuesta(ahora, m);
-      const lugar = nombreDeLugar(m);
-      const texto = r.texto.split('En ' + lugar + ' ').join('En toda la provincia ')
-        .split('en ' + lugar + '.').join('en toda la provincia.');
-      const clave = r.titulo + '|' + texto;
-      if (!grupos.has(clave)) grupos.set(clave, { titulo: r.titulo, texto, pueblos: [] });
-      grupos.get(clave).pueblos.push(lugar);
+      const e = estado(fecha, m);
+      if (!e) return null;
+      if (!grupos.has(e.tipo)) grupos.set(e.tipo, { e, pueblos: [] });
+      grupos.get(e.tipo).pueblos.push(nombreDeLugar(m));
     }
     const lista = [...grupos.values()].sort((a, b) => b.pueblos.length - a.pueblos.length);
-    const { titulo, texto } = lista[0];
-    const otros = lista.slice(1).flatMap((g) => g.pueblos);
-    if (!otros.length) return { titulo, texto };
-    const donde = otros.length <= 3
-      ? (otros.length === 1 ? otros[0] : otros.slice(0, -1).join(', ') + ' y ' + otros[otros.length - 1])
-      : otros.length + ' pueblos';
     return {
-      titulo,
-      texto: texto.replace('En toda la provincia', 'En casi toda la provincia')
-        .replace('en toda la provincia', 'en casi toda la provincia') +
-        ' No es así en ' + donde + ': elige tu municipio para verlo.',
+      fecha, tipo: lista[0].e.tipo, festivo: FESTIVOS_COMUNES[fecha] || null,
+      otros: lista.slice(1).flatMap((g) => g.pueblos),
     };
+  }
+
+  // El siguiente día que cumple algo, a partir de mañana.
+  function siguiente(desde, municipio, cumple) {
+    for (let f = sumarDias(desde, 1); f <= HASTA; f = sumarDias(f, 1)) {
+      const e = municipio ? estado(f, municipio) : estadoProvincia(f);
+      if (cumple(e)) return e;
+    }
+    return null;
   }
 
   // Los datos de Supabase (17-dic-2026), los mismos que lee la app:
@@ -602,7 +581,7 @@
   raiz.SeviComercio = {
     FESTIVOS_COMUNES, APERTURAS_JUNTA, MUNICIPIOS, FIESTAS_LOCALES, PERMUTAS, NOMBRES_LOCALES_CAPITAL,
     get HASTA() { return HASTA; }, ACTUALIZADO, usarRemoto, cargarRemoto, leerConfig,
-    CAPITAL, diaComercial, avisoComercio, respuesta, respuestaProvincia, nombreDia, nombreDeLugar,
-    hoyEnSevilla, fiestasLocalesConocidas,
+    CAPITAL, diaComercial, avisoComercio, estado, estadoProvincia, siguiente, nombreDia, nombreDeLugar,
+    hoyEnSevilla, diaSemana, sumarDias, fiestasLocalesConocidas,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
