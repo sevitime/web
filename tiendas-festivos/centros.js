@@ -13,6 +13,8 @@
 // - Pasado `hasta`, el centro deja de salir: mejor nada que un horario viejo.
 // - Faltan Torre Sevilla (no publica domingos), Sevilla Factory (su web se
 //   contradice) y Los Alcores (la suya está sin actualizar desde enero).
+// - La web de El Corte Inglés rechaza curl: se mira en el navegador, en
+//   «Horarios detallados», pasando el ratón por cada día.
 (function (raiz) {
   'use strict';
 
@@ -26,6 +28,15 @@
       normal: ['10:00', '22:00'], apertura: null, hasta: '2026-12-31' },
     { nombre: 'Almazara Plaza', pueblo: 'Utrera', web: 'https://almazaraplaza.com/#festivos',
       normal: null, apertura: null, hasta: '2026-12-31' },
+    { nombre: 'El Corte Inglés Nervión', pueblo: 'Sevilla', web: 'https://www.elcorteingles.es/centroscomerciales/es/eci/centros/centro-comercial-nervion',
+      normal: ['10:00', '22:00'], apertura: ['10:00', '22:00'], hasta: '2027-01-31',
+      dias: { '2026-12-24': ['09:30', '20:00'], '2026-12-31': ['09:30', '20:00'], '2027-01-05': ['10:00', '22:00'] } },
+    { nombre: 'El Corte Inglés Plaza del Duque', pueblo: 'Sevilla', web: 'https://www.elcorteingles.es/centroscomerciales/es/eci/centros/centro-comercial-plaza-del-duque-de-la-victoria',
+      normal: ['10:00', '22:00'], apertura: ['10:00', '22:00'], hasta: '2027-01-31',
+      dias: { '2026-12-24': ['09:30', '20:00'], '2026-12-31': ['09:30', '20:00'], '2027-01-05': ['10:00', '22:00'] } },
+    { nombre: 'El Corte Inglés Sevilla Este', pueblo: 'Sevilla', web: 'https://www.elcorteingles.es/centroscomerciales/es/eci/centros/centro-comercial-sevilla-este',
+      normal: ['10:00', '22:00'], apertura: ['10:00', '22:00'], hasta: '2027-01-31',
+      dias: { '2026-12-24': ['09:30', '20:00'], '2026-12-31': ['09:30', '20:00'], '2027-01-05': ['10:00', '22:00'] } },
     { nombre: 'IKEA', pueblo: 'Castilleja de la Cuesta', web: 'https://www.ikea.com/es/es/stores/sevilla/',
       normal: ['10:00', '22:00'], apertura: ['11:00', '20:00'], hasta: '2026-12-31',
       dias: { '2026-12-24': ['10:00', '15:00'], '2026-12-31': ['10:00', '15:00'] } },
