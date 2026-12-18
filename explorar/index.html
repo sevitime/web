@@ -150,6 +150,16 @@
   }
   .acceso-guardia:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
   .acceso-guardia-icono { font-size: 1.25em; line-height: 1; }
+  .acceso-vivo-punto {
+    width: 10px; height: 10px; margin: 0 4px; border-radius: 50%; background: #E53935; flex: 0 0 auto;
+    animation: acceso-vivo-latido 2s infinite;
+  }
+  @keyframes acceso-vivo-latido {
+    0% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(229, 57, 53, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .acceso-vivo-punto { animation: none; } }
   .acceso-guardia-texto { flex: 1 1 auto; min-width: 0; font-weight: 700; }
   .acceso-guardia-accion { color: var(--verde-claro); font-weight: 600; white-space: nowrap; }
   .tiempo-resumen:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
@@ -438,6 +448,14 @@
     <span class="acceso-guardia-icono" aria-hidden="true">💊</span>
     <span class="acceso-guardia-texto">Farmacias de guardia</span>
     <span class="acceso-guardia-accion">La más cercana →</span>
+  </a>
+
+  <!-- «En vivo» (18-dic-2026): trenes, tráfico y avisos en el mapa. Con la
+       forma de la fila de farmacias; el punto rojo late como en el mapa. -->
+  <a class="acceso-guardia acceso-vivo" href="/mapa/?vivo=1">
+    <span class="acceso-vivo-punto" aria-hidden="true"></span>
+    <span class="acceso-guardia-texto">En vivo: trenes y tráfico</span>
+    <span class="acceso-guardia-accion">Mapa →</span>
   </a>
 
   <!-- «Qué pasa»: las tres últimas cosas que ha hecho la gente, con enlace
