@@ -198,7 +198,7 @@
         conSupabase(function () {
           sb.auth.signInWithOAuth({
             provider: 'google',
-            options: { redirectTo: window.location.origin + window.location.pathname },
+            options: { redirectTo: window.location.origin + sinRastroDelLogin() },
           });
         });
       });

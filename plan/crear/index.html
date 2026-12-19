@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hacer un plan — SeviTime</title>
+<meta name="description" content="Crea un plan entre amigos en Sevilla: elige día, uno a tres sitios y manda el enlace para que digan si van.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://sevitime.com/plan/crear/">
+<meta name="theme-color" content="#0F1C1A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F7F6" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SeviTime">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=deecb0c7">
+<script defer src="/nav.js?v=e1d403c8"></script>
+<script defer src="/lugares.js?v=751439c8"></script>
+<script defer src="/auth.js?v=222c6b9b"></script>
+<script defer src="/normas/aceptar.js?v=d5a6050e"></script>
+<script defer src="/plan/crear/crear.js?v=56cfe044"></script>
+<script defer src="/visitas.js?v=9c3325aa"></script>
+<style>
+  .crear-plan { max-width: 620px; margin: 0 auto; padding: 28px 24px 60px; }
+  .crear-plan h1 { margin: 0 0 6px; font-size: var(--t-display); font-weight: 800; color: var(--texto); letter-spacing: -0.02em; }
+  .crear-plan .intro { margin: 0 0 18px; color: var(--apagado); font-size: var(--t-cuerpo); line-height: 1.5; }
+  .crear-plan h2 { margin: 24px 0 8px; font-size: 17px; color: var(--texto); }
+  .crear-plan label { display: block; margin: 14px 0 6px; font-weight: 600; color: var(--texto); }
+  .crear-plan input[type="text"], .crear-plan input[type="date"], .crear-plan input[type="time"] {
+    width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px;
+    margin: 0 0 4px; font: inherit; font-size: 16px; color: var(--texto);
+    background: transparent; border: 1px solid var(--borde); border-radius: 14px;
+  }
+  .crear-plan input:focus-visible, .crear-plan button:focus-visible {
+    outline: 3px solid var(--verde-claro); outline-offset: 2px;
+  }
+  .fila-dia { display: flex; gap: 12px; }
+  .fila-dia > div { flex: 1; min-width: 0; }
+  .resultados {
+    list-style: none; margin: 6px 0 0; padding: 0;
+    border: 1px solid var(--borde); border-radius: 14px; overflow: hidden;
+    max-height: 260px; overflow-y: auto; background: var(--superficie);
+  }
+  .resultados:empty { display: none; }
+  .resultado {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    padding: 9px 10px; border: none; border-bottom: 1px solid var(--borde);
+    background: transparent; cursor: pointer; font: inherit; color: var(--texto);
+  }
+  .resultado:last-child { border-bottom: none; }
+  .resultado:hover { background: var(--superficie-alta); }
+  .resultado .r-nombre { display: block; font-size: var(--t-cuerpo); font-weight: 600; }
+  .resultado .r-meta { display: block; font-size: var(--t-etiqueta); color: var(--tenue); }
+  .sitios { list-style: none; margin: 10px 0 0; padding: 0; }
+  .sitios li {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--borde);
+    border-radius: 14px; color: var(--texto);
+  }
+  .sitios .quitar {
+    flex: none; width: 34px; height: 34px; padding: 0; border: 1px solid var(--borde);
+    border-radius: var(--r-pill); background: transparent; color: var(--apagado);
+    cursor: pointer; font-size: 16px;
+  }
+  .amigos-lista { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .amigo-opcion {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
+    border: 1px solid var(--borde); border-radius: var(--r-pill); cursor: pointer;
+    font-size: var(--t-cuerpo); color: var(--texto);
+  }
+  .amigo-opcion input { accent-color: var(--verde-solido); width: 18px; height: 18px; }
+  .login-caja {
+    margin: 20px 0; padding: 18px; border: 1px solid var(--borde); border-radius: var(--r-lg);
+    background: var(--superficie); text-align: center;
+  }
+  .login-caja p { margin: 0 0 14px; color: var(--apagado); font-size: var(--t-cuerpo); }
+  .btn-google {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+    background: #fff; color: #3c4043; border: 1px solid #dadce0; border-radius: var(--r-sm);
+    font: inherit; font-size: var(--t-cuerpo); font-weight: 500; cursor: pointer;
+  }
+  .aviso { min-height: 1.5em; margin: 14px 0 0; color: var(--texto); }
+  .letra-pequena { margin-top: 20px; font-size: 13px; color: var(--tenue); line-height: 1.5; }
+  .cta {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%;
+    min-height: 48px; padding: 12px 20px; border: 0; border-radius: 14px;
+    background: var(--verde-solido); color: #fff; font: inherit; font-weight: 700;
+    cursor: pointer; box-sizing: border-box;
+  }
+  .cta:disabled { opacity: .6; cursor: default; }
+  .volver { display: inline-block; margin-top: 8px; font-size: var(--t-etiqueta); color: var(--verde-claro); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <a href="/" class="nav-marca">
+      <img src="/icono.png" alt="" width="28" height="28">
+      <span>Sevi<span class="wordmark-time">Time</span></span>
+    </a>
+    <div class="nav-acciones">
+      <button class="nav-menu-toggle" type="button" aria-label="Abrir menú de navegación" aria-controls="nav-enlaces" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+      <div class="nav-enlaces" id="nav-enlaces">
+      <a href="/" class="nav-link">Inicio</a>
+      <a href="/explorar/" class="nav-link">Explorar</a>
+      <a href="/rutas/" class="nav-link">Rutas</a>
+      <a href="/eventos/" class="nav-link">Eventos</a>
+      <a href="/cronologia/" class="nav-link">Qué pasa</a>
+      <a href="/ranking/" class="nav-link">Cuadro de honor</a>
+      <a href="/mapa/" class="nav-link">Mapa</a>
+      <a href="/guardados/" class="nav-link">Guardados</a>
+      <a href="/ajustes/" class="nav-link">Ajustes</a>
+      <a href="/mapa/?modo=colaborar" class="nav-btn-mapa">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.46 4.84c-.29.1-.46.34-.46.63V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.54-1.84c.29-.1.46-.34.46-.63V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+        <span>Añadir o corregir sitios</span>
+      </a>
+      </div>
+      <div id="auth-seccion"></div>
+    </div>
+  </div>
+</nav>
+
+<main class="crear-plan" id="contenido" tabindex="-1">
+  <h1>Hacer un plan</h1>
+  <p class="intro">Elige qué y cuándo, de uno a tres sitios, y mándalo. Tus amigos votan el sitio y dicen si van desde el enlace, sin cuenta y sin instalar nada.</p>
+  <a class="volver" href="/explorar/">← Volver a explorar</a>
+
+  <div id="aviso-login" class="login-caja" hidden>
+    <p>Para crear un plan hay que entrar con Google. Así queda firmado con tu nombre y puedes invitar a tus amigos.</p>
+    <button class="btn-google" id="btn-login" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+      <span>Entrar con Google</span>
+    </button>
+  </div>
+
+  <div id="aviso-perfil" class="login-caja" hidden>
+    <p>Elige antes tu nombre en la app de SeviTime y vuelve a esta página para crear el plan.</p>
+  </div>
+
+  <form id="form" hidden>
+    <label for="f-titulo">Qué plan es</label>
+    <input id="f-titulo" type="text" maxlength="60" placeholder="Tapas por Triana" autocomplete="off" required>
+
+    <h2>Cuándo</h2>
+    <div class="fila-dia">
+      <div>
+        <label for="f-dia">Día</label>
+        <input id="f-dia" type="date" required>
+      </div>
+      <div>
+        <label for="f-hora">Hora</label>
+        <input id="f-hora" type="time" required>
+      </div>
+    </div>
+
+    <h2>Dónde</h2>
+    <label for="f-buscar">Añadir un sitio</label>
+    <input id="f-buscar" type="text" autocomplete="off" placeholder="Busca un bar, restaurante, monumento…">
+    <ul id="resultados" class="resultados"></ul>
+    <ul id="sitios" class="sitios"></ul>
+
+    <label for="f-nota">Algo más (opcional)</label>
+    <input id="f-nota" type="text" maxlength="140" placeholder="Reservo yo, confirmad antes del viernes" autocomplete="off">
+
+    <div id="amigos-caja" hidden>
+      <h2>Invitar a tus amigos</h2>
+      <div class="amigos-lista" id="amigos-lista"></div>
+    </div>
+
+    <p class="aviso" id="aviso" role="status"></p>
+    <p class="letra-pequena">Tus amigos contestan desde el enlace, sin cuenta y sin instalar nada. Quien tenga el enlace ve el plan y los nombres. Se borra solo tres días después de la fecha.</p>
+    <button id="btn-crear" class="cta" type="submit">Crear y mandar</button>
+  </form>
+</main>
+</body>
+</html>

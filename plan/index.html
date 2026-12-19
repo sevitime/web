@@ -32,7 +32,8 @@
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=deecb0c7">
 <script defer src="/nav.js?v=e1d403c8"></script>
-<script defer src="/plan/plan.js?v=3ea02f8a"></script>
+<script defer src="/auth.js?v=222c6b9b"></script>
+<script defer src="/plan/plan.js?v=dde08868"></script>
 <style>
   .plan { max-width: 620px; margin: 0 auto; padding: 32px 24px 60px; }
   .plan h1 {
@@ -55,6 +56,13 @@
     display: flex; justify-content: space-between; align-items: center;
     gap: 12px; width: 100%; min-height: 52px; padding: 12px 16px;
     margin: 0 0 10px; text-align: left; font-weight: 600;
+  }
+  .opcion-fila { display: flex; align-items: stretch; gap: 8px; margin: 0 0 10px; }
+  .opcion-fila .opcion { flex: 1; margin: 0; min-width: 0; }
+  .decidir {
+    flex: none; padding: 0 12px; border: 1px solid var(--verde-claro); border-radius: 14px;
+    background: transparent; color: var(--verde-claro); font: inherit;
+    font-size: var(--t-etiqueta); font-weight: 700; cursor: pointer;
   }
   .opcion span:first-child { overflow-wrap: anywhere; }
   .opcion .votos { color: var(--apagado); font-weight: 400; white-space: nowrap; }
@@ -80,6 +88,26 @@
   .gente li { padding: 9px 0; border-bottom: 1px solid var(--borde);
     color: var(--texto); overflow-wrap: anywhere; }
   .gente small { display: block; color: var(--apagado); font-size: 13px; }
+  .gente-fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .quitar, .recordar {
+    flex: none; min-width: 34px; min-height: 34px; padding: 0 10px;
+    border: 1px solid var(--borde); border-radius: var(--r-pill);
+    background: transparent; color: var(--apagado); font: inherit;
+    font-size: var(--t-etiqueta); cursor: pointer;
+  }
+  .recordar { color: var(--verde-claro); border-color: var(--verde-claro); font-weight: 600; }
+  .amigos-lista { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .amigo-opcion {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
+    border: 1px solid var(--borde); border-radius: var(--r-pill); cursor: pointer;
+    font-size: var(--t-cuerpo); color: var(--texto);
+  }
+  .amigo-opcion input { accent-color: var(--verde-solido); width: 18px; height: 18px; }
+  .cancelar-plan {
+    background: none; border: 0; color: var(--error); font: inherit;
+    font-size: var(--t-etiqueta); text-decoration: underline; cursor: pointer;
+    padding: 8px 4px;
+  }
 
   .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
   .cta, .cta-sec {
@@ -119,6 +147,7 @@
         <span>Añadir o corregir sitios</span>
       </a>
       </div>
+      <div id="auth-seccion"></div>
     </div>
   </div>
 </nav>
@@ -130,6 +159,7 @@
     <p class="cuando" id="cuando"></p>
     <p class="nota oculto" id="nota"></p>
     <p class="cancelado oculto" id="cancelado">Este plan se ha cancelado.</p>
+    <p class="aviso" id="aviso-general" role="status"></p>
 
     <h2 id="donde-titulo">Dónde</h2>
     <div id="donde"></div>
@@ -147,8 +177,23 @@
     <h2 id="cuantos"></h2>
     <ul class="gente" id="gente"></ul>
 
+    <div id="invitados-caja" class="oculto">
+      <h2>Invitados sin contestar</h2>
+      <ul class="gente" id="invitados"></ul>
+    </div>
+
+    <div id="invitar" class="oculto">
+      <h2>Invitar a amigos</h2>
+      <div class="amigos-lista" id="amigos-lista"></div>
+      <button id="btn-invitar" class="cta-sec" type="button" hidden>Invitar</button>
+    </div>
+
     <div class="acciones">
-      <a class="cta" id="abrir-app" href="https://play.google.com/store/apps/details?id=com.selu.sevitime">Más planes en SeviTime</a>
+      <button class="cta" id="compartir" type="button">Mandar el enlace</button>
+      <a class="cta-sec" id="hacer-otro" href="/plan/crear/">Hacer un plan</a>
+    </div>
+    <div class="acciones">
+      <button class="cancelar-plan" id="cancelar-plan" type="button" hidden>Cancelar el plan</button>
     </div>
     <p class="letra-pequena">
       Quien tenga este enlace ve el plan y los nombres. No hace falta cuenta, y
@@ -161,6 +206,7 @@
     <h1>Este plan ya no existe</h1>
     <p>Los planes se borran solos tres días después de la fecha. Si el tuyo es
       para más adelante, pide que te manden el enlace otra vez.</p>
+    <p><a class="cta" href="/plan/crear/">Hacer un plan</a></p>
   </div>
 
   <div id="sin-red" class="vacio oculto">

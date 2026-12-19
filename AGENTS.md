@@ -1121,3 +1121,21 @@ No hay cron: cuando se toque el molde o antes de una fecha señalada,
     node tool/generar_eventos.mjs && node tool/versionar.mjs
 
 `--datos archivo.json` usa un fichero local en vez de bajar la foto.
+
+## Crear y organizar planes (`plan/crear/` y `plan/`)
+
+Desde el 19-dic-2026 un plan se puede crear y organizar también desde la web,
+como en la app (`docs/sql/planes.sql`):
+
+- **`/plan/crear/`** (noindex): título, día, hora, de uno a tres sitios del
+  catálogo de `lugares.js`, nota y amigos si los hay. Pide cuenta, nombre en
+  el perfil y las normas; al crearlo lleva a su página `?p=` con aviso para
+  mandar el enlace. `?k=<placeKey>` llega con el sitio ya puesto desde «Ir con
+  amigos» de la ficha (`lugar/ficha.js`).
+- **`/plan/?p=<uuid>`**: quien recibe el enlace sigue contestando por REST sin
+  sesión y sin cargar supabase-js. Con sesión (mismo `auth.js`) lee el plan
+  por `sb()` para ser `es_mio`, y si organiza ve «Vamos aquí», «Volver a
+  votar», quitar gente, invitar amigos, recordar invitados y cancelar. El
+  token anónimo guardado en `localStorage` se adopta al entrar
+  (`fn_adoptar_respuesta`). Los mensajes de plantilla y el recordatorio local
+  del móvil siguen solo en la app.

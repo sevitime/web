@@ -979,6 +979,20 @@
       }, document.getElementById('hueco-quedar'));
     }
 
+    // «Ir con amigos», como en la ficha de la app: abre la creación de un
+    // plan con este sitio ya puesto. No se ofrece para recados (aparcamientos,
+    // farmacias, bancos…), igual que `_sinPlan` en `boton_plan.dart`.
+    const sinPlan = new Set(['parking', 'pharmacy', 'atm', 'bank', 'toilets', 'drinking_water']);
+    const accionesSitio = document.querySelector('.sitio-acciones');
+    if (accionesSitio && !sinPlan.has(p.tipo) && !document.getElementById('ir-con-amigos')) {
+      const ir = document.createElement('a');
+      ir.id = 'ir-con-amigos';
+      ir.className = 'sitio-corregir';
+      ir.href = '/plan/crear/?k=' + encodeURIComponent(clave);
+      ir.textContent = 'Ir con amigos';
+      accionesSitio.insertBefore(ir, document.getElementById('corregir'));
+    }
+
     // El Pasaporte: si este sitio da un sello, el botón para conseguirlo.
     if (window.SeviSellar) {
       window.SeviSellar.iniciar({
