@@ -176,6 +176,13 @@
   /* Bloque y no flex: un flex esquiva el botón flotante de cerrar encogiéndose
      entero; un bloque solo aparta las primeras líneas del título. */
   .ficha-cab > * + * { margin-top: 6px; }
+  .ficha-cab-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ficha-compartir {
+    flex: none; min-height: 36px; padding: 0 12px; border-radius: var(--r-pill);
+    border: 1px solid var(--borde); background: var(--superficie-alta); color: var(--texto);
+    font: inherit; font-size: var(--t-etiqueta); font-weight: 700; cursor: pointer;
+  }
+  .ficha-compartir:focus-visible { outline: 2px solid var(--verde-claro); outline-offset: 2px; }
   .ficha-cab .accion { margin-top: 14px; }
   .ficha-titulo { margin: 0; font-size: var(--t-seccion); line-height: 1.25; }
   .ficha-desc { margin: 4px 0 8px; font-size: var(--t-cuerpo); color: var(--apagado); line-height: 1.5; }
@@ -368,7 +375,7 @@
 </dialog>
 
 <script defer src="/eventos/clave.js?v=5a2d8e32"></script>
-<script defer src="/eventos/comunidad.js?v=d4cb683f"></script>
+<script defer src="/eventos/comunidad.js?v=8709bda4"></script>
 <script defer src="/eventos/para_ninos.js?v=ce423ec7"></script>
 <script defer src="/eventos/eventos.js?v=fde7ae40"></script>
 <script defer src="/visitas.js?v=a0509804"></script>

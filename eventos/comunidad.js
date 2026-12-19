@@ -124,11 +124,56 @@
 
   document.getElementById('ficha-cerrar').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { abierto = null; });
+  dlg.addEventListener('close', () => {
+    abierto = null;
+    ponerClaveEnUrl(null);
+  });
+
+  // `/eventos/?e=<clave>`: el enlace que manda la app al compartir un evento
+  // (`enlaceEvento` en lib/data/enlaces.dart). Al abrir una ficha desde la
+  // lista también se deja en la barra de direcciones para poder compartirla
+  // o recargarla; al cerrarla se quita.
+  function ponerClaveEnUrl(clave) {
+    try {
+      const u = new URL(location.href);
+      if (clave) u.searchParams.set('e', clave);
+      else u.searchParams.delete('e');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (_) { /* sin history */ }
+  }
+
+  function enlaceDeEvento(e) {
+    return 'https://sevitime.com/eventos/?e=' + encodeURIComponent(claveEvento(e));
+  }
+
+  function textoCompartir(e) {
+    return e.nombre + '\n📅 ' + fechaLarga(e) + '\n📍 ' + (e.lugar || 'Sevilla');
+  }
+
+  async function compartirEvento(e) {
+    const url = enlaceDeEvento(e);
+    const datos = { title: e.nombre, text: textoCompartir(e), url };
+    if (navigator.share) {
+      try {
+        await navigator.share(datos);
+        return;
+      } catch (err) {
+        // Cerrar la hoja de compartir no es un fallo: no se copia nada.
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      alertaSuave('Enlace copiado.');
+    } catch (_) {
+      alertaSuave(url);
+    }
+  }
 
   function abrir(e) {
     abierto = e;
     pintarFicha(e);
+    ponerClaveEnUrl(claveEvento(e));
     if (!dlg.open) dlg.showModal();
   }
 
@@ -157,7 +202,14 @@
     }
 
     const cab = el('div', 'ficha-cab');
-    cab.appendChild(el('div', 'evento-fecha', fechaLarga(e)));
+    const filaCab = el('div', 'ficha-cab-fila');
+    filaCab.appendChild(el('div', 'evento-fecha', fechaLarga(e)));
+    const compartir = el('button', 'ficha-compartir', 'Compartir');
+    compartir.type = 'button';
+    compartir.setAttribute('aria-label', 'Compartir este evento');
+    compartir.addEventListener('click', () => compartirEvento(e));
+    filaCab.appendChild(compartir);
+    cab.appendChild(filaCab);
     const h = el('h2', 'ficha-titulo', e.nombre);
     h.id = 'ficha-titulo';
     cab.appendChild(h);
