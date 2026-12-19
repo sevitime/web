@@ -121,13 +121,19 @@
   const dlg = document.getElementById('ficha');
   const cuerpo = document.getElementById('ficha-cuerpo');
   let abierto = null;
+  // En la lista se abre la ficha en un diálogo; en `/evento/<nombre>/` la
+  // misma ficha ya está pintada en la página y solo se le añade lo vivo
+  // («Voy», avisos y comentarios). Ver `montarEnPagina` más abajo.
+  let enPagina = false;
 
-  document.getElementById('ficha-cerrar').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => {
-    abierto = null;
-    ponerClaveEnUrl(null);
-  });
+  if (dlg && cuerpo) {
+    document.getElementById('ficha-cerrar').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => {
+      abierto = null;
+      ponerClaveEnUrl(null);
+    });
+  }
 
   // `/eventos/?e=<clave>`: el enlace que manda la app al compartir un evento
   // (`enlaceEvento` en lib/data/enlaces.dart). Al abrir una ficha desde la
@@ -142,8 +148,28 @@
     } catch (_) { /* sin history */ }
   }
 
-  function enlaceDeEvento(e) {
-    return 'https://sevitime.com/eventos/?e=' + encodeURIComponent(claveEvento(e));
+  let indicePaginas = null;
+
+  /// `evento/indice.json` (clave → página) que genera `tool/generar_eventos.mjs`.
+  /// Si todavía no existe, el enlace de siempre (`/eventos/?e=`) sigue valiendo.
+  function cargarIndicePaginas() {
+    if (!indicePaginas) {
+      indicePaginas = fetch('/evento/indice.json', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}));
+    }
+    return indicePaginas;
+  }
+
+  async function enlaceDeEvento(e) {
+    const clave = claveEvento(e);
+    let slug = enPagina ? (document.documentElement.dataset.eventoSlug || null) : null;
+    if (!slug) {
+      const idx = await cargarIndicePaginas();
+      if (idx && idx[clave]) slug = idx[clave];
+    }
+    if (slug) return 'https://sevitime.com/evento/' + encodeURIComponent(slug) + '/';
+    return 'https://sevitime.com/eventos/?e=' + encodeURIComponent(clave);
   }
 
   function textoCompartir(e) {
@@ -151,7 +177,7 @@
   }
 
   async function compartirEvento(e) {
-    const url = enlaceDeEvento(e);
+    const url = await enlaceDeEvento(e);
     const datos = { title: e.nombre, text: textoCompartir(e), url };
     if (navigator.share) {
       try {
@@ -174,7 +200,7 @@
     abierto = e;
     pintarFicha(e);
     ponerClaveEnUrl(claveEvento(e));
-    if (!dlg.open) dlg.showModal();
+    if (dlg && !dlg.open) dlg.showModal();
   }
 
   function pintarFicha(e) {
@@ -238,6 +264,36 @@
     cuerpo.appendChild(com);
     cargarComentarios(e, tit, lista);
     pintarFormComentario(e, form);
+  }
+
+  /// Lo vivo de la ficha cuando ya está pintada en su propia página
+  /// (`/evento/<nombre>/`, molde `evento/_plantilla.html`). Usa los mismos
+  /// contenedores y las mismas funciones que el diálogo de la lista.
+  function pintarPagina(e) {
+    const accion = document.getElementById('evento-accion');
+    if (!accion) return;
+    accion.textContent = '';
+    const caja = el('div', 'accion');
+    accion.appendChild(caja);
+    pintarAccion(e, caja, null);
+    cargarAsistencia(e, caja);
+
+    const titulo = document.getElementById('evento-comentarios-titulo');
+    const lista = document.getElementById('evento-comentarios-lista');
+    const form = document.getElementById('evento-comentarios-form');
+    if (titulo && lista && form) {
+      titulo.textContent = 'Comentarios';
+      lista.textContent = '';
+      form.textContent = '';
+      cargarComentarios(e, titulo, lista);
+      pintarFormComentario(e, form);
+    }
+  }
+
+  function montarEnPagina(e) {
+    enPagina = true;
+    abierto = e;
+    pintarPagina(e);
   }
 
   function resumenAsistencia(e, a) {
@@ -660,13 +716,16 @@
   const dlgProp = document.getElementById('proponer');
   const formProp = document.getElementById('proponer-form');
   const msgProp = document.getElementById('proponer-msg');
+  const botonProponer = document.getElementById('boton-proponer');
+  const cerrarProponer = document.getElementById('proponer-cerrar');
 
-  document.getElementById('boton-proponer').addEventListener('click', () => {
+  if (dlgProp && formProp && msgProp && botonProponer && cerrarProponer) {
+  botonProponer.addEventListener('click', () => {
     if (!usuario) { entrar('proponer'); return; }
     msgProp.textContent = '';
     dlgProp.showModal();
   });
-  document.getElementById('proponer-cerrar').addEventListener('click', () => dlgProp.close());
+  cerrarProponer.addEventListener('click', () => dlgProp.close());
   dlgProp.addEventListener('click', (ev) => { if (ev.target === dlgProp) dlgProp.close(); });
 
   formProp.addEventListener('submit', async (ev) => {
@@ -751,6 +810,7 @@
       ? 'Recibido, pero la foto no se ha podido subir. Lo revisamos y te avisamos en el buzón de la app.'
       : 'Recibido. Lo revisamos y te avisamos en el buzón de la app.');
   });
+  }
 
   // Como la app (`ladoMaximoFoto`, `calidadFoto`): 1280 px de lado y JPEG al 80 %.
   // El bucket admite 5 MB por archivo y no da para fotos de móvil enteras.
@@ -773,11 +833,12 @@
   // eventos.js avisa cuando ya tiene la lista, para poder reabrir lo que
   // estaba abierto antes de ir a Google.
   function reabrirTrasLogin() {
+    if (enPagina) return;
     let clave = null;
     try { clave = sessionStorage.getItem(RECORDAR); } catch (_) { /* nada */ }
     if (!clave || !usuario) return;
     try { sessionStorage.removeItem(RECORDAR); } catch (_) { /* nada */ }
-    if (clave === 'proponer') { dlgProp.showModal(); return; }
+    if (clave === 'proponer') { if (dlgProp) dlgProp.showModal(); return; }
     const e = eventos.find((x) => claveEvento(x) === clave);
     if (e) abrir(e);
   }
@@ -787,7 +848,10 @@
     usuario = user;
     if (!cambio) return;
     await cargarMiApodo();
-    if (abierto) pintarFicha(abierto);
+    if (abierto) {
+      if (enPagina) pintarPagina(abierto);
+      else if (dlg && cuerpo) pintarFicha(abierto);
+    }
     reabrirTrasLogin();
   }
 
@@ -822,6 +886,8 @@
 
   window.SeviComunidad = {
     abrir,
+    montarEnPagina,
+    compartir: compartirEvento,
     conEventos(lista) { eventos = lista; reabrirTrasLogin(); abrirDelEnlace(); },
   };
 })();

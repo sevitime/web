@@ -1098,3 +1098,26 @@ ocupa una línea y de él sale la frase del plan del día.
   más que todo esto junto o son para Mapbox.
 - `mapa/vias.json` (vías y dársena, de OpenStreetMap) lo genera
   `tool/generar_vias.py`; solo hace falta repetirlo si cambia la red.
+
+## Páginas de evento (`evento/<nombre>/`, 19-dic-2026)
+
+Cada evento de la foto diaria tiene su propia página estática para que Google
+la lea y WhatsApp enseñe el nombre y el cartel al compartirlo. El molde es
+`evento/_plantilla.html` y lo rellena `tool/generar_eventos.mjs` con la foto
+`eventos-sevilla.json` (la misma que usa `/eventos/`):
+
+- escribe `evento/<slug>/index.html`, `evento/indice.json` (clave de la app →
+  página) y `sitemap-eventos.xml`, y borra las páginas de eventos que ya no
+  están en la foto;
+- `evento/evento.js` añade encima lo vivo («Voy», avisos, comentarios y
+  compartir) con las mismas funciones de `eventos/comunidad.js` que la ventana
+  de `/eventos/`;
+- `/eventos/?e=<clave>` sigue abriendo el evento en la ventana (es lo que
+  comparten las versiones publicadas de la app) y el botón «Compartir» usa
+  `/evento/<slug>/` si el evento tiene página.
+
+No hay cron: cuando se toque el molde o antes de una fecha señalada,
+
+    node tool/generar_eventos.mjs && node tool/versionar.mjs
+
+`--datos archivo.json` usa un fichero local en vez de bajar la foto.

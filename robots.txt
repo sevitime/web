@@ -5,3 +5,4 @@ Disallow: /admin/
 Sitemap: https://sevitime.com/sitemap.xml
 Sitemap: https://sevitime.com/sitemap-lugares.xml
 Sitemap: https://sevitime.com/sitemap-farmacias.xml
+Sitemap: https://sevitime.com/sitemap-eventos.xml

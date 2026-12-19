@@ -85,7 +85,9 @@ window.SeviLlegada = function (contenedor) {
     enlace.className = 'barra-abajo-item';
     enlace.href = d[0];
     // Activa la sección en la que estás, y la portada no activa ninguna.
-    if (location.pathname.indexOf(d[0]) === 0) {
+    // Las fichas de evento viven en `/evento/<nombre>/`, no en `/eventos/`.
+    const esEvento = d[0] === '/eventos/' && location.pathname.indexOf('/evento/') === 0;
+    if (location.pathname.indexOf(d[0]) === 0 || esEvento) {
       enlace.classList.add('activo');
       enlace.setAttribute('aria-current', 'page');
     }
