@@ -454,10 +454,16 @@ ficha. Ahora los sitios con datos tienen además un fichero propio, generado:
   **Las páginas generadas llevan el sitio en `data-sitio`** (JSON en el
   `<html>`, puesto por `tool/sitemap_lugares.mjs`): `ficha.js` lo pinta
   directamente y no baja ni procesa los 423 KB de la foto. El workflow
-  `al-dia` regenera las 550 páginas cada mañana; `/lugar/?k=…` (sin página
-  generada) sigue usando `cargarUno(clave)`. La web del `data-sitio` se
-  sanea a http(s) tanto en el generador como en `ficha.js` (no puede quedar
-  un `href="javascript:…"`).
+  `al-dia` regenera las 550 páginas cada mañana. `/lugar/?k=…` lee antes
+  `/sitio/indice.json` (8,8 KB gzip, compartido con el canonical) y, si el
+  sitio tiene página generada, pinta su `data-sitio` (13 KB) en vez de la
+  foto; si no, usa `cargarUno(clave)`. En `/lugar/?k=…` la ficha está oculta
+  por CSS (`html:not([data-k]) #ficha`) hasta que `pintar` la enseña entera:
+  antes se pintaba «Buscando el sitio…» y al llegar el nombre y el tipo el
+  mapa saltaba (CLS 0,45 → 0,01); las generadas traen `data-k` y se ven
+  desde el primer pintado. La web del `data-sitio` se sanea a http(s) tanto
+  en el generador como en `ficha.js` (no puede quedar un
+  `href="javascript:…"`).
   **Los eventos se leen por REST** (`pedir('eventos?select=*…')`), no con
   `window.SEVI.sb`: pedir `conSupabase` bajaba y evaluaba supabase-js (216 KB)
   en cada ficha anónima solo para esa consulta; era el otro long task (~450 ms
@@ -466,6 +472,13 @@ ficha. Ahora los sitios con datos tienen además un fichero propio, generado:
   tool/versionar.mjs`); `tool/ficha_rendimiento.test.mjs` vigila que el mapa
   no vuelva al HTML, que los datos no esperen al `load` y que los eventos no
   carguen supabase-js.
+  **Resultado en producción (Lighthouse móvil, 20-dic-2026):** antes de toda
+  la tanda `/sitio/el-rinconcillo/` sacaba 75 (TBT 1,23 s, 1,3 MB); ahora
+  88-89 (TBT ~0,43 s) y `/lugar/?k=…` 81-83 (antes 66 con la foto filtrada;
+  antes de tocar nada no se medía). La accesibilidad sigue en 100. Lo que
+  queda es la evaluación de MapLibre (~803 KB sin comprimir, 192 KB gzip):
+  sin el mapa la ficha saca 100 y TBT 0; cargarlo tras un clic en vez de
+  solo sería una decisión de producto (la caja del mapa ya reserva 260 px).
 - **El nombre de la página sale del nombre del sitio.** Si dos se llaman
   igual, a los dos se les añade la calle o las coordenadas. Si un bar cambia
   de nombre, su página cambia de dirección y la vieja desaparece.
