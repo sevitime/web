@@ -169,8 +169,9 @@ Detalles que hay que respetar al tocarlo:
   sitio ni qué ruta se estaba mirando. Y `fn_web_visita` la pasa además por
   **lista blanca** en el servidor: lo que no esté previsto entra como `otra`.
   Si se añade una página al sitio y se quiere contar, hay que añadirla a esa
-  lista (`docs/sql/web_visitas.sql` en el repo de la app) **y** a los nombres
-  de `lib/screens/admin/widgets/uso_paginas_web.dart`; si no, se suma a «otra».
+  lista (la última migración de `fn_web_visita` en `docs/sql/` del repo de la
+  app) **y** a los nombres de
+  `lib/screens/admin/widgets/uso_paginas_web.dart`; si no, se suma a «otra».
 - **Las visitas de los administradores no cuentan**, y el filtro está aquí, no
   en el servidor: el `fetch` va con la clave pública, así que para Postgres
   somos `anon`. `visitas.js` no dispara si hay marca `sevi_no_contar` en
@@ -939,9 +940,13 @@ No lleva apariencia: la web sigue el tema del sistema y no hay interruptor
 que ofrecer. Va con `noindex` y fuera del sitemap, como Guardados y el buzón:
 es una página personal y no hay nada que buscar en ella.
 
-**Pendiente menor:** `/ajustes/` no está en la lista blanca de
-`fn_web_visita`, así que sus visitas caen en «otra». Se arregla cuando toque
-otro SQL.
+**Al día (20-dic-2026):** `/ajustes/` y las páginas sociales y de planes
+(`/amigos/`, `/amigo/`, `/lista/`, `/tu-perfil/`, `/plan/`, `/plan/crear/`,
+`/mis-resenas/`, `/mis-rutas/`, `/mis-aportaciones/`, `/pasaporte/`,
+`/gratis-hoy/`, `/gasolineras/`, `/cronologia/`, `/nochevieja/`,
+`/cabalgata/`, `/normas/`) ya están en la lista blanca de `fn_web_visita`
+(`docs/sql/web_visitas_rutas_2026.sql` en el repo de la app), con su nombre en
+`UsoPaginasWeb`. Antes caían en «otra».
 
 ## Sugerir un sitio: `/sugerir.js` (3-nov-2026)
 
