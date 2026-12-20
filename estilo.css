@@ -1712,6 +1712,82 @@ html.con-barra .tostada {
   font: inherit;
   font-size: var(--t-cuerpo);
 }
+
+/* Editor del apodo (`perfil/apodo.js`): Amigos, perfil ajeno, crear plan y
+   Tu perfil. Mismo aire que los campos de la app. */
+.apodo-caja { display: grid; gap: 8px; }
+.apodo-intro { margin: 0 0 4px; font-size: var(--t-cuerpo); color: var(--texto); text-wrap: pretty; }
+.apodo-etiqueta { font-size: var(--t-etiqueta); font-weight: 700; color: var(--apagado); }
+.apodo-campo {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-sm);
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+  font-size: var(--t-cuerpo);
+}
+.apodo-campo:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: -1px; }
+.apodo-nota { margin: 0; font-size: var(--t-etiqueta); color: var(--apagado); line-height: 1.4; text-wrap: pretty; }
+.apodo-estado { margin: 0; font-size: var(--t-cuerpo); color: var(--texto); font-weight: 600; }
+.apodo-estado:empty { display: none; }
+.apodo-sugerencia-caja {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--t-etiqueta);
+  color: var(--apagado);
+}
+.apodo-sugerencia-caja[hidden] { display: none; }
+.apodo-sugerencia {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--verde-claro);
+  font: inherit;
+  font-size: var(--t-etiqueta);
+  font-weight: 700;
+  cursor: pointer;
+}
+.apodo-sugerencia:hover { border-color: var(--verde-claro); }
+.apodo-sugerencia:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+.apodo-guardar {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--verde-solido);
+  border-radius: var(--r-pill);
+  background: var(--verde-solido);
+  color: #fff;
+  font: inherit;
+  font-size: var(--t-cuerpo);
+  font-weight: 700;
+  cursor: pointer;
+}
+.apodo-guardar:disabled { opacity: 0.5; cursor: default; }
+.apodo-guardar:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+.apodo-tarjeta {
+  border: 1px solid var(--borde);
+  border-radius: var(--r-lg);
+  background: var(--superficie);
+  padding: 14px 16px;
+}
+.apodo-tarjeta:empty { display: none; }
+.apodo-tarjeta .apodo-actual { margin: 0 0 6px; font-size: var(--t-cuerpo); color: var(--texto); }
+.apodo-cambiar > summary {
+  cursor: pointer;
+  color: var(--verde-claro);
+  font-weight: 600;
+  font-size: var(--t-cuerpo);
+  min-height: 32px;
+}
+.apodo-cambiar[open] > summary { margin-bottom: 8px; }
 .hoja-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .hoja-error { margin: 12px 0 0; color: var(--error); font-size: var(--t-cuerpo); }
 .hoja-ok { margin: 8px 0 0; color: var(--texto); font-size: var(--t-cuerpo); }

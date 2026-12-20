@@ -20,10 +20,11 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=2ea31d77">
+<link rel="stylesheet" href="/estilo.css?v=3f0194eb">
 <script defer src="/nav.js?v=95f8e4c6"></script>
 <script defer src="/auth.js?v=345f3d53"></script>
-<script defer src="/amigos/amigos.js?v=2000486e"></script>
+<script defer src="/perfil/apodo.js?v=d0badefe"></script>
+<script defer src="/amigos/amigos.js?v=a0b25aee"></script>
 <style>
   .amigos { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .a-titulo {
@@ -166,12 +167,14 @@
   <div id="con-sesion" hidden>
     <p id="aviso" class="a-aviso" role="status"></p>
 
+    <div id="sin-perfil" class="a-bloque" hidden></div>
+
     <section id="sec-solicitudes" hidden>
       <h2 class="a-titulo">Te quieren añadir</h2>
       <ul id="solicitudes" class="a-lista"></ul>
     </section>
 
-    <section>
+    <section id="sec-tus-amigos">
       <h2 class="a-titulo">Tus amigos <span id="cuantos" class="a-cuenta"></span></h2>
       <ul id="amigos-lista" class="a-lista"></ul>
       <p id="sin-amigos" class="a-nota" hidden>Aún no tienes amigos. Busca a alguien por su apodo o mándale tu enlace.</p>
@@ -212,7 +215,8 @@
 
     <p class="a-pie">
       Es lo mismo que en la app: tu lista es la misma en los dos sitios. Para añadir
-      a alguien hace falta tener apodo elegido en <a href="/">la app de SeviTime</a>.
+      a alguien hace falta tener apodo; puedes elegirlo aquí mismo o en
+      <a href="/tu-perfil/">Tu perfil</a>.
       ¿Quieres ver su ficha? <a href="/perfil/">Busca a alguien por su nombre</a>.
     </p>
   </div>

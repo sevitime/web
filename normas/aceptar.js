@@ -44,7 +44,7 @@
   function mensaje(error) {
     const m = error && error.message ? String(error.message) : '';
     if (/elige antes tu nombre/i.test(m)) {
-      return 'Elige antes tu nombre en SeviTime, en Tu perfil.';
+      return 'Elige antes tu apodo en Tu perfil.';
     }
     return 'No se ha podido guardar. Inténtalo de nuevo.';
   }

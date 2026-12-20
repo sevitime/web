@@ -20,11 +20,12 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=2ea31d77">
+<link rel="stylesheet" href="/estilo.css?v=3f0194eb">
 <script defer src="/nav.js?v=95f8e4c6"></script>
 <script defer src="/lugares.js?v=7788bf7a"></script>
 <script defer src="/auth.js?v=345f3d53"></script>
-<script defer src="/tu-perfil/tu-perfil.js?v=60aac887"></script>
+<script defer src="/perfil/apodo.js?v=d0badefe"></script>
+<script defer src="/tu-perfil/tu-perfil.js?v=1f30861a"></script>
 <style>
   .tuyo { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .tuyo-seccion { margin-top: 26px; }
@@ -137,6 +138,11 @@
   <section class="tuyo-seccion">
     <h2 class="tuyo-titulo">Guardados</h2>
     <div id="guardados"></div>
+  </section>
+
+  <section class="tuyo-seccion" id="sec-apodo" hidden>
+    <h2 class="tuyo-titulo">Tu apodo</h2>
+    <div id="apodo" class="apodo-tarjeta"></div>
   </section>
 
   <section class="tuyo-seccion">

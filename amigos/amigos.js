@@ -255,7 +255,7 @@
   function pedir(r, b) {
     if (trabajando) return;
     if (!miNombre) {
-      avisar('Elige antes tu apodo en la app de SeviTime para poder añadir amigos.');
+      avisar('Elige antes tu apodo en Tu perfil para poder añadir amigos.');
       return;
     }
     if (!hayNormas) {
@@ -421,13 +421,28 @@
         pintarGente();
         $('sec-solicitudes').hidden = true;
         $('sec-pedidas').hidden = true;
+        $('sec-tus-amigos').hidden = true;
         $('sec-buscar').hidden = true;
         $('sec-enlace').hidden = true;
-        $('sin-amigos').textContent =
-          'Elige antes tu apodo en la app de SeviTime: con él te encuentran y te pueden añadir.';
-        $('sin-amigos').hidden = false;
+        const caja = $('sin-perfil');
+        caja.hidden = false;
+        if (window.SeviApodo) {
+          const meta = (usuario && usuario.user_metadata) || {};
+          window.SeviApodo.montar(caja, {
+            intro: 'Para tener amigos en SeviTime elige antes tu apodo: con él te encuentran y te pueden añadir.',
+            nombreGoogle: meta.full_name || meta.name || null,
+            alGuardar: function (nombre) {
+              miNombre = nombre;
+              cargarTodo();
+            },
+          });
+        } else {
+          caja.textContent = 'Elige antes tu apodo en Tu perfil: con él te encuentran y te pueden añadir.';
+        }
         return;
       }
+      $('sin-perfil').hidden = true;
+      $('sec-tus-amigos').hidden = false;
       const res = await Promise.all([
         rpc('fn_mis_amigos'),
         rpc('fn_mi_codigo_amigo'),
@@ -445,6 +460,7 @@
       $('sec-enlace').hidden = false;
       $('sin-amigos').textContent =
         'Aún no tienes amigos. Busca a alguien por su apodo o mándale tu enlace.';
+      $('sin-amigos').hidden = true;
       $('buscar-aviso').textContent = '';
       $('resultados-caja').hidden = true;
       $('resultados').textContent = '';

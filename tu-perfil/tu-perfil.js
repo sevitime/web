@@ -200,13 +200,54 @@
   pintarGuardados();
   pintarLoTuyo();
 
+  // Tu apodo: el mismo editor que en Amigos (`perfil/apodo.js`), para
+  // elegirlo o cambiarlo sin pasar por la app (un iPhone no la tiene).
+  async function pintarApodo(user) {
+    const caja = $('apodo');
+    const seccion = $('sec-apodo');
+    if (seccion) seccion.hidden = !user;
+    if (!caja) return;
+    caja.textContent = '';
+    if (!user || !sb()) return;
+    let nombre = null;
+    try {
+      const { data, error } = await sb().rpc('fn_mi_perfil');
+      if (error) throw error;
+      const fila = Array.isArray(data) ? data[0] : data;
+      nombre = (fila && fila.nombre_publico) || null;
+    } catch (_) { /* sin saberlo se puede intentar elegir igual */ }
+    const actual = el('p', 'apodo-actual',
+      nombre ? 'Tu apodo es «' + nombre + '».' : 'Aún no tienes apodo.');
+    caja.appendChild(actual);
+    if (!window.SeviApodo) return;
+    const detalles = document.createElement('details');
+    detalles.className = 'apodo-cambiar';
+    const resumen = document.createElement('summary');
+    resumen.textContent = nombre ? 'Cambiar apodo' : 'Elegir apodo';
+    detalles.appendChild(resumen);
+    const donde = document.createElement('div');
+    detalles.appendChild(donde);
+    caja.appendChild(detalles);
+    const meta = user.user_metadata || {};
+    window.SeviApodo.montar(donde, {
+      nombreActual: nombre,
+      nombreGoogle: meta.full_name || meta.name || null,
+      alGuardar: function (nuevo) {
+        actual.textContent = 'Tu apodo es «' + nuevo + '».';
+        detalles.open = false;
+      },
+    });
+  }
+
   async function cambioDeSesion(user) {
     if (!user) {
       pintarNivelVacio();
       pintarPublico(null);
+      pintarApodo(null);
       return;
     }
     pintarPublico(user);
+    pintarApodo(user);
     pintarNivel(user, await leerPuntos());
   }
 

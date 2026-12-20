@@ -1193,9 +1193,19 @@ en la app); no se lee ninguna tabla a mano:
   sois amigos o si ya no vale, lo dice.
 - Se llega desde el menú (`nav.js`), desde la cabecera con sesión (`auth.js`,
   junto a «Guardados») y desde `/tu-perfil/`.
+- **El apodo se elige y se cambia en la web** (20-dic-2026,
+  `perfil/apodo.js`): el mismo editor y los mismos textos que
+  `NombrePublicoEditor` / `lib/utils/nombre_publico.dart` de la app
+  (3–24 caracteres, reservados locales, y `fn_comprobar_nombre_publico` /
+  `fn_guardar_nombre_publico` para ocupado, ofensivo y la espera de 30 días).
+  Se monta en `/amigos/` cuando aún no hay apodo, en `/perfil/` al añadir a
+  alguien, en `/plan/crear/` y en `/tu-perfil/` («Tu apodo», plegado en
+  «Cambiar apodo»). Antes había que elegirlo en la app, y un iPhone no la
+  tiene. La hoja de reseñas de `/lugar/` mantiene su propio campo, que ya
+  existía.
 - **Solo en la app**, de momento: el QR, las fotos de sitios entre amigos, las
   listas a medias, «Los dos queréis ir», «Hoy me apunto a algo» y bloquear a
-  alguien. Y elegir el apodo: la web pide tenerlo ya elegido en la app.
+  alguien.
 
 ## Crear y organizar planes (`plan/crear/` y `plan/`)
 

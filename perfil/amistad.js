@@ -79,16 +79,38 @@
     return 'No se ha podido hacer. Inténtalo de nuevo.';
   }
 
+  // Sin apodo todavía: se elige aquí mismo en vez de mandar a la app (un
+  // iPhone no la tiene). Mismo editor que en el resto de la web.
+  function pintarApodo() {
+    caja.textContent = '';
+    const nota = el('p', 'perfil-nota', 'Para añadir a ' + nombre + ', elige antes tu apodo.');
+    caja.appendChild(nota);
+    const donde = el('div');
+    caja.appendChild(donde);
+    if (!window.SeviApodo) {
+      nota.textContent = 'Elige antes tu apodo en Tu perfil y vuelve a intentarlo.';
+      return;
+    }
+    const meta = (usuario && usuario.user_metadata) || {};
+    window.SeviApodo.montar(donde, {
+      nombreGoogle: meta.full_name || meta.name || null,
+      alGuardar: async function (nuevo) {
+        miNombre = nuevo;
+        caja.textContent = '';
+        await anadir(false);
+      },
+    });
+  }
+
   async function anadir(conNormas) {
     if (trabajando || !sb()) return;
+    if (!miNombre) { pintarApodo(); return; }
     trabajando = true;
     pintar();
     let fallo = null;
     let faltanNormas = false;
     try {
-      if (!miNombre) {
-        fallo = 'Elige antes tu nombre en la app de SeviTime.';
-      } else if (!conNormas && !(await rpc('fn_normas_aceptadas'))) {
+      if (!conNormas && !(await rpc('fn_normas_aceptadas'))) {
         faltanNormas = true;
       } else {
         if (conNormas) await rpc('fn_aceptar_normas');

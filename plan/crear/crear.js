@@ -267,7 +267,24 @@
       if (!nombre) {
         $('form').hidden = true;
         $('aviso-login').hidden = true;
-        $('aviso-perfil').hidden = false;
+        const caja = $('aviso-perfil');
+        caja.hidden = false;
+        caja.textContent = '';
+        if (window.SeviApodo) {
+          const meta = (usuario && usuario.user_metadata) || {};
+          window.SeviApodo.montar(caja, {
+            intro: 'Para crear un plan elige antes tu apodo: así queda firmado y tus amigos te reconocen.',
+            nombreGoogle: meta.full_name || meta.name || null,
+            alGuardar: function () {
+              ultimoUsuario = null;
+              actualizarSesion(usuario);
+            },
+          });
+        } else {
+          const p = document.createElement('p');
+          p.textContent = 'Elige antes tu apodo en Tu perfil y vuelve a esta página para crear el plan.';
+          caja.appendChild(p);
+        }
         return;
       }
       $('aviso-perfil').hidden = true;
