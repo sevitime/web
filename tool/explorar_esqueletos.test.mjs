@@ -34,9 +34,11 @@ test('cada script quita su esqueleto al pintar y también si falla la red', () =
   assert.match(tiempo, /catch \(_\) \{ donde\.textContent = ''; return; \}/);
   assert.match(tiempo, /if \(!t \|\| !t\.current\) \{ donde\.textContent = ''; return; \}/);
   assert.match(tiempo, /donde\.textContent = '';\s*donde\.appendChild\(caja\);/);
-  // diario.js: quita los dos esqueletos si no hay nada o si algo falla.
-  assert.match(diario, /quitarEsqueletos\(\)/);
-  assert.match(diario, /hueco\.textContent = '';\s*var huecoPlan = document\.getElementById\('hueco-plan'\);\s*if \(huecoPlan\) huecoPlan\.textContent = '';/);
+  // diario.js: pinta el plan en cuanto llega (el esqueleto se va con él) y
+  // las tarjetas en cuanto llegan; si algo falla los dos huecos quedan vacíos.
+  assert.match(diario, /plan\.then\(function \(frase\) \{[\s\S]*?huecoPlan\.textContent = '';/);
+  assert.match(diario, /hueco\.textContent = '';/);
+  assert.match(diario, /if \(!planPintado && huecoPlan\) huecoPlan\.textContent = '';/);
   // tira.js: quita el de la cronología al pintar y si no llega nada.
   assert.match(tira, /function quitarEsqueleto\(\)/);
   assert.match(tira, /quitarEsqueleto\(\);\s*if \(sec\) sec\.replaceWith\(nueva\); else hueco\.appendChild\(nueva\);/);

@@ -407,42 +407,13 @@
       });
     }).catch(function () { return null; });
 
-    function quitarEsqueletos() {
-      hueco.textContent = '';
-      var hp = document.getElementById('hueco-plan');
-      if (hp) hp.textContent = '';
-    }
-
-    // Se pinta una sola vez, con todo lo que haya llegado.
-    Promise.all([plan, contenido]).then(function (res) {
-      var frase = res[0] || null;
-      var c = res[1];
-      if (!frase && (!c || (!c.efemeride && !c.destacado))) {
-        quitarEsqueletos();
-        return;
-      }
-      pintar(hueco, frase, c || {}, h);
-    }).catch(quitarEsqueletos);
-  }
-
-  function pintar(hueco, frase, c) {
-    // Los huecos traen siluetas en el HTML (ver `explorar/index.html`): se
-    // vacían aquí, tanto el de las tarjetas como el del plan, para que no se
-    // sumen a lo que se pinta.
-    hueco.textContent = '';
     var huecoPlan = document.getElementById('hueco-plan');
-    if (huecoPlan) huecoPlan.textContent = '';
-    var sec = el('section', 'diario');
-    // Sin titular: dentro de Explorar la cabecera verde ya dice dónde
-    // estás, y «Hoy en Sevilla» encima del tiempo era un rótulo de más.
-    // En la app estas tarjetas tampoco llevan título encima.
-    //
-    // La frase del plan va en su propio hueco, justo debajo del tiempo,
-    // porque **sale del tiempo**: con dos bloques en medio parecía una
-    // frase suelta y no la consecuencia de que esté nublado. Si esa página
-    // no tiene ese hueco, se queda donde estaba, encabezando las tarjetas.
-    if (frase) {
-      var p = el('p', huecoPlan ? 'diario-plan suelto' : 'diario-plan',
+    var planHecho = false, contenidoHecho = false;
+    var fraseLista = null, contenidoListo = null;
+    var planPintado = false;
+
+    function parrafoPlan(frase, suelto) {
+      var p = el('p', suelto ? 'diario-plan suelto' : 'diario-plan',
         frase.texto);
       // El sitio que nombra la frase, cuando está en el catálogo (desde el
       // 12-nov-2026). Debajo y discreto, igual que en la app: en la app el
@@ -454,13 +425,73 @@
         p.appendChild(document.createTextNode(' '));
         p.appendChild(ver);
       }
-      (huecoPlan || sec).appendChild(p);
+      return p;
     }
-    var caja = el('div', 'diario-tarjetas');
-    if (c.efemeride) caja.appendChild(tarjetaEfemeride(c.efemeride, c.videosE || []));
-    if (c.destacado) caja.appendChild(tarjetaDestacado(c.destacado, c.videosD || []));
-    if (caja.children.length) sec.appendChild(caja);
-    hueco.appendChild(sec);
+
+    // El plan es el elemento LCP de Explorar y no depende de las tarjetas:
+    // pintarlo en cuanto llega evita esperar a los vídeos de la curiosidad y
+    // del sitio del día (tres vueltas de red más). Lighthouse móvil: LCP
+    // 5,6 s → lo que tarde el tiempo.
+    plan.then(function (frase) {
+      planHecho = true;
+      fraseLista = frase;
+      if (huecoPlan) {
+        huecoPlan.textContent = '';
+        if (frase) huecoPlan.appendChild(parrafoPlan(frase, true));
+        planPintado = true;
+      }
+      pintarSiListo();
+    }).catch(function () {
+      planHecho = true;
+      pintarSiListo();
+    });
+
+    contenido.then(function (c) {
+      contenidoHecho = true;
+      contenidoListo = c;
+      pintarSiListo();
+    }).catch(function () {
+      contenidoHecho = true;
+      pintarSiListo();
+    });
+
+    function pintarSiListo() {
+      if (!contenidoHecho) return;
+      // Sin hueco de plan (otras páginas), la frase va encabezando las
+      // tarjetas: hay que esperar a tener las dos cosas.
+      if (!huecoPlan && !planHecho) return;
+      var frase = fraseLista || null;
+      var c = contenidoListo || {};
+      // Los huecos traen siluetas en el HTML (ver `explorar/index.html`): se
+      // vacían aquí para que no se sumen a lo que se pinta.
+      hueco.textContent = '';
+      if (!planPintado && huecoPlan) {
+        huecoPlan.textContent = '';
+        if (frase) {
+          huecoPlan.appendChild(parrafoPlan(frase, true));
+          planPintado = true;
+        }
+      }
+      if (!frase && !c.efemeride && !c.destacado) {
+        if (!planPintado && huecoPlan) huecoPlan.textContent = '';
+        return;
+      }
+      var sec = el('section', 'diario');
+      // Sin titular: dentro de Explorar la cabecera verde ya dice dónde
+      // estás, y «Hoy en Sevilla» encima del tiempo era un rótulo de más.
+      // En la app estas tarjetas tampoco llevan título encima.
+      //
+      // La frase del plan va en su propio hueco, justo debajo del tiempo,
+      // porque **sale del tiempo**: con dos bloques en medio parecía una
+      // frase suelta y no la consecuencia de que esté nublado. Si esa página
+      // no tiene ese hueco, se queda donde estaba, encabezando las tarjetas.
+      if (frase && !huecoPlan) sec.appendChild(parrafoPlan(frase, false));
+      var caja = el('div', 'diario-tarjetas');
+      if (c.efemeride) caja.appendChild(tarjetaEfemeride(c.efemeride, c.videosE || []));
+      if (c.destacado) caja.appendChild(tarjetaDestacado(c.destacado, c.videosD || []));
+      if (caja.children.length) sec.appendChild(caja);
+      if (sec.children.length) hueco.appendChild(sec);
+    }
   }
 
   if (document.readyState === 'loading') {
