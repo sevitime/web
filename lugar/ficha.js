@@ -728,18 +728,8 @@
   function pintarEventos(p) {
     const seccion = document.getElementById('eventos-sitio');
     const lista = document.getElementById('eventos-sitio-lista');
-    const cliente = window.SEVI && window.SEVI.sb;
     if (!seccion || !lista || !window.sevitimeLugares) return;
     if (typeof p.lat !== 'number' || typeof p.lon !== 'number') return;
-    // Supabase se carga aparte y puede no estar todavía: se espera, como en
-    // `perfil/amistad.js`. Sin esto la sección se perdía en la primera visita
-    // y aparecía solo al recargar.
-    if (!cliente) {
-      if (window.SEVI && window.SEVI.conSupabase) {
-        window.SEVI.conSupabase(function () { pintarEventos(p); });
-      }
-      return;
-    }
 
     const RADIO = 80;
     const dLat = RADIO / 111000;
@@ -754,12 +744,14 @@
     // solo la tabla, la ficha del Maestranza no enseñaba ni una función.
     const dePromesa = (pr) => pr.catch(function () { return []; });
 
-    const tabla = dePromesa(cliente.from('eventos').select()
-      .gte('lat', p.lat - dLat).lte('lat', p.lat + dLat)
-      .gte('lon', p.lon - dLon).lte('lon', p.lon + dLon)
-      .gte('inicio', ahora.toISOString())
-      .order('inicio').limit(20)
-      .then(function (r) { return (r && r.data) || []; }));
+    // Por REST con la clave pública, como el resto de lecturas de la ficha:
+    // usar `window.SEVI.sb` obligaba a bajar 216 KB de supabase-js (y a
+    // evaluarlos) en cada ficha solo para esta consulta.
+    const tabla = dePromesa(pedir('eventos?select=*' +
+      '&lat=gte.' + (p.lat - dLat) + '&lat=lte.' + (p.lat + dLat) +
+      '&lon=gte.' + (p.lon - dLon) + '&lon=lte.' + (p.lon + dLon) +
+      '&inicio=gte.' + encodeURIComponent(ahora.toISOString()) +
+      '&order=inicio.asc&limit=20'));
 
     const foto = dePromesa(fetch(
       'https://kdqiwhvtovafugpcrumf.supabase.co/storage/v1/object/public/snapshots/eventos-sevilla.json')

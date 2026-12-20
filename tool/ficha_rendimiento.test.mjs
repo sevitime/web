@@ -29,6 +29,12 @@ test('ficha.js pide el mapa después del primer pintado y no espera al load para
   assert.doesNotMatch(ficha, /window\.addEventListener\('load', function \(\) \{\s*pintarMapa\(\);/);
 });
 
+test('la ficha lee los eventos por REST sin cargar supabase-js (216 KB)', () => {
+  assert.match(ficha, /pedir\('eventos\?select=\*'/);
+  assert.doesNotMatch(ficha, /conSupabase\(function \(\) \{ pintarEventos\(p\); \}\)/);
+  assert.doesNotMatch(ficha, /cliente\.from\('eventos'\)/);
+});
+
 test('el hueco del mapa reserva su alto mientras carga la librería', () => {
   assert.match(css, /#mapa-sitio \{[^}]*height: 260px;[^}]*background: var\(--superficie\);/);
 });

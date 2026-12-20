@@ -450,11 +450,15 @@ ficha. Ahora los sitios con datos tienen además un fichero propio, generado:
   ~500 m antes de `aLugar`/`juntarDeOsm` y solo procesa los ~300 sitios de
   alrededor en vez de los 8.900 (el TBT de la ficha venía de ese procesado:
   `cargar` medía ~670 ms con CPU 4x en móvil). `tool/cargar_uno.test.mjs`
-  comprueba el mismo resultado (datos propios, ocultos, altas manuales). Si
-  se cambia el molde hay que regenerar las 550 páginas (`node
-  tool/sitemap_lugares.mjs && node tool/versionar.mjs`);
-  `tool/ficha_rendimiento.test.mjs` vigila que el mapa no vuelva al HTML y
-  que los datos no esperen al `load`.
+  comprueba el mismo resultado (datos propios, ocultos, altas manuales).
+  **Los eventos se leen por REST** (`pedir('eventos?select=*…')`), no con
+  `window.SEVI.sb`: pedir `conSupabase` bajaba y evaluaba supabase-js (216 KB)
+  en cada ficha anónima solo para esa consulta; era el otro long task (~450 ms
+  con CPU 4x) y el mayor gasto de datos de la página. Si se cambia el molde
+  hay que regenerar las 550 páginas (`node tool/sitemap_lugares.mjs && node
+  tool/versionar.mjs`); `tool/ficha_rendimiento.test.mjs` vigila que el mapa
+  no vuelva al HTML, que los datos no esperen al `load` y que los eventos no
+  carguen supabase-js.
 - **El nombre de la página sale del nombre del sitio.** Si dos se llaman
   igual, a los dos se les añade la calle o las coordenadas. Si un bar cambia
   de nombre, su página cambia de dirección y la vieja desaparece.
