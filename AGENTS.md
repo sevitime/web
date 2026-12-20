@@ -279,10 +279,12 @@ existiendo).
   `explorar.js` → `diferir.js`; `explorar.js` necesita
   `window.sevitimeLugares` y `window.SEVI` ya creados.
 - **Preconnect a Supabase** en el `<head>` de Explorar (el snapshot y las
-  tablas se piden nada más cargar). Lighthouse móvil de producción: antes
-  50 (TBT 1,76 s, LCP 5,8 s); después pendiente de medir tras publicar.
-  `tool/diferir.test.mjs` vigila que los scripts diferidos sigan marcados y
-  que no vuelva el `claveDe` por par.
+  tablas se piden nada más cargar). Lighthouse móvil de producción tras
+  publicar (20-dic-2026): **50 → 91** de rendimiento, LCP 5,8 → 2,9 s,
+  TBT 1,76 → 0,19-0,23 s y accesibilidad 100; el CLS queda en 0 o 0,081 (si
+  el atardecer llega después del primer pintado). `tool/diferir.test.mjs`
+  vigila que los scripts diferidos sigan marcados y que no vuelva el
+  `claveDe` por par.
 
 ## Aplicación instalable (`manifest.webmanifest`)
 
