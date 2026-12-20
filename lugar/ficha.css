@@ -1,5 +1,11 @@
   .sitio { max-width: 680px; margin: 0 auto; padding: 32px 24px 60px; }
 
+  /* /lugar/?k=… no trae los datos en el HTML: la ficha se enseña de una vez
+     al pintarla (no con «Buscando…» y luego el nombre y el tipo, que movían
+     el mapa y marcaban CLS 0,45). Las páginas generadas traen `data-k` y ya
+     están visibles desde el primer pintado. */
+  html:not([data-k]) #ficha { display: none; }
+
   .sitio-cabecera { display: flex; gap: 14px; align-items: flex-start; }
   .sitio-emoji {
     flex: 0 0 auto; width: 52px; height: 52px; border-radius: 14px;

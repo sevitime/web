@@ -52,3 +52,8 @@ test('/lugar/?k=… lee data-sitio de su página generada antes de bajar la foto
 test('el hueco del mapa reserva su alto mientras carga la librería', () => {
   assert.match(css, /#mapa-sitio \{[^}]*height: 260px;[^}]*background: var\(--superficie\);/);
 });
+
+test('/lugar/?k=… no enseña la ficha vacía antes de tiempo (CLS)', () => {
+  assert.match(css, /html:not\(\[data-k\]\) #ficha \{ display: none; \}/);
+  assert.match(ficha, /function pintar\(p\) \{[\s\S]{0,220}?ficha\.style\.display = 'block';/);
+});

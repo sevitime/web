@@ -948,6 +948,9 @@
   }
 
   function pintar(p) {
+    // Si es /lugar/?k=…, la ficha estaba oculta hasta tener el sitio (ver
+    // `lugar/ficha.css`): se enseña ya entera, sin saltos.
+    ficha.style.display = 'block';
     contarApertura();
     etiquetaSitio = p.label || '';
     pintarDistancia(p);
