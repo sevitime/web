@@ -14,7 +14,7 @@ const lugares = readFileSync('lugares.js', 'utf8');
 test('los scripts de abajo llevan data-diferir y diferir.js los carga en orden', () => {
   for (const ruta of ['/sugerir.js', '/fotos/aceptacion.js', '/transporte/paradas.js',
     '/explorar/tu-parada.js', '/cronologia/comun.js', '/cronologia/tira.js',
-    '/explorar/atardecer.js', '/visitas.js']) {
+    '/visitas.js']) {
     assert.match(html, new RegExp(`<script type="text/plain" data-diferir src="${ruta.replace(/\./g, '\\.')}`), ruta);
   }
   assert.match(html, /<script defer src="\/diferir\.js/);
@@ -22,6 +22,10 @@ test('los scripts de abajo llevan data-diferir y diferir.js los carga en orden',
   assert.match(diferir, /s\.async = false;/);
   assert.match(diferir, /addEventListener\('sevi:plan', unaVez/);
   assert.match(diferir, /setTimeout\(unaVez, 1200\)/);
+});
+
+test('el atardecer va con los críticos para no empujar la cronología al llegar', () => {
+  assert.match(html, /<script defer src="\/explorar\/atardecer\.js/);
 });
 
 test('el plan se pinta en cuanto llega y avisa a quien espera la lista', () => {
@@ -34,7 +38,7 @@ test('el plan se pinta en cuanto llega y avisa a quien espera la lista', () => {
 test('los scripts críticos van antes que diferir.js y explorar.js después de lugares y auth', () => {
   const orden = ['/diario.js', '/nav.js', '/lugares.js', '/auth.js',
     '/pasaporte/sellos.js', '/explorar/ficha-destacado.js', '/explorar/tiempo.js',
-    '/explorar/explorar.js', '/diferir.js'];
+    '/explorar/atardecer.js', '/explorar/explorar.js', '/diferir.js'];
   let pos = -1;
   for (const ruta of orden) {
     const i = html.indexOf(`<script defer src="${ruta}`);

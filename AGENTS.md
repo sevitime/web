@@ -269,12 +269,14 @@ existiendo).
 - **El plan del día es el LCP y se pinta en cuanto llega** (`diario.js`), sin
   esperar a las tarjetas ni a los vídeos de la curiosidad y del sitio. La foto
   de los sitios espera a `sevi:plan` (o 1,2 s como máximo) para no quitarle
-  red ni CPU; las piezas de abajo (cronología, tu parada, atardecer, sugerir,
-  aviso de fotos, visitas) llevan `data-diferir` en `explorar/index.html` y
-  las carga `diferir.js` después del plan, en el mismo orden (`async=false`).
-  Hace falta mantener los scripts críticos en el orden `diario.js` → `nav.js`
-  → `lugares.js` → `auth.js` → `sellos.js` → `ficha-destacado.js` →
-  `tiempo.js` → `explorar.js` → `diferir.js`; `explorar.js` necesita
+  red ni CPU; las piezas de abajo (cronología, tu parada, sugerir, aviso de
+  fotos, visitas) llevan `data-diferir` en `explorar/index.html` y las carga
+  `diferir.js` después del plan, en el mismo orden (`async=false`). El
+  atardecer se queda crítico: su tarjeta aparece encima de la cronología y, si
+  llega después, la empuja ~67 px (CLS 0,08). Hace falta mantener los scripts
+  críticos en el orden `diario.js` → `nav.js` → `lugares.js` → `auth.js` →
+  `sellos.js` → `ficha-destacado.js` → `tiempo.js` → `atardecer.js` →
+  `explorar.js` → `diferir.js`; `explorar.js` necesita
   `window.sevitimeLugares` y `window.SEVI` ya creados.
 - **Preconnect a Supabase** en el `<head>` de Explorar (el snapshot y las
   tablas se piden nada más cargar). Lighthouse móvil de producción: antes
