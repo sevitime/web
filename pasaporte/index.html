@@ -25,7 +25,7 @@
 <script defer src="/lugares.js?v=7788bf7a"></script>
 <script defer src="/auth.js?v=7805123e"></script>
 <script defer src="/pasaporte/sellos.js?v=7614df0c"></script>
-<script defer src="/pasaporte/pasaporte.js?v=625c740c"></script>
+<script defer src="/pasaporte/pasaporte.js?v=176812be"></script>
 <style>
   .pas { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; min-height: 80vh; }
 
@@ -129,6 +129,10 @@
   .pas-marcador-circulo svg { display: block; width: 17px; height: 17px; }
   .pas-marcador.hecho .pas-marcador-circulo {
     background: var(--color, var(--verde-solido)); border-color: #fff; color: #fff;
+  }
+  .pas-marcador-grupo .pas-marcador-circulo {
+    background: var(--verde-solido); border-color: #fff; color: #fff;
+    font: inherit; font-size: 13px; font-weight: 800;
   }
   .pas-marcador:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 0; border-radius: 50%; }
   .maplibregl-popup-content {

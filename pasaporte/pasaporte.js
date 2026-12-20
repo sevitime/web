@@ -168,6 +168,8 @@
       if (cargando) cargando.hidden = true;
       pintarMarcadores();
     });
+    map.on('zoomend', pintarMarcadores);
+    map.on('moveend', pintarMarcadores);
     prefiereOscuro.addEventListener('change', function (e) {
       if (map) map.setStyle(sevitimeEstiloMapa(e.matches));
     });
@@ -180,29 +182,84 @@
     });
   }
 
+  function crearMarcadorSuelto(s, lat, lon, punto) {
+    const hecho = !!(conseguidosActual && conseguidosActual[s.id]);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pas-marcador' + (hecho ? ' hecho' : '');
+    b.style.setProperty('--color', s.color || '#00897B');
+    b.setAttribute('aria-label', s.label + (hecho ? ', sellado' : ', por conseguir'));
+    b.title = s.label + (hecho ? ' · sellado' : ' · por conseguir');
+    const d = s.d || (ICONO_POR_DEFECTO && ICONO_POR_DEFECTO.d) || '';
+    const circulo = document.createElement('span');
+    circulo.className = 'pas-marcador-circulo';
+    circulo.innerHTML = svg(d, 17);
+    b.appendChild(circulo);
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      abrirPopupMapa(s, hecho, hecho ? conseguidosActual[s.id] : null);
+    });
+    marcadores.push(new maplibregl.Marker({ element: b, anchor: 'center' })
+      .setLngLat([lon, lat]).addTo(map));
+  }
+
+  function crearMarcadorGrupo(grupo, lat, lon) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pas-marcador pas-marcador-grupo';
+    const cuantos = grupo.length;
+    const todos = grupo.every(function (s) {
+      return !!(conseguidosActual && conseguidosActual[s.id]);
+    });
+    if (todos) b.classList.add('hecho');
+    b.setAttribute('aria-label', cuantos + ' sellos juntos: ' +
+      grupo.map(function (s) { return s.label; }).join(', ') + '. Acercar');
+    b.title = cuantos + ' sellos aquí · pulsa para acercar';
+    const circulo = document.createElement('span');
+    circulo.className = 'pas-marcador-circulo';
+    circulo.textContent = String(cuantos);
+    b.appendChild(circulo);
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      const destino = Math.min(18, Math.max(map.getZoom() + 2, 16));
+      map.easeTo({ center: [lon, lat], zoom: destino });
+    });
+    marcadores.push(new maplibregl.Marker({ element: b, anchor: 'center' })
+      .setLngLat([lon, lat]).addTo(map));
+  }
+
+  // Los monumentos del centro están a pocos metros y sus botones se pisaban
+  // (Lighthouse: target-size). A este zoom se agrupan por cercanía en píxeles
+  // y el grupo se abre al acercarse; el que está solo enseña su icono.
   function pintarMarcadores() {
     if (!map || !window.maplibregl) return;
     marcadores.forEach(function (m) { m.remove(); });
     marcadores = [];
-    SELLOS.filter(function (s) { return s.lat != null && s.lon != null; }).forEach(function (s) {
-      const hecho = !!(conseguidosActual && conseguidosActual[s.id]);
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'pas-marcador' + (hecho ? ' hecho' : '');
-      b.style.setProperty('--color', s.color || '#00897B');
-      b.setAttribute('aria-label', s.label + (hecho ? ', sellado' : ', por conseguir'));
-      b.title = s.label + (hecho ? ' · sellado' : ' · por conseguir');
-      const d = s.d || (ICONO_POR_DEFECTO && ICONO_POR_DEFECTO.d) || '';
-      const circulo = document.createElement('span');
-      circulo.className = 'pas-marcador-circulo';
-      circulo.innerHTML = svg(d, 17);
-      b.appendChild(circulo);
-      b.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        abrirPopupMapa(s, hecho, hecho ? conseguidosActual[s.id] : null);
-      });
-      marcadores.push(new maplibregl.Marker({ element: b, anchor: 'center' })
-        .setLngLat([s.lon, s.lat]).addTo(map));
+    const sellos = SELLOS.filter(function (s) { return s.lat != null && s.lon != null; });
+    const grupos = [];
+    sellos.forEach(function (s) {
+      const p = map.project([s.lon, s.lat]);
+      let mejor = null;
+      let mejorD = 64;
+      for (const g of grupos) {
+        const d = Math.hypot(g.px.x - p.x, g.px.y - p.y);
+        if (d < mejorD) { mejor = g; mejorD = d; }
+      }
+      if (mejor) {
+        mejor.items.push(s);
+        mejor.px = { x: (mejor.px.x * (mejor.items.length - 1) + p.x) / mejor.items.length,
+          y: (mejor.px.y * (mejor.items.length - 1) + p.y) / mejor.items.length };
+      } else {
+        grupos.push({ items: [s], px: { x: p.x, y: p.y } });
+      }
+    });
+    grupos.forEach(function (g) {
+      const centro = map.unproject([g.px.x, g.px.y]);
+      if (g.items.length === 1) {
+        crearMarcadorSuelto(g.items[0], centro.lat, centro.lng, g.px);
+      } else {
+        crearMarcadorGrupo(g.items, centro.lat, centro.lng);
+      }
     });
   }
 
