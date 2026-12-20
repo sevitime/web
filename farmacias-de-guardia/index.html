@@ -129,7 +129,10 @@
 
   <p class="intro">Las farmacias de guardia de Sevilla capital y de los pueblos de la provincia que están abiertas en este momento, con su teléfono y cómo llegar.</p>
 
-  <div class="fg-pueblo" id="caja-pueblo" hidden>
+  <!-- Visible desde el primer pintado: `farmacias.js` la enseña al cargar y,
+       si nace oculta, al aparecer empuja 60 px la caja de ubicación y la lista
+       (CLS 0,06 medido en móvil). Las opciones se rellenan cuando llegan. -->
+  <div class="fg-pueblo" id="caja-pueblo">
     <label for="pueblo">Tu municipio</label>
     <select id="pueblo">
       <option value="">Elige tu municipio</option>
