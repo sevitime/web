@@ -258,6 +258,30 @@ cambia el alto de uno de esos bloques o su margen, hay que cambiar su silueta
 o el salto vuelve (`tool/explorar_esqueletos.test.mjs` vigila que sigan
 existiendo).
 
+**Rendimiento (20-dic-2026, auditoría Lighthouse móvil):**
+- **La foto de sitios se procesa sin repetir `claveDe` por cada par vecino.**
+  `juntarDeOsm` comparaba los vecinos de cada celda de 250 m llamando a
+  `claveDe` (dos `toFixed(5)`) en cada par: millones de llamadas y el 40 % del
+  tiempo de `L.cargar()`. La clave de cada lugar se calcula una vez; cargar
+  pasó de **828 a 155 ms** en el portátil. `completarConDatosPropios` también
+  descarta por coordenadas antes de normalizar nombres y hacer Levenshtein
+  (las 17 filas de `datos_lugares` sin `osm_id` × 8.900 sitios).
+- **El plan del día es el LCP y se pinta en cuanto llega** (`diario.js`), sin
+  esperar a las tarjetas ni a los vídeos de la curiosidad y del sitio. La foto
+  de los sitios espera a `sevi:plan` (o 1,2 s como máximo) para no quitarle
+  red ni CPU; las piezas de abajo (cronología, tu parada, atardecer, sugerir,
+  aviso de fotos, visitas) llevan `data-diferir` en `explorar/index.html` y
+  las carga `diferir.js` después del plan, en el mismo orden (`async=false`).
+  Hace falta mantener los scripts críticos en el orden `diario.js` → `nav.js`
+  → `lugares.js` → `auth.js` → `sellos.js` → `ficha-destacado.js` →
+  `tiempo.js` → `explorar.js` → `diferir.js`; `explorar.js` necesita
+  `window.sevitimeLugares` y `window.SEVI` ya creados.
+- **Preconnect a Supabase** en el `<head>` de Explorar (el snapshot y las
+  tablas se piden nada más cargar). Lighthouse móvil de producción: antes
+  50 (TBT 1,76 s, LCP 5,8 s); después pendiente de medir tras publicar.
+  `tool/diferir.test.mjs` vigila que los scripts diferidos sigan marcados y
+  que no vuelva el `claveDe` por par.
+
 ## Aplicación instalable (`manifest.webmanifest`)
 
 Desde el **1 de noviembre de 2026** todas las páginas declaran un manifest, y

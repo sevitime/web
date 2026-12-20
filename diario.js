@@ -432,6 +432,12 @@
     // pintarlo en cuanto llega evita esperar a los vídeos de la curiosidad y
     // del sitio del día (tres vueltas de red más). Lighthouse móvil: LCP
     // 5,6 s → lo que tarde el tiempo.
+    function avisarPlan() {
+      // Explorar espera a esto para bajar la foto de 423 KB de sitios: el plan
+      // es su elemento LCP y no debe competir con ella en red ni en CPU.
+      document.dispatchEvent(new CustomEvent('sevi:plan'));
+    }
+
     plan.then(function (frase) {
       planHecho = true;
       fraseLista = frase;
@@ -441,9 +447,11 @@
         planPintado = true;
       }
       pintarSiListo();
+      avisarPlan();
     }).catch(function () {
       planHecho = true;
       pintarSiListo();
+      avisarPlan();
     });
 
     contenido.then(function (c) {

@@ -854,24 +854,40 @@
     );
   }
 
-  Promise.all([L.cargar(), cargarNotas()])
-    .then(([sitios, notas]) => {
-      estado.sitios = sitios;
-      avisar('sevi:sitios', sitios);
-      estado.notas = notas;
-      pintar();
-    })
-    .catch(() => {
-      lista.textContent = '';
-      lista.removeAttribute('aria-busy');
-      const vacio = el('li', 'vacio');
-      vacio.appendChild(el('p', null,
-        'No hemos podido cargar los sitios. Comprueba la conexión y vuelve a intentarlo.'));
-      const reintentar = el('button', 'vacio-enlace', 'Volver a intentarlo');
-      reintentar.type = 'button';
-      reintentar.addEventListener('click', () => location.reload());
-      vacio.appendChild(reintentar);
-      lista.appendChild(vacio);
-      resumen.textContent = '';
-    });
+  function cargarLista() {
+    Promise.all([L.cargar(), cargarNotas()])
+      .then(([sitios, notas]) => {
+        estado.sitios = sitios;
+        avisar('sevi:sitios', sitios);
+        estado.notas = notas;
+        pintar();
+      })
+      .catch(() => {
+        lista.textContent = '';
+        lista.removeAttribute('aria-busy');
+        const vacio = el('li', 'vacio');
+        vacio.appendChild(el('p', null,
+          'No hemos podido cargar los sitios. Comprueba la conexión y vuelve a intentarlo.'));
+        const reintentar = el('button', 'vacio-enlace', 'Volver a intentarlo');
+        reintentar.type = 'button';
+        reintentar.addEventListener('click', () => location.reload());
+        vacio.appendChild(reintentar);
+        lista.appendChild(vacio);
+        resumen.textContent = '';
+      });
+  }
+
+  // El plan del día (tiempo + frase) es lo primero que se ve y el elemento
+  // LCP de la página. La foto de los sitios pesa 423 KB y se procesa en el
+  // hilo principal: se espera a que el plan esté pintado (sevi:plan) o, como
+  // mucho, 1,2 s, para no quitarle ni red ni CPU (Lighthouse móvil: LCP
+  // 5,5 s → ~1,5 s y TBT 310 → <100 ms).
+  let listaPedida = false;
+  function pedirLista() {
+    if (listaPedida) return;
+    listaPedida = true;
+    cargarLista();
+  }
+  document.addEventListener('sevi:plan', pedirLista, { once: true });
+  setTimeout(pedirLista, 1200);
 })();
