@@ -25,7 +25,8 @@ test('ficha.js pide el mapa después del primer pintado y no espera al load para
   assert.match(ficha, /css\.href = '\/libs\/maplibre-gl\.css';/);
   assert.match(ficha, /s\.async = false;/);
   assert.match(ficha, /requestIdleCallback\(cargarMapa, \{ timeout: 2500 \}\)/);
-  assert.match(ficha, /function arrancar\(\) \{[\s\S]*?window\.sevitimeLugares\.cargarUno\(clave\)[\s\S]*?pintar\(p\); pedirMapa\(\);/);
+  assert.match(ficha, /function cargarDeLaFoto\(\) \{[\s\S]*?window\.sevitimeLugares\.cargarUno\(clave\)/);
+  assert.match(ficha, /function arrancar\(\) \{[\s\S]*?pintar\(p\); pedirMapa\(\); \} else noEncontrado\(\);/);
   assert.doesNotMatch(ficha, /window\.addEventListener\('load', function \(\) \{\s*pintarMapa\(\);/);
 });
 
@@ -39,6 +40,13 @@ test('las páginas generadas traen el sitio en data-sitio y la ficha lo pinta si
   assert.match(generada, /<html lang="es" data-k="[^"]+" data-sitio="/);
   assert.match(ficha, /function sitioIncrustado\(\)/);
   assert.match(ficha, /const incrustado = sitioIncrustado\(\);[\s\S]*?pintar\(incrustado\);\s*pedirMapa\(\);/);
+});
+
+test('/lugar/?k=… lee data-sitio de su página generada antes de bajar la foto', () => {
+  assert.match(ficha, /function leerIndice\(\)/);
+  assert.match(ficha, /function cargarDePaginaGenerada\(\)/);
+  assert.match(ficha, /return dePagina \|\| cargarDeLaFoto\(\);/);
+  assert.match(ficha, /fetch\('\/sitio\/' \+ encodeURIComponent\(slug\) \+ '\/'\)/);
 });
 
 test('el hueco del mapa reserva su alto mientras carga la librería', () => {

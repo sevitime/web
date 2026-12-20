@@ -93,12 +93,11 @@
     document.head.appendChild(canonical);
     // Si este sitio tiene página propia, la buena es aquella: se le dice a
     // Google para que no guarde las dos.
-    fetch('/sitio/indice.json').then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (indice) {
-        if (indice && indice[clave]) {
-          canonical.href = 'https://sevitime.com/sitio/' + indice[clave] + '/';
-        }
-      }).catch(function () {});
+    leerIndice().then(function (indice) {
+      if (indice && indice[clave]) {
+        canonical.href = 'https://sevitime.com/sitio/' + indice[clave] + '/';
+      }
+    }).catch(function () {});
 
     const tipo = (p.label || 'Sitio').trim();
     const sabe = [
@@ -1154,6 +1153,18 @@
     }
   }
 
+  // El índice `sitio/indice.json` (clave -> nombre de página) se pide una
+  // sola vez: sirve para el canonical y para encontrar la ficha generada.
+  let indicePromesa = null;
+  function leerIndice() {
+    if (!indicePromesa) {
+      indicePromesa = fetch('/sitio/indice.json')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    return indicePromesa;
+  }
+
   // En `/sitio/<nombre>/` la página generada trae el sitio en `data-sitio`:
   // se pinta desde ahí y no se baja ni se procesa la foto de 423 KB. El
   // workflow `al-dia` regenera las páginas cada mañana con la foto nueva.
@@ -1169,6 +1180,37 @@
     }
   }
 
+  // `/lugar/?k=…` de un sitio que también tiene página generada: se lee su
+  // `data-sitio` (13 KB) en vez de bajar y procesar la foto de 423 KB.
+  function cargarDePaginaGenerada() {
+    return leerIndice().then(function (indice) {
+      const slug = indice && indice[clave];
+      if (!slug) return null;
+      return fetch('/sitio/' + encodeURIComponent(slug) + '/')
+        .then(function (r) { return r.ok ? r.text() : null; })
+        .then(function (html) {
+          if (!html) return null;
+          const m = /data-sitio="([^"]*)"/.exec(html);
+          if (!m) return null;
+          const doc = new DOMParser().parseFromString(
+            '<html data-x="' + m[1] + '"></html>', 'text/html');
+          const p = JSON.parse(doc.documentElement.getAttribute('data-x'));
+          return p && typeof p.lat === 'number' && typeof p.lon === 'number' ? p : null;
+        });
+    }).catch(function () { return null; });
+  }
+
+  function cargarDeLaFoto() {
+    // Solo el sitio de esta ficha, no los 8.900 de la foto (ver `cargarUno`).
+    return window.sevitimeLugares.cargarUno(clave).then(function (p) {
+      if (p) return p;
+      // La foto es de la madrugada: un sitio que acaba de aparecer en OSM
+      // puede no estar. Se pregunta a Overpass una vez antes de dar el enlace
+      // por roto, igual que hace la app.
+      return window.sevitimeLugares.buscarPorClave(clave);
+    });
+  }
+
   function arrancar() {
     // Los datos empiezan ya, sin esperar a que carguen imágenes y scripts.
     if (!window.sevitimeLugares) { noEncontrado(); return; }
@@ -1178,15 +1220,10 @@
       pedirMapa();
       return;
     }
-    // Solo el sitio de esta ficha, no los 8.900 de la foto (ver `cargarUno`).
-    window.sevitimeLugares.cargarUno(clave).then(function (p) {
-      if (p) { pintar(p); pedirMapa(); return; }
-      // La foto es de la madrugada: un sitio que acaba de aparecer en OSM
-      // puede no estar. Se pregunta a Overpass una vez antes de dar el enlace
-      // por roto, igual que hace la app.
-      return window.sevitimeLugares.buscarPorClave(clave).then(function (nuevo) {
-        if (nuevo) { pintar(nuevo); pedirMapa(); } else noEncontrado();
-      });
+    cargarDePaginaGenerada().then(function (dePagina) {
+      return dePagina || cargarDeLaFoto();
+    }).then(function (p) {
+      if (p) { pintar(p); pedirMapa(); } else noEncontrado();
     }).catch(noEncontrado);
   }
 
