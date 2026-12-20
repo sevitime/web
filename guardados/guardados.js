@@ -349,6 +349,17 @@
       meta.appendChild(el('span', 'g-punto', '·'));
       meta.appendChild(el('span', null, (p.id === 'visitas' ? 'Fuiste el ' : 'Guardado el ') + fecha));
     }
+    // «Abierto» o «Cerrado» según el horario guardado, como en la app
+    // (+182). Si el horario no toca hoy (o no se entiende), no se dice nada:
+    // `estaAbierto` devuelve null. Es la misma función que la app.
+    const abierto = window.sevitimeLugares &&
+      window.sevitimeLugares.estaAbierto
+      ? window.sevitimeLugares.estaAbierto(sitio.horario || '')
+      : null;
+    if (abierto !== null) {
+      meta.appendChild(el('span', 'g-punto', '·'));
+      meta.appendChild(el('span', null, abierto ? 'Abierto' : 'Cerrado'));
+    }
     txt.appendChild(meta);
     if (sitio.direccion) txt.appendChild(el('span', 'g-dir', sitio.direccion));
     a.appendChild(txt);

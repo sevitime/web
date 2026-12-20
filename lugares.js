@@ -1849,13 +1849,127 @@ const CATEGORIAS_LUGARES = {
     return frases.join('. ');
   }
 
+  // --- ¿Está abierto ahora? ---------------------------------------------------
+  //
+  // Copia exacta de `HorarioUtils.estaAbierto` en la app
+  // (`lib/utils/horario_utils.dart`): los mismos días, tramos, horarios
+  // partidos y horas cruzadas de medianoche. La usa la lista de Guardados
+  // para decir «Abierto» o «Cerrado» como la app desde la +182.
+  //
+  // Devuelve `true`, `false` o `null` cuando el horario no toca hoy (no se
+  // pinta nada: un bar que los lunes cierra no está «cerrado» un martes a
+  // las 10 si el martes no aparece en su horario). Prudente a propósito: un
+  // `opening_hours` con meses o «sunrise» no aplica y devuelve `null`.
+  // `ahora` es opcional para los tests; por defecto, la hora local, como en
+  // la app (`DateTime.now()`).
+  const DIAS_SEMANA = {
+    Mo: 1, Tu: 2, We: 3, Th: 4, Fr: 5, Sa: 6, Su: 7,
+    Lu: 1, Ma: 2, Mi: 3, Ju: 4, Vi: 5, Do: 7,
+  };
+
+  function tramosDeHorario(texto) {
+    const re = /(\d{1,2}:\d{2})-(\d{1,2}:\d{2})/g;
+    const salida = [];
+    let m;
+    while ((m = re.exec(texto)) !== null) {
+      salida.push({ texto: m[0], abre: m[1], cierra: m[2], index: m.index });
+    }
+    return salida;
+  }
+
+  function parsearHora(hora) {
+    const p = String(hora).split(':');
+    return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+  }
+
+  function diaCoincide(parteDia, dia) {
+    const partes = parteDia.split(',');
+    for (let i = 0; i < partes.length; i++) {
+      const p = partes[i].trim();
+      if (p.indexOf('-') !== -1) {
+        const extremos = p.split('-');
+        const inicio = DIAS_SEMANA[extremos[0].trim()];
+        const fin = DIAS_SEMANA[extremos[1].trim()];
+        if (inicio != null && fin != null) {
+          if (inicio <= fin) {
+            if (dia >= inicio && dia <= fin) return true;
+          } else if (dia >= inicio || dia <= fin) {
+            return true;
+          }
+        }
+      } else if (DIAS_SEMANA[p] === dia) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function evaluarReglaHorario(regla, diaActual, minutosActuales) {
+    if (!regla) return null;
+    if (regla === 'off') return false;
+    const tramos = tramosDeHorario(regla);
+    if (!tramos.length) return null;
+    const parteDia = regla.slice(0, tramos[0].index).trim();
+    if (parteDia && !diaCoincide(parteDia, diaActual)) return null;
+    for (let i = 0; i < tramos.length; i++) {
+      const abre = parsearHora(tramos[i].abre);
+      const cierra = parsearHora(tramos[i].cierra);
+      const horaOk = cierra > abre
+        ? minutosActuales >= abre && minutosActuales < cierra
+        : minutosActuales >= abre || minutosActuales < cierra;
+      if (horaOk) return true;
+    }
+    return false;
+  }
+
+  function estaAbierto(horario, ahora) {
+    if (!horario) return null;
+    const normalizado = String(horario).trim();
+    if (normalizado === '24/7' || normalizado === 'open') return true;
+
+    const now = ahora || new Date();
+    const diaActual = now.getDay() === 0 ? 7 : now.getDay(); // 1=Lu…7=Do
+    const minutosActuales = now.getHours() * 60 + now.getMinutes();
+    const reglas = normalizado.split(';');
+
+    // Una regla que no toca hoy devuelve null y no pinta nada. Un false sí
+    // cuenta, pero no corta: en un horario partido el tramo de mañana dice
+    // que no y es el de la tarde, más adelante, el que sabe que está abierto.
+    let algunaReglaAplica = false;
+    for (let i = 0; i < reglas.length; i++) {
+      const resultado = evaluarReglaHorario(reglas[i].trim(), diaActual, minutosActuales);
+      if (resultado === true) return true;
+      if (resultado === false) algunaReglaAplica = true;
+    }
+
+    // Si ninguna regla aplica, una del día anterior con horario cruzado de
+    // medianoche puede seguir activa.
+    const diaAnterior = diaActual === 1 ? 7 : diaActual - 1;
+    for (let i = 0; i < reglas.length; i++) {
+      const trimmed = reglas[i].trim();
+      if (!trimmed || trimmed === 'off') continue;
+      const tramos = tramosDeHorario(trimmed);
+      if (!tramos.length) continue;
+      const parteDia = trimmed.slice(0, tramos[0].index).trim();
+      if (parteDia && !diaCoincide(parteDia, diaAnterior)) continue;
+      for (let j = 0; j < tramos.length; j++) {
+        const abre = parsearHora(tramos[j].abre);
+        const cierra = parsearHora(tramos[j].cierra);
+        if (cierra >= abre) continue; // Solo horarios cruzados
+        if (minutosActuales < cierra) return true;
+      }
+    }
+
+    return algunaReglaAplica ? false : null;
+  }
+
   window.sevitimeLugares = {
     SNAPSHOT_URL, SEVILLA, HISTORIA, CULTURA, PARQUES, IGLESIAS, GENERICOS, FILTROS,
     FILTROS_EXPLORAR, TIPOS_DE_TODO,
     tipoDe, colorFor, emojiFor, labelFor, tipoSchemaDe, textoSobre, normalizar, metros, formatDist, claveDe, aLugar, cargar,
     sonMismoLugar, radioMismoSitio, juntar, juntarDeOsm, estaOculto, ocultos,
     fusiones, cambiosDeSitio, buscarPorClave, aplicarMapaAlDia,
-    cargarCurado, completarConDatosPropios, horarioLegible, ordenarSinUbicacion,
+    cargarCurado, completarConDatosPropios, horarioLegible, estaAbierto, ordenarSinUbicacion,
     queEsDe, casaConBusqueda, enlaceAlMapa, latir,
   };
 })();

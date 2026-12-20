@@ -490,7 +490,12 @@ Lee `place_json`, la foto que se guardó, y **no vuelve a pedir la foto
 diaria**: son 360 KB para una lista de diez sitios, y el nombre guardado es el
 que la persona reconoce. Se llega desde el enlace «Guardados» que `auth.js`
 pone junto a la sesión —como el de «Panel» para los administradores— y desde
-«Ver tus guardados» en la ficha de un sitio ya guardado.
+«Ver tus guardados» en la ficha de un sitio ya guardado. Tiene el orden por
+cercanía y el mapa (19-dic-2026), y desde el 20-dic-2026 dice **«Abierto» o
+«Cerrado»** junto al tipo, como la app desde la +182: `estaAbierto` en
+`lugares.js` es copia de `HorarioUtils.estaAbierto` (`tool/horario_abierto.test.mjs`
+lleva sus mismos casos). Devuelve `null` cuando el horario no toca hoy o no se
+entiende, y entonces no se pinta nada.
 
 **«Quedar aquí» (desde el 1-nov-2026, `lugar/quedar.js`):** la web sabía
 **abrir** un punto de encuentro (`/encuentro/?p=…`) pero no crearlo, así que
