@@ -17,9 +17,18 @@ const perfil = leer('perfil/perfil.js');
 test('los que suben fotos crean y suben la miniatura _t.jpg', () => {
   for (const js of [galeria, resena, sugerir, comunidad]) {
     assert.match(js, /function rutaMiniatura\(ruta\)/);
-    assert.match(js, /async function crearMiniatura\(archivo\)/);
+    assert.match(js, /async function crearMiniatura\(archivo, tipo\)/);
     assert.match(js, /upload\(rutaMiniatura\(/);
     assert.match(js, /LADO_MINI = 640/);
+  }
+});
+
+test('las subidas intentan WebP y caen a JPEG si el navegador no sabe', () => {
+  for (const js of [galeria, resena, sugerir, comunidad]) {
+    assert.match(js, /image\/webp/);
+    assert.match(js, /function tipoDe\(blob\)/);
+    assert.match(js, /function extensionDe\(blob\)/);
+    assert.match(js, /toBlob\([\s\S]{0,120}'image\/jpeg'/);
   }
 });
 

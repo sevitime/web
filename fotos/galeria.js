@@ -4,8 +4,10 @@
 // `fn_foto`, `fn_comentar_foto`, `fn_subir_foto_sitio` y `fn_borrar_foto_sitio`.
 //
 // Lo que solo se pide por aquí:
-//   * La foto se reduce en el navegador a 1280 px de lado mayor en JPEG al
-//     80 %, igual que en el resto de la web y que en la app.
+//   * La foto se reduce en el navegador a 1280 px de lado mayor en WebP al
+//     80 % (JPEG si el navegador no sabe codificar WebP), igual que en el
+//     resto de la web y que en la app. También se sube una miniatura de
+//     640 px en `_t.webp`/`_t.jpg`.
 //   * Antes de la primera subida se pasa por los dos avisos únicos: las normas
 //     (`normas/aceptar.js`, que lo exige el servidor) y el de fotos con otras
 //     personas (`fotos/aceptacion.js`).
@@ -40,18 +42,34 @@
       if (img.getAttribute('src') !== url) img.src = url;
     }, { once: true });
   }
-  async function crearMiniatura(archivo) {
+  function tipoDe(blob) {
+    return blob && blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+  }
+  function extensionDe(blob) {
+    return tipoDe(blob) === 'image/webp' ? 'webp' : 'jpg';
+  }
+  async function codificar(archivo, lado, calidad, tipo) {
     let bitmap;
     try { bitmap = await createImageBitmap(archivo); } catch (_) { return null; }
-    const escala = Math.min(1, LADO_MINI / Math.max(bitmap.width, bitmap.height));
+    const escala = Math.min(1, lado / Math.max(bitmap.width, bitmap.height));
     const lienzo = document.createElement('canvas');
     lienzo.width = Math.max(1, Math.round(bitmap.width * escala));
     lienzo.height = Math.max(1, Math.round(bitmap.height * escala));
     lienzo.getContext('2d').drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
     if (bitmap.close) bitmap.close();
-    return await new Promise(function (ok) {
-      lienzo.toBlob(function (b) { ok(b || null); }, 'image/jpeg', CALIDAD_MINI);
+    const blob = await new Promise(function (ok) {
+      lienzo.toBlob(function (b) { ok(b || null); }, tipo, calidad);
     });
+    if (blob && blob.type === tipo) return blob;
+    if (tipo === 'image/webp') {
+      return await new Promise(function (ok) {
+        lienzo.toBlob(function (b) { ok(b || null); }, 'image/jpeg', calidad);
+      });
+    }
+    return blob;
+  }
+  async function crearMiniatura(archivo, tipo) {
+    return codificar(archivo, LADO_MINI, CALIDAD_MINI, tipo || 'image/webp');
   }
   const PRESET_COLOR = {
     giralda: '#00897B', catedral: '#5E7A8A', azahar: '#7CB342', ceramica: '#1E88E5',
@@ -672,21 +690,8 @@
   // --- Subir una foto -------------------------------------------------------
 
   async function reducirFoto(archivo) {
-    let bitmap;
-    try {
-      bitmap = await createImageBitmap(archivo);
-    } catch (_) {
-      return archivo;
-    }
-    const escala = Math.min(1, MAX_LADO / Math.max(bitmap.width, bitmap.height));
-    const lienzo = document.createElement('canvas');
-    lienzo.width = Math.max(1, Math.round(bitmap.width * escala));
-    lienzo.height = Math.max(1, Math.round(bitmap.height * escala));
-    lienzo.getContext('2d').drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
-    if (bitmap.close) bitmap.close();
-    return await new Promise(function (ok) {
-      lienzo.toBlob(function (b) { ok(b || archivo); }, 'image/jpeg', 0.8);
-    });
+    const blob = await codificar(archivo, MAX_LADO, 0.8, 'image/webp');
+    return blob || archivo;
   }
 
   function claveDeSitio(p) {
@@ -804,14 +809,15 @@
           const uid = sesion && sesion.data && sesion.data.session ? sesion.data.session.user.id : null;
           if (!uid) { enviar.disabled = false; aviso.textContent = 'Entra con Google para subir una foto.'; return; }
           const blob = await reducirFoto(archivo);
-          const ruta = uid + '/' + Date.now() + '.jpg';
+          const tipo = tipoDe(blob);
+          const ruta = uid + '/' + Date.now() + '.' + extensionDe(blob);
           const almacen = cliente.storage.from(BUCKET);
-          const { error: errSubida } = await almacen.upload(ruta, blob, { contentType: 'image/jpeg' });
+          const { error: errSubida } = await almacen.upload(ruta, blob, { contentType: tipo });
           if (errSubida) throw errSubida;
-          const mini = await crearMiniatura(archivo);
-          if (mini) {
+          const mini = await crearMiniatura(archivo, tipo);
+          if (mini && (!mini.type || mini.type === tipo)) {
             try {
-              await almacen.upload(rutaMiniatura(ruta), mini, { contentType: 'image/jpeg' });
+              await almacen.upload(rutaMiniatura(ruta), mini, { contentType: tipoDe(mini) });
             } catch (_) { /* la original sigue valiendo */ }
           }
           const url = almacen.getPublicUrl(ruta).data.publicUrl;

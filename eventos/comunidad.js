@@ -793,15 +793,16 @@
     if (archivo && archivo.size) {
       try {
         const jpeg = await reducirFoto(archivo);
-        rutaFoto = usuario.id + '/' + Date.now() + '.jpg';
+        const tipo = tipoDe(jpeg);
+        rutaFoto = usuario.id + '/' + Date.now() + '.' + extensionDe(jpeg);
         const { error: errSubida } = await sb().storage.from('sugerencias-fotos')
-          .upload(rutaFoto, jpeg, { contentType: 'image/jpeg' });
+          .upload(rutaFoto, jpeg, { contentType: tipo });
         if (errSubida) throw errSubida;
-        const mini = await crearMiniatura(archivo);
-        if (mini) {
+        const mini = await crearMiniatura(archivo, tipo);
+        if (mini && (!mini.type || mini.type === tipo)) {
           try {
             await sb().storage.from('sugerencias-fotos')
-              .upload(rutaMiniatura(rutaFoto), mini, { contentType: 'image/jpeg' });
+              .upload(rutaMiniatura(rutaFoto), mini, { contentType: tipoDe(mini) });
           } catch (_) { /* la original sigue valiendo */ }
         }
         fotoUrl = sb().storage.from('sugerencias-fotos').getPublicUrl(rutaFoto).data.publicUrl;
@@ -847,32 +848,42 @@
   function rutaMiniatura(ruta) {
     return ruta.replace(/(\.[a-zA-Z0-9]+)$/, '_t$1');
   }
-  async function crearMiniatura(archivo) {
+  function tipoDe(blob) {
+    return blob && blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+  }
+  function extensionDe(blob) {
+    return tipoDe(blob) === 'image/webp' ? 'webp' : 'jpg';
+  }
+  async function codificar(archivo, lado, calidad, tipo) {
     let bitmap;
     try { bitmap = await createImageBitmap(archivo); } catch (_) { return null; }
-    const escala = Math.min(1, LADO_MINI / Math.max(bitmap.width, bitmap.height));
+    const escala = Math.min(1, lado / Math.max(bitmap.width, bitmap.height));
     const lienzo = document.createElement('canvas');
     lienzo.width = Math.max(1, Math.round(bitmap.width * escala));
     lienzo.height = Math.max(1, Math.round(bitmap.height * escala));
     lienzo.getContext('2d').drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
     if (bitmap.close) bitmap.close();
-    return await new Promise(function (ok) {
-      lienzo.toBlob(function (b) { ok(b || null); }, 'image/jpeg', CALIDAD_MINI);
+    const blob = await new Promise(function (ok) {
+      lienzo.toBlob(function (b) { ok(b || null); }, tipo, calidad);
     });
+    if (blob && blob.type === tipo) return blob;
+    if (tipo === 'image/webp') {
+      return await new Promise(function (ok) {
+        lienzo.toBlob(function (b) { ok(b || null); }, 'image/jpeg', calidad);
+      });
+    }
+    return blob;
+  }
+  async function crearMiniatura(archivo, tipo) {
+    return codificar(archivo, LADO_MINI, CALIDAD_MINI, tipo || 'image/webp');
   }
 
-  // Como la app (`ladoMaximoFoto`, `calidadFoto`): 1280 px de lado y JPEG al 80 %.
-  // El bucket admite 5 MB por archivo y no da para fotos de móvil enteras.
+  // Como la app (`ladoMaximoFoto`, `calidadFoto`): 1280 px de lado y WebP al
+  // 80 % (o JPEG si el navegador no sabe codificar WebP).
   async function reducirFoto(archivo) {
-    const bitmap = await createImageBitmap(archivo);
-    const escala = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
-    const lienzo = document.createElement('canvas');
-    lienzo.width = Math.round(bitmap.width * escala);
-    lienzo.height = Math.round(bitmap.height * escala);
-    lienzo.getContext('2d').drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
-    bitmap.close();
-    return await new Promise((ok, mal) =>
-      lienzo.toBlob((b) => (b ? ok(b) : mal(new Error('sin imagen'))), 'image/jpeg', 0.8));
+    const blob = await codificar(archivo, 1280, 0.8, 'image/webp');
+    if (!blob) throw new Error('sin imagen');
+    return blob;
   }
 
   // --- Sesión ---------------------------------------------------------------

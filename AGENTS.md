@@ -288,13 +288,15 @@ existiendo).
 
 ## Fotos que sube la gente (miniaturas, 20-dic-2026)
 
-La original se reduce a **1280 px JPEG 80 %** antes de subir (`reducirFoto` en
-`fotos/galeria.js`, `lugar/resena.js`, `sugerir.js` y `eventos/comunidad.js`).
-Desde el 20-dic-2026 **cada subida crea además una miniatura de 640 px JPEG
-76 %** en `<ruta>_t.jpg` (`_t` antes de la extensión: `uid/123.jpg` →
-`uid/123_t.jpg`), en el mismo bucket `sugerencias-fotos`, y lo que se ve
-pequeño la pide con `urlMiniatura(url)` y cae a la original si falta
-(`onerror`). Lo usan la tira de fotos de la ficha (`fotos/galeria.js`), las
+La original se reduce a **1280 px** antes de subir (`reducirFoto` en
+`fotos/galeria.js`, `lugar/resena.js`, `sugerir.js` y `eventos/comunidad.js`) y
+se codifica en **WebP al 80 %** si el navegador sabe (`canvas.toBlob` con
+`image/webp`); si no, se queda en JPEG 80 %. Desde el 20-dic-2026 **cada
+subida crea además una miniatura de 640 px** en `<ruta>_t.webp` o `_t.jpg`
+(`_t` antes de la extensión: `uid/123.webp` → `uid/123_t.webp`), en el mismo
+bucket `sugerencias-fotos`, y lo que se ve pequeño la pide con
+`urlMiniatura(url)` (funciona con las dos extensiones) y cae a la original si
+falta (`onerror`). Las fotos antiguas siguen en JPEG. Lo usan la tira de fotos de la ficha (`fotos/galeria.js`), las
 fotos de las reseñas (`lugar/ficha.js`), el álbum (`perfil/perfil.js`), las
 tarjetas de «Lo último de tu gente» y las vistas previas de `lugar/resena.js`;
 el visor grande sigue pidiendo la original. Al borrar una foto se borran las

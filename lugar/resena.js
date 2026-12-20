@@ -48,18 +48,34 @@
     if (/_t\.[a-zA-Z0-9]+$/i.test(base)) return url;
     return base.replace(/(\.[a-zA-Z0-9]+)$/, '_t$1') + resto;
   }
-  async function crearMiniatura(archivo) {
+  function tipoDe(blob) {
+    return blob && blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+  }
+  function extensionDe(blob) {
+    return tipoDe(blob) === 'image/webp' ? 'webp' : 'jpg';
+  }
+  async function codificar(archivo, lado, calidad, tipo) {
     let bitmap;
     try { bitmap = await createImageBitmap(archivo); } catch (_) { return null; }
-    const escala = Math.min(1, LADO_MINI / Math.max(bitmap.width, bitmap.height));
+    const escala = Math.min(1, lado / Math.max(bitmap.width, bitmap.height));
     const lienzo = document.createElement('canvas');
     lienzo.width = Math.max(1, Math.round(bitmap.width * escala));
     lienzo.height = Math.max(1, Math.round(bitmap.height * escala));
     lienzo.getContext('2d').drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
     if (bitmap.close) bitmap.close();
-    return await new Promise(function (ok) {
-      lienzo.toBlob(function (b) { ok(b || null); }, 'image/jpeg', CALIDAD_MINI);
+    const blob = await new Promise(function (ok) {
+      lienzo.toBlob(function (b) { ok(b || null); }, tipo, calidad);
     });
+    if (blob && blob.type === tipo) return blob;
+    if (tipo === 'image/webp') {
+      return await new Promise(function (ok) {
+        lienzo.toBlob(function (b) { ok(b || null); }, 'image/jpeg', calidad);
+      });
+    }
+    return blob;
+  }
+  async function crearMiniatura(archivo, tipo) {
+    return codificar(archivo, LADO_MINI, CALIDAD_MINI, tipo || 'image/webp');
   }
 
   // Espejo de `nombrePublicoMinimo`/`nombrePublicoMaximo` y `_formato` en
@@ -190,7 +206,10 @@
           const lienzo = document.createElement('canvas');
           lienzo.width = w; lienzo.height = h;
           lienzo.getContext('2d').drawImage(img, 0, 0, w, h);
-          lienzo.toBlob((b) => resolve(b || file), 'image/jpeg', 0.8);
+          lienzo.toBlob((b) => {
+            if (b && b.type === 'image/webp') { resolve(b); return; }
+            lienzo.toBlob((b2) => resolve(b2 || file), 'image/jpeg', 0.8);
+          }, 'image/webp', 0.8);
         } catch (_) { resolve(file); }
       };
       img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
@@ -208,13 +227,14 @@
     for (let i = 0; i < fotosNuevas.length; i++) {
       try {
         const blob = await reducir(fotosNuevas[i]);
-        const ruta = usuario.id + '/' + marca + '_' + i + '.jpg';
-        const { error } = await almacen.upload(ruta, blob, { contentType: 'image/jpeg' });
+        const tipo = tipoDe(blob);
+        const ruta = usuario.id + '/' + marca + '_' + i + '.' + extensionDe(blob);
+        const { error } = await almacen.upload(ruta, blob, { contentType: tipo });
         if (error) throw error;
-        const mini = await crearMiniatura(fotosNuevas[i]);
-        if (mini) {
+        const mini = await crearMiniatura(fotosNuevas[i], tipo);
+        if (mini && (!mini.type || mini.type === tipo)) {
           try {
-            await almacen.upload(rutaMiniatura(ruta), mini, { contentType: 'image/jpeg' });
+            await almacen.upload(rutaMiniatura(ruta), mini, { contentType: tipoDe(mini) });
           } catch (_) { /* la original sigue valiendo */ }
         }
         urls.push(almacen.getPublicUrl(ruta).data.publicUrl);
