@@ -436,6 +436,19 @@ ficha. Ahora los sitios con datos tienen además un fichero propio, generado:
   falla si no encuentra una de las líneas que sustituye, y un test falla si
   las páginas publicadas no salen del molde de hoy), y de vez en cuando para
   recoger los cambios de la foto de lugares. No hay cron: son ficheros.
+- **Rendimiento (20-dic-2026, Lighthouse móvil):** el CSS de MapLibre y los
+  scripts `maplibre-gl.js` y `pmtiles.js` (~270 KB) ya **no** van en
+  `lugar/index.html`: `lugar/ficha.js` los pide en `cargarMapa()` después del
+  primer pintado (`load` → `rAF` → `requestIdleCallback`, `async=false` en
+  orden maplibre → pmtiles). `estilo-mapa.js` se queda con defer porque es
+  pequeño y versionado. Los datos empiezan en `arrancar()` sin esperar al
+  `load` (antes `L.cargar()` esperaba a todas las imágenes y al mapa), y hay
+  `preconnect` a Supabase. `#mapa-sitio` reserva sus 260 px con
+  `background: var(--superficie)` mientras carga. Producción pasó de 85 a
+  ~95 de rendimiento y TBT 570 → ~240 ms. Si se cambia el molde hay que
+  regenerar las 550 páginas (`node tool/sitemap_lugares.mjs && node
+  tool/versionar.mjs`); `tool/ficha_rendimiento.test.mjs` vigila que el mapa
+  no vuelva al HTML y que los datos no esperen al `load`.
 - **El nombre de la página sale del nombre del sitio.** Si dos se llaman
   igual, a los dos se les añade la calle o las coordenadas. Si un bar cambia
   de nombre, su página cambia de dirección y la vieja desaparece.

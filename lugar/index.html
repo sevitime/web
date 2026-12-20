@@ -31,11 +31,12 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://kdqiwhvtovafugpcrumf.supabase.co" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=b4c02c8a">
-<link rel="stylesheet" href="/libs/maplibre-gl.css">
 <script defer src="/nav.js?v=191eaf14"></script>
-<script defer src="/libs/maplibre-gl.js"></script>
-<script defer src="/libs/pmtiles.js"></script>
+<!-- El mapa (MapLibre + PMTiles + su CSS, ~270 KB) lo pide `lugar/ficha.js`
+     después del primer pintado: no hace falta para leer la ficha y antes
+     bloqueaba el CSS y competía con la foto de sitios. -->
 <script defer src="/mapa/estilo-mapa.js?v=5ea2d595"></script>
 <script defer src="/lugares.js?v=b0c80be3"></script>
 <!-- Las frases de «Qué pasa», para que la historia del sitio se cuente igual
@@ -56,7 +57,7 @@
 <script defer src="/lugar/quedar.js?v=f4cc71d3"></script>
 <script defer src="/pasaporte/sellos.js?v=7614df0c"></script>
 <script defer src="/lugar/sellar.js?v=6b21cfc0"></script>
-<link rel="stylesheet" href="/lugar/ficha.css?v=6b0b880f">
+<link rel="stylesheet" href="/lugar/ficha.css?v=122ecb6b">
 </head>
 <body>
 <nav class="top-nav">
@@ -190,7 +191,7 @@
   </div>
 </main>
 
-<script defer src="/lugar/ficha.js?v=8dd6a857"></script>
+<script defer src="/lugar/ficha.js?v=72b904fb"></script>
 <script defer src="/visitas.js?v=9c3325aa"></script>
 </body>
 </html>

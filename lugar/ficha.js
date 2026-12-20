@@ -576,6 +576,38 @@
     return;
   }
 
+  // Las librerías del mapa (MapLibre y PMTiles, ~200 KB) ya no van en el HTML:
+  // se piden después del primer pintado. Así el CSS de MapLibre no bloquea la
+  // página y su descarga no le quita ancho de banda a la foto de sitios.
+  const MAPA_JS = ['/libs/maplibre-gl.js', '/libs/pmtiles.js'];
+  let mapaCargando = false;
+  function cargarMapa() {
+    if (mapaCargando) return;
+    mapaCargando = true;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = '/libs/maplibre-gl.css';
+    const cssListo = new Promise(function (resolve) {
+      css.onload = resolve;
+      css.onerror = resolve;
+      document.head.appendChild(css);
+    });
+    const scripts = MAPA_JS.map(function (src) {
+      return new Promise(function (resolve, reject) {
+        const s = document.createElement('script');
+        s.src = src;
+        // Se ejecutan en el orden de MAPA_JS (maplibre antes que pmtiles).
+        s.async = false;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    });
+    Promise.all([cssListo].concat(scripts))
+      .then(function () { pintarMapa(); })
+      .catch(function () { /* sin mapa si falla la librería */ });
+  }
+
   // El mapa se pinta ya, con la posición, sin esperar a saber el nombre: es
   // lo que más tarda en llegar y lo que antes contesta «¿dónde está esto?».
   function pintarMapa() {
@@ -1119,8 +1151,9 @@
     corregir.hidden = false;
   }
 
-  window.addEventListener('load', function () {
-    pintarMapa();
+  function arrancar() {
+    // Los datos empiezan ya, sin esperar a que carguen imágenes y scripts:
+    // la foto de sitios es lo que llena la ficha y antes esperaba al `load`.
     if (!window.sevitimeLugares) { noEncontrado(); return; }
     window.sevitimeLugares.cargar().then(function (lugares) {
       const p = lugares.find(function (x) {
@@ -1134,5 +1167,27 @@
         if (nuevo) pintar(nuevo); else noEncontrado();
       });
     }).catch(noEncontrado);
-  });
+
+    // El mapa, cuando el navegador ya ha pintado y tiene un rato libre.
+    const pedirMapa = function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(cargarMapa, { timeout: 2500 });
+      } else {
+        setTimeout(cargarMapa, 1200);
+      }
+    };
+    if (document.readyState === 'complete') {
+      requestAnimationFrame(pedirMapa);
+    } else {
+      window.addEventListener('load', function () {
+        requestAnimationFrame(pedirMapa);
+      }, { once: true });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrancar);
+  } else {
+    arrancar();
+  }
 })();
