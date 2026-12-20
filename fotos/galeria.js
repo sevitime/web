@@ -230,6 +230,23 @@
     return p;
   }
 
+  function burbuja() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', 'M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4l4 4 4-4h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+    return svg;
+  }
+
   function corazon(encendido) {
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
@@ -539,8 +556,16 @@
       });
       acciones.appendChild(b);
     }
-    const comentarBtn = boton(foto.comentarios && foto.comentarios.length
-      ? String(foto.comentarios.length) : 'Comentar', 'gf-btn gf-btn-suave', abrir);
+    const comentarBtn = el('button', 'gf-btn gf-btn-suave');
+    comentarBtn.type = 'button';
+    comentarBtn.appendChild(burbuja());
+    comentarBtn.appendChild(el('span', null,
+      foto.comentarios && foto.comentarios.length ? String(foto.comentarios.length) : 'Comentar'));
+    comentarBtn.setAttribute('aria-label',
+      foto.comentarios && foto.comentarios.length
+        ? 'Ver o escribir comentarios, ' + foto.comentarios.length
+        : 'Comentar esta foto');
+    comentarBtn.addEventListener('click', abrir);
     acciones.appendChild(comentarBtn);
     art.appendChild(acciones);
 

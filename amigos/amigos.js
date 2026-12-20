@@ -289,14 +289,16 @@
     ul.textContent = '';
     const inv = misListas.invitaciones || [];
     inv.forEach(function (i) {
-      const li = el('li', 'a-fila');
-      li.appendChild(avatarDe({ nombre: i.de, avatar: i.avatar }));
-      const txt = el('span', 'a-txt');
+      const li = el('li', 'a-comun');
+      const fila = el('div', 'a-fila-persona');
+      fila.appendChild(avatarDe({ nombre: i.de, avatar: i.avatar }));
+      const txt = el('div', 'a-txt');
       txt.appendChild(el('strong', null, i.de + ' te invita a «' + i.nombre + '»'));
-      txt.appendChild(el('span', 'a-estado',
+      txt.appendChild(el('span', 'a-sub',
         i.sitios === 1 ? '1 sitio' : i.sitios ? i.sitios + ' sitios' : 'Sin sitios todavía'));
-      li.appendChild(txt);
-      const acciones = el('span', 'a-acciones');
+      fila.appendChild(txt);
+      li.appendChild(fila);
+      const acciones = el('div', 'a-acciones');
       acciones.append(
         boton('Aceptar', 'a-boton a-boton-pequeno', function () { responderLista(i, true, li); }),
         boton('No, gracias', 'a-boton a-boton-suave a-boton-pequeno', function () { responderLista(i, false, li); })
@@ -586,7 +588,7 @@
       caja.appendChild(card);
     });
 
-    const casilla = el('label', 'a-casilla');
+    const casilla = el('label', 'a-casilla a-casilla-bloque');
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.checked = c.activo === true;
