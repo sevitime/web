@@ -962,6 +962,19 @@ acabarían comportándose distinto, y eso es lo que no puede pasar.
 - El `device_id` sigue usando la clave `sevitime_device_id`, la de siempre; no
   se cambió para no partir en dos lo aportado por quien lleva tiempo
   sugiriendo sin cuenta.
+- **La foto (20-dic-2026)** está en los dos formularios (campo opcional) y se
+  sube desde `sugerir.js`: pasa por el aviso único de fotos con otras personas
+  (`fotos/aceptacion.js`, que ahora cargan `/explorar/` y `/mapa/`), se reduce
+  a 1280 px de lado mayor en JPEG al 80 % y va a `sugerencias-fotos` en la
+  carpeta de la cuenta (`<uid>/<ms>.jpg`). Viaja `foto_url` y
+  `foto_web_autorizada` (la casilla «Que la foto se pueda ver en la web», que
+  da el permiso opcional, igual que el campo de la app). Si la subida falla,
+  la sugerencia se envía igual y se dice.
+- **Añadir un sitio pide sesión.** En `/mapa/` ya lo pedía; `/explorar/`
+  abría el formulario sin sesión y al enviarlo no pasaba nada (`SEVI.sb` era
+  null). Desde el 20-dic-2026, sin sesión, «Añadir lugar» saca «Entra para
+  añadir un sitio» con el botón de Google, y `enviar` también rechaza un
+  `sb` nulo.
 
 ## La barra de abajo es la de la app
 

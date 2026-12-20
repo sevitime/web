@@ -11,8 +11,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-function cargar() {
+function cargar({ consentir = true, fallaSubida = false } = {}) {
   const enviado = [];
+  const subidas = [];
+  const lienzos = [];
   const sb = {
     from: () => ({
       insert: (fila) => {
@@ -20,20 +22,44 @@ function cargar() {
         return Promise.resolve({ error: null });
       },
     }),
+    storage: {
+      from: () => ({
+        upload: (ruta, archivo, opciones) => {
+          subidas.push({ ruta, archivo, opciones });
+          return Promise.resolve({ error: fallaSubida ? new Error('no') : null });
+        },
+        getPublicUrl: (ruta) => ({ data: { publicUrl: 'https://sevitime.com/fotos/' + ruta } }),
+        remove: () => Promise.resolve({ error: null }),
+      }),
+    },
   };
-  const window = {};
+  const window = {
+    SeviFotos: { asegurar: async () => consentir },
+  };
   const contexto = vm.createContext({
     window,
     localStorage: { getItem: () => null, setItem: () => {} },
     crypto: { randomUUID: () => 'id-de-prueba' },
     console,
     confirm: () => true,
+    createImageBitmap: async () => ({ width: 2000, height: 1000, close() {} }),
+    document: {
+      createElement: () => {
+        const c = {
+          width: 0, height: 0,
+          getContext: () => ({ drawImage() {} }),
+          toBlob: (cb) => cb(new Uint8Array([1, 2, 3])),
+        };
+        lienzos.push(c);
+        return c;
+      },
+    },
   });
   vm.runInContext(
     readFileSync(new URL('../sugerir.js', import.meta.url), 'utf8'),
     contexto,
   );
-  return { S: window.SeviSugerir, sb, enviado };
+  return { S: window.SeviSugerir, sb, enviado, subidas, lienzos };
 }
 
 const base = (sb) => ({
@@ -100,4 +126,53 @@ test('una chincheta no manda precisión de GPS', async () => {
   const { S, sb, enviado } = cargar();
   await S.enviar({ ...base(sb), puntoOrigen: 'mapa', precisionM: 12.5 });
   assert.equal('gps_precision_m' in enviado[0], false);
+});
+
+test('la foto se sube a la carpeta de la cuenta y viaja en la sugerencia', async () => {
+  const { S, sb, enviado, subidas, lienzos } = cargar();
+  const r = await S.enviar({
+    ...base(sb),
+    foto: { size: 1000 }, fotoUid: 'cuenta-1', fotoWebAutorizada: true,
+  });
+  assert.equal(r.ok, true);
+  assert.equal(r.fotoFallo, false);
+  assert.equal(subidas.length, 1);
+  assert.match(subidas[0].ruta, /^cuenta-1\/\d+\.jpg$/);
+  assert.equal(subidas[0].opciones.contentType, 'image/jpeg');
+  // Reducida a 1280 px de lado mayor, como la app.
+  assert.equal(lienzos[0].width, 1280);
+  assert.equal(lienzos[0].height, 640);
+  assert.equal(enviado[0].foto_url, 'https://sevitime.com/fotos/' + subidas[0].ruta);
+  assert.equal(enviado[0].foto_web_autorizada, true);
+});
+
+test('si la subida de la foto falla, la sugerencia va igual y se dice', async () => {
+  const { S, sb, enviado } = cargar({ fallaSubida: true });
+  const r = await S.enviar({ ...base(sb), foto: { size: 1000 }, fotoUid: 'cuenta-1' });
+  assert.equal(r.ok, true);
+  assert.equal(r.fotoFallo, true);
+  assert.equal('foto_url' in enviado[0], false);
+  assert.equal('foto_web_autorizada' in enviado[0], false);
+});
+
+test('si no se acepta el aviso de fotos, no se manda nada', async () => {
+  const { S, sb, enviado, subidas } = cargar({ consentir: false });
+  const r = await S.enviar({ ...base(sb), foto: { size: 1000 }, fotoUid: 'cuenta-1' });
+  assert.equal(r.cancelado, true);
+  assert.equal(enviado.length, 0);
+  assert.equal(subidas.length, 0);
+});
+
+test('sin foto no se manda foto_url ni el permiso de la web', async () => {
+  const { S, sb, enviado, subidas } = cargar();
+  await S.enviar(base(sb));
+  assert.equal(subidas.length, 0);
+  assert.equal('foto_url' in enviado[0], false);
+  assert.equal('foto_web_autorizada' in enviado[0], false);
+});
+
+test('sin sesión no se envía la sugerencia', async () => {
+  const { S } = cargar();
+  const r = await S.enviar({ ...base(null) });
+  assert.match(r.error, /Entra con Google/);
 });

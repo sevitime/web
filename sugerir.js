@@ -90,6 +90,20 @@
     );
   }
 
+  /// La foto de una sugerencia, reducida como en la app y en proponer un
+  /// evento: 1280 px de lado mayor, JPEG al 80 %.
+  async function reducirFoto(archivo) {
+    const bitmap = await createImageBitmap(archivo);
+    const escala = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+    const lienzo = document.createElement('canvas');
+    lienzo.width = Math.round(bitmap.width * escala);
+    lienzo.height = Math.round(bitmap.height * escala);
+    lienzo.getContext('2d').drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
+    bitmap.close();
+    return await new Promise((ok, mal) =>
+      lienzo.toBlob((b) => (b ? ok(b) : mal(new Error('sin imagen'))), 'image/jpeg', 0.8));
+  }
+
   /// Valida y guarda. Devuelve `{ok: true}` o `{error: '…'}` con el texto
   /// que hay que enseñarle a la persona, ya en cristiano.
   ///
@@ -109,10 +123,40 @@
     if (!isFinite(opciones.lat) || !isFinite(opciones.lon)) {
       return { error: 'No sabemos dónde está el sitio.' };
     }
+    if (!opciones.sb) {
+      return { error: 'Entra con Google para añadir un sitio.' };
+    }
 
     const seguir = await confirmarPosibleDuplicado(
       nombre, opciones.lat, opciones.lon, opciones.cercanos);
     if (!seguir) return { cancelado: true };
+
+    // La foto, si la hay: primero al bucket público `sugerencias-fotos`, en
+    // la carpeta de la cuenta (20-dic-2026; igual que en la app y que en
+    // proponer un evento). Best-effort: si la subida falla, la sugerencia
+    // va igual y se dice. El aviso de fotos con otras personas es el mismo
+    // que en el resto de la web (`fotos/aceptacion.js`).
+    let rutaFoto = null;
+    let fotoUrl = null;
+    let fotoFallo = false;
+    const archivo = opciones.foto;
+    if (archivo && archivo.size) {
+      if (window.SeviFotos) {
+        const puede = await window.SeviFotos.asegurar();
+        if (!puede) return { cancelado: true };
+      }
+      try {
+        const jpeg = await reducirFoto(archivo);
+        rutaFoto = (opciones.fotoUid || 'anonimo') + '/' + Date.now() + '.jpg';
+        const { error: errSubida } = await opciones.sb.storage.from('sugerencias-fotos')
+          .upload(rutaFoto, jpeg, { contentType: 'image/jpeg' });
+        if (errSubida) throw errSubida;
+        fotoUrl = opciones.sb.storage.from('sugerencias-fotos').getPublicUrl(rutaFoto).data.publicUrl;
+      } catch (_) {
+        rutaFoto = null;
+        fotoFallo = true;
+      }
+    }
 
     const fila = {
       nombre,
@@ -129,6 +173,12 @@
         : 'web',
     };
     if (notas) fila.notas = notas;
+    if (fotoUrl) {
+      fila.foto_url = fotoUrl;
+      // Permiso opcional para usar la foto como imagen general del sitio en
+      // la web: el mismo campo que manda la app (`foto_web_autorizada`).
+      fila.foto_web_autorizada = opciones.fotoWebAutorizada === true;
+    }
 
     // Las tapas, solo donde la pregunta tiene sentido. Misma regla que
     // `tipoConTapas` en la app (`lib/utils/tapas.dart`): en una heladería o
@@ -151,13 +201,17 @@
 
     const { error } = await opciones.sb.from('sugerencias').insert(fila);
     if (error) {
+      // La foto subió pero la sugerencia no entró: que no quede suelta.
+      if (rutaFoto) {
+        try { opciones.sb.storage.from('sugerencias-fotos').remove([rutaFoto]); } catch (_) {}
+      }
       return {
         error: error.code === '23505'
           ? 'Ya sugeriste este sitio antes.'
           : 'No se pudo enviar. Inténtalo de nuevo.',
       };
     }
-    return { ok: true };
+    return { ok: true, fotoFallo };
   }
 
   /// Con qué identidad se firma la sugerencia: la cuenta si hay sesión y,

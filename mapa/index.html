@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-h/UQNoT/6rmCVdgs22qT7eCfT49kRskuHMiVbvHpYuQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-Xh4HT7elPmHKtAYsZlkdq2oQEGZOK/eB+WLcGPW7xYg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0F1C1A" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F2F7F6" media="(prefers-color-scheme: light)">
@@ -41,18 +41,19 @@
 </script>
 <script defer src="/libs/maplibre-gl.js"></script>
 <link href="/libs/maplibre-gl.css" rel="stylesheet" />
-<link rel="stylesheet" href="/estilo.css?v=1bf60cc8" />
+<link rel="stylesheet" href="/estilo.css?v=2ea31d77" />
 <script defer src="/libs/pmtiles.js"></script>
 <script defer src="/libs/supabase.min.js"></script>
 <script defer src="/mapa/estilo-mapa.js?v=5ea2d595"></script>
 <script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
+<script defer src="/fotos/aceptacion.js?v=beaa7486"></script>
 <script defer src="/gasolineras/logica.js?v=598d2970"></script>
 <script defer src="/mapa/vivo-lluvia.js?v=d29ca5b0"></script>
 <script defer src="/mapa/vivo-animado.js?v=661d09bb"></script>
 <script defer src="/mapa/en-vivo.js?v=7e9d0df1"></script>
 <!-- Sin `defer` a propósito: el script de esta página va en línea y se
      ejecuta antes que los diferidos; necesita `SeviSugerir` ya disponible. -->
-<script src="/sugerir.js?v=fbf31424"></script>
+<script src="/sugerir.js?v=affe6d98"></script>
 <script defer src="/lugares.js?v=7788bf7a"></script>
 <script defer src="/nav.js?v=95f8e4c6"></script>
 <style>
@@ -209,6 +210,7 @@
   }
   .panel input[readonly] { background: var(--superficie-alta); color: var(--apagado); }
   .panel textarea { resize: vertical; min-height: 50px; }
+  .panel input[type="file"] { padding: 6px; color: var(--apagado); }
   .panel .mas-en-app {
     margin: 6px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); line-height: 1.4;
   }
@@ -603,9 +605,15 @@
 
   <label for="s-notas">Notas (opcional)</label>
   <textarea id="s-notas" maxlength="300"></textarea>
-  <!-- La web no sube fotos ni marca los sitios de tapas: eso solo en la app.
-       Dicho aquí para que nadie busque un botón que no existe. -->
-  <p class="mas-en-app">Para añadir una foto del sitio, hazlo desde <a href="https://play.google.com/store/apps/details?id=com.selu.sevitime" target="_blank" rel="noopener">la app</a>.</p>
+  <!-- Foto opcional (20-dic-2026), como en la app: se reduce a 1280 px y se
+       sube al bucket `sugerencias-fotos` desde `sugerir.js`, con el mismo
+       aviso de fotos con otras personas que el resto de la web. -->
+  <label for="s-foto">Foto (opcional)</label>
+  <input id="s-foto" type="file" accept="image/jpeg,image/png,image/webp" />
+  <label id="s-foto-web-fila" class="casilla" hidden>
+    <input id="s-foto-web" type="checkbox" /> Que la foto se pueda ver en la web
+  </label>
+  <p id="s-foto-fallo" class="mas-en-app" hidden>La foto no se ha podido subir; la sugerencia sí se ha enviado.</p>
 
   <button type="button" class="btn-ubicacion" id="btn-usar-ubicacion">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.94 3A9.01 9.01 0 0013 3.06V1h-2v2.06A9.01 9.01 0 003.06 11H1v2h2.06A9.01 9.01 0 0011 20.94V23h2v-2.06A9.01 9.01 0 0020.94 13H23v-2h-2.06zM12 19a7 7 0 110-14 7 7 0 010 14z"/></svg>
@@ -1467,6 +1475,14 @@ window.addEventListener('DOMContentLoaded', function () {
   // La pregunta de las tapas aparece y desaparece con el tipo elegido.
   const filaTapas = document.getElementById('s-tapas-fila');
   const casillaTapas = document.getElementById('s-tapas');
+  const fotoInput = document.getElementById('s-foto');
+  const filaFotoWeb = document.getElementById('s-foto-web-fila');
+  const fotoWeb = document.getElementById('s-foto-web');
+  fotoInput.addEventListener('change', () => {
+    const hay = !!(fotoInput.files && fotoInput.files.length);
+    filaFotoWeb.hidden = !hay;
+    if (!hay) fotoWeb.checked = false;
+  });
   function tapasSegunTipo(tipo) {
     const cabe = tipo === 'bar' || tipo === 'restaurant';
     filaTapas.hidden = !cabe;
@@ -1784,6 +1800,10 @@ window.addEventListener('DOMContentLoaded', function () {
     casillaTapas.checked = false;
     tapasSegunTipo(sTipoChips.valorSeleccionado());
     document.getElementById('s-notas').value = '';
+    fotoInput.value = '';
+    fotoWeb.checked = false;
+    filaFotoWeb.hidden = true;
+    document.getElementById('s-foto-fallo').hidden = true;
     sTipoChips.seleccionar('bar');
     limpiarMensajes(panelSugerir);
     panelSugerir.classList.add('visible');
@@ -1852,6 +1872,9 @@ window.addEventListener('DOMContentLoaded', function () {
       puntoOrigen: 'mapa',
       deviceId: deviceId(),
       cercanos: lugaresCargados,
+      foto: (fotoInput.files && fotoInput.files[0]) || null,
+      fotoWebAutorizada: fotoWeb.checked,
+      fotoUid: usuarioActual ? usuarioActual.id : null,
       sb: sb,
     });
     if (r.cancelado) return;
@@ -1861,6 +1884,7 @@ window.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
+    document.getElementById('s-foto-fallo').hidden = !r.fotoFallo;
     mostrarExito(panelSugerir);
   });
 

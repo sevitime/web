@@ -1704,6 +1704,14 @@ html.con-barra .tostada {
   font: inherit;
 }
 .hoja-form textarea { resize: vertical; }
+.hoja-form input[type="file"] {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  color: var(--apagado);
+  font: inherit;
+  font-size: var(--t-cuerpo);
+}
 .hoja-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .hoja-error { margin: 12px 0 0; color: var(--error); font-size: var(--t-cuerpo); }
 .hoja-ok { margin: 8px 0 0; color: var(--texto); font-size: var(--t-cuerpo); }
@@ -1809,6 +1817,7 @@ html.con-barra .tostada {
   cursor: pointer;
 }
 .hoja-casilla input { width: 18px; height: 18px; accent-color: var(--verde-claro); }
+.hoja-casilla[hidden] { display: none; }
 
 /* El apodo lleva al perfil, pero se sigue leyendo como antes: negrita y
    color de texto, no de enlace. Lo que invita a tocarlo es el nombre, no un

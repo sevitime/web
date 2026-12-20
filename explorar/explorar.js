@@ -253,7 +253,52 @@
     hoja.querySelector('.hoja-opcion').focus();
   }
 
+  // Antes el formulario se abría sin sesión y al enviarlo no pasaba nada
+  // (`window.SEVI.sb` era null, y el error se quedaba sin capturar): parecía
+  // roto. Participar pide cuenta, como en el mapa.
+  function pedirLogin() {
+    const fondo = document.createElement('div');
+    fondo.className = 'hoja-fondo';
+    const hoja = document.createElement('div');
+    hoja.className = 'hoja';
+    hoja.setAttribute('role', 'dialog');
+    hoja.setAttribute('aria-modal', 'true');
+    hoja.setAttribute('aria-label', 'Entrar para añadir un sitio');
+    const h = document.createElement('h2');
+    h.textContent = 'Entra para añadir un sitio';
+    const p = document.createElement('p');
+    p.textContent = 'Ver es libre. Añadir sitios y proponer cambios pide tu cuenta de Google.';
+    const entrar = document.createElement('button');
+    entrar.type = 'button';
+    entrar.className = 'hoja-enviar';
+    entrar.textContent = 'Entrar con Google';
+    function cerrar() { fondo.remove(); document.removeEventListener('keydown', tecla); }
+    function tecla(ev) { if (ev.key === 'Escape') cerrar(); }
+    entrar.addEventListener('click', function () {
+      const ir = function () {
+        window.SEVI.sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin + window.location.pathname },
+        });
+      };
+      if (window.SEVI && window.SEVI.sb) ir();
+      else if (window.SEVI && window.SEVI.conSupabase) window.SEVI.conSupabase(ir);
+    });
+    const no = document.createElement('button');
+    no.type = 'button';
+    no.className = 'hoja-cancelar';
+    no.textContent = 'Ahora no';
+    no.addEventListener('click', cerrar);
+    hoja.append(h, p, entrar, no);
+    fondo.appendChild(hoja);
+    fondo.addEventListener('click', function (ev) { if (ev.target === fondo) cerrar(); });
+    document.addEventListener('keydown', tecla);
+    document.body.appendChild(fondo);
+    entrar.focus();
+  }
+
   function anadirLugar() {
+    if (!usuario || !window.SEVI || !window.SEVI.sb) { pedirLogin(); return; }
     if (estado.ubicacionReal) { irAlFormulario(); return; }
     elegirComoUbicar();
   }
@@ -315,6 +360,14 @@
   let usuario = null;
   if (window.SEVI && window.SEVI.onAuth) {
     window.SEVI.onAuth.push(function (u) { usuario = u; });
+  }
+  if (window.SEVI && window.SEVI.sb) {
+    window.SEVI.sb.auth.getSession()
+      .then(function (r) {
+        const u = r && r.data && r.data.session ? r.data.session.user : null;
+        if (u) usuario = u;
+      })
+      .catch(function () {});
   }
 
   function irAlFormulario() {
@@ -399,6 +452,29 @@
     notas.rows = 2;
     campo('Notas (opcional)', notas, 'sug-notas');
 
+    // La foto del sitio (20-dic-2026), opcional, como en la app. El aviso de
+    // fotos con otras personas y la subida viven en `sugerir.js`.
+    const foto = document.createElement('input');
+    foto.id = 'sug-foto';
+    foto.type = 'file';
+    foto.accept = 'image/jpeg,image/png,image/webp';
+    campo('Foto (opcional)', foto, 'sug-foto');
+
+    const filaFotoWeb = document.createElement('label');
+    filaFotoWeb.className = 'hoja-casilla';
+    filaFotoWeb.hidden = true;
+    const fotoWeb = document.createElement('input');
+    fotoWeb.id = 'sug-foto-web';
+    fotoWeb.type = 'checkbox';
+    filaFotoWeb.append(fotoWeb,
+      document.createTextNode(' Que la foto se pueda ver en la web'));
+    hoja.appendChild(filaFotoWeb);
+    foto.addEventListener('change', function () {
+      const hay = !!(foto.files && foto.files.length);
+      filaFotoWeb.hidden = !hay;
+      if (!hay) fotoWeb.checked = false;
+    });
+
     const aviso = document.createElement('p');
     aviso.className = 'hoja-error';
     aviso.setAttribute('role', 'alert');
@@ -426,7 +502,10 @@
         tomadoEl: estado.origen.tomadoEl,
         deviceId: window.SeviSugerir.deviceId(usuario),
         cercanos: estado.sitios || [],
-        sb: window.SEVI.sb,
+        foto: (foto.files && foto.files[0]) || null,
+        fotoWebAutorizada: fotoWeb.checked,
+        fotoUid: usuario ? usuario.id : null,
+        sb: window.SEVI && window.SEVI.sb,
       });
       enviar.disabled = false;
       if (r.cancelado) return;
@@ -438,7 +517,8 @@
       hoja.textContent = '';
       const ok = document.createElement('p');
       ok.className = 'hoja-ok';
-      ok.textContent = '¡Gracias! Lo revisamos y, si entra, lo verás en el mapa.';
+      ok.textContent = '¡Gracias! Lo revisamos y, si entra, lo verás en el mapa.' +
+        (r.fotoFallo ? ' La foto no se ha podido subir.' : '');
       hoja.appendChild(ok);
       const cerrarlo = document.createElement('button');
       cerrarlo.type = 'button';
