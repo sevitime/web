@@ -1889,6 +1889,51 @@ html.con-barra .tostada {
   font-size: var(--t-cuerpo);
 }
 
+/* Siluetas de los bloques de Explorar que llegan por red (tiempo, plan y
+   tarjetas del día). Cada una mide lo mismo que su bloque real para que la
+   página no se mueva al pintarse: el CLS de /explorar/ bajó de 0,55 a ~0,01
+   en móvil. Ver `explorar/index.html`. */
+.tiempo-hueso { --hueso-alto: 56px; margin-top: 18px; }
+.plan-hueso { --hueso-alto: 46px; margin: 12px 0 20px; }
+.diario-tarjeta-hueso { --hueso-alto: 316px; }
+
+/* El esqueleto de la tira de «Qué pasa» en Explorar. Ocupa desde el primer
+   pintado el mismo sitio que la tira real (303 px a 390 de ancho) para que
+   al llegar la red no empuje la página hacia abajo: ver `explorar/index.html`.
+   Las barras usan el mismo destello que las siluetas de las listas. */
+.tira-crono-hueso .hueso-barra,
+.tira-crono-hueso .hueso-circulo {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--gris-bg);
+  border-radius: var(--r-pill);
+}
+.tira-crono-hueso .hueso-barra { height: 12px; }
+.tira-crono-hueso .hueso-circulo { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+.tira-crono-hueso-fila {
+  display: flex; align-items: flex-start; gap: 10px; min-height: 57px;
+}
+.tira-crono-hueso-fila + .tira-crono-hueso-fila { margin-top: 12px; }
+.tira-crono-hueso-texto { display: grid; gap: 6px; flex: 1 1 auto; min-width: 0; padding-top: 2px; }
+.tira-crono-hueso-honor { min-height: 31px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tira-crono-hueso .hueso-barra::after,
+  .tira-crono-hueso .hueso-circulo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--texto) 6%, transparent),
+      transparent
+    );
+    animation: destello 1.4s ease-in-out infinite;
+  }
+}
+
 /* Aviso único de fotos con otras personas (fotos/aceptacion.js). */
 dialog.aceptacion-fotos {
   width: calc(100% - 32px);

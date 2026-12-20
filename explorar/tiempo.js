@@ -257,8 +257,10 @@
 
     let t = null;
     let aire = null;
-    try { t = await tiempoDe(punto.lat, punto.lon); } catch (_) { return; }
-    if (!t || !t.current) return;
+    // El hueco trae una silueta en el HTML: se quita tanto al pintar como si
+    // no llega el tiempo, para que no se quede cargando para siempre.
+    try { t = await tiempoDe(punto.lat, punto.lon); } catch (_) { donde.textContent = ''; return; }
+    if (!t || !t.current) { donde.textContent = ''; return; }
     try { aire = await aireDe(punto.lat, punto.lon); } catch (_) { /* el aire es opcional */ }
 
     const code = t.current.weather_code;
@@ -294,6 +296,7 @@
     });
 
     caja.append(boton, panel);
+    donde.textContent = '';
     donde.appendChild(caja);
   }
 

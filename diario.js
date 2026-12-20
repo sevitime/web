@@ -407,16 +407,31 @@
       });
     }).catch(function () { return null; });
 
+    function quitarEsqueletos() {
+      hueco.textContent = '';
+      var hp = document.getElementById('hueco-plan');
+      if (hp) hp.textContent = '';
+    }
+
     // Se pinta una sola vez, con todo lo que haya llegado.
     Promise.all([plan, contenido]).then(function (res) {
       var frase = res[0] || null;
       var c = res[1];
-      if (!frase && (!c || (!c.efemeride && !c.destacado))) return;
+      if (!frase && (!c || (!c.efemeride && !c.destacado))) {
+        quitarEsqueletos();
+        return;
+      }
       pintar(hueco, frase, c || {}, h);
-    }).catch(function () {});
+    }).catch(quitarEsqueletos);
   }
 
   function pintar(hueco, frase, c) {
+    // Los huecos traen siluetas en el HTML (ver `explorar/index.html`): se
+    // vacían aquí, tanto el de las tarjetas como el del plan, para que no se
+    // sumen a lo que se pinta.
+    hueco.textContent = '';
+    var huecoPlan = document.getElementById('hueco-plan');
+    if (huecoPlan) huecoPlan.textContent = '';
     var sec = el('section', 'diario');
     // Sin titular: dentro de Explorar la cabecera verde ya dice dónde
     // estás, y «Hoy en Sevilla» encima del tiempo era un rótulo de más.
@@ -426,7 +441,6 @@
     // porque **sale del tiempo**: con dos bloques en medio parecía una
     // frase suelta y no la consecuencia de que esté nublado. Si esa página
     // no tiene ese hueco, se queda donde estaba, encabezando las tarjetas.
-    var huecoPlan = document.getElementById('hueco-plan');
     if (frase) {
       var p = el('p', huecoPlan ? 'diario-plan suelto' : 'diario-plan',
         frase.texto);

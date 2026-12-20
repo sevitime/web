@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=deecb0c7">
+<link rel="stylesheet" href="/estilo.css?v=2c621189">
 <script defer src="/nav.js?v=e1d403c8"></script>
 <script defer src="/lugares.js?v=751439c8"></script>
 <script defer src="/auth.js?v=222c6b9b"></script>
@@ -35,11 +35,11 @@
 <script defer src="/transporte/paradas.js?v=76197334"></script>
 <script defer src="/explorar/tu-parada.js?v=12f6686b"></script>
 <script defer src="/explorar/ficha-destacado.js?v=4b47e76a"></script>
-<script defer src="/diario.js?v=aeb1eaa8"></script>
+<script defer src="/diario.js?v=69158de6"></script>
 <script defer src="/explorar/explorar.js?v=1b7e0f9f"></script>
 <script defer src="/cronologia/comun.js?v=7ab6b751"></script>
-<script defer src="/cronologia/tira.js?v=ae0aa7f5"></script>
-<script defer src="/explorar/tiempo.js?v=2f1eee15"></script>
+<script defer src="/cronologia/tira.js?v=32447e82"></script>
+<script defer src="/explorar/tiempo.js?v=bdf3afae"></script>
 <script defer src="/explorar/atardecer.js?v=ea705d54"></script>
 <script type="application/ld+json">
 {
@@ -428,8 +428,14 @@
 <main class="explorar" id="contenido" tabindex="-1">
   <!-- El tiempo y el aire, lo mismo que la app en su portada
        (`explorar/tiempo.js`). Va arriba porque es lo primero que se mira
-       antes de decidir si se sale a la calle. -->
-  <div id="hueco-tiempo"></div>
+       antes de decidir si se sale a la calle.
+
+       Lleva su silueta desde el HTML: el tiempo llega por red y, si el hueco
+       nace con 0 px, al pintarse empuja 74 px todo lo de abajo. Era la mayor
+       parte del CLS de esta página (0,50-0,57 medido en móvil). -->
+  <div id="hueco-tiempo">
+    <div class="hueso tiempo-hueso" aria-hidden="true"></div>
+  </div>
 
   <!-- El plan del día, pegado al tiempo, porque **sale de él**: la frase que
        toca la elige la condición del cielo («Tarde nublada ideal para…»).
@@ -437,7 +443,9 @@
        veía y parecía una frase suelta. La escribe `diario.js`, que si
        encuentra este hueco pone aquí la frase y deja las tarjetas de la
        curiosidad y el sitio del día en el suyo. -->
-  <div id="hueco-plan"></div>
+  <div id="hueco-plan">
+    <div class="hueso plan-hueso" aria-hidden="true"></div>
+  </div>
 
   <!-- Tu parada (19-dic-2026), como en la app: solo para quien ha marcado
        alguna con la estrella en /transporte/. `explorar/tu-parada.js`. -->
@@ -469,16 +477,67 @@
        a la cronología entera y al cuadro de honor. Va la primera, como la
        tarjeta de la app: lo que mueve la gente es la razón para entrar, y
        las tres filas dicen que hay más dentro. Tira y no pantalla, por el
-       volumen que hay: ver `cronologia/tira.js`. -->
-  <div id="hueco-crono"></div>
+       volumen que hay: ver `cronologia/tira.js`.
+
+       El hueco lleva ya sus siluetas con la misma forma y alto que la tira:
+       antes nacía con 0 px y crecía a 303 al llegar la red, empujando 143 px
+       los accesos de farmacias y «En vivo» (CLS medido: 0,50-0,57 en móvil).
+       `cronologia/tira.js` las sustituye al pintar, o las quita si no llega
+       nada. El alto de las filas del esqueleto es el de la tira real medida
+       a 390 px (tres filas de dos líneas y su «hace…»). -->
+  <div id="hueco-crono">
+    <div class="tira-crono tira-crono-hueso" aria-hidden="true">
+      <div class="tira-crono-cabecera">
+        <span class="hueso-barra" style="width: 88px; height: 17px"></span>
+        <span class="hueso-barra" style="width: 56px; height: 12px"></span>
+      </div>
+      <div class="tira-crono-hueso-fila">
+        <span class="hueso-circulo"></span>
+        <span class="tira-crono-hueso-texto">
+          <span class="hueso-barra" style="width: 94%"></span>
+          <span class="hueso-barra" style="width: 62%"></span>
+          <span class="hueso-barra" style="width: 38%; height: 10px"></span>
+        </span>
+      </div>
+      <div class="tira-crono-hueso-fila">
+        <span class="hueso-circulo"></span>
+        <span class="tira-crono-hueso-texto">
+          <span class="hueso-barra" style="width: 84%"></span>
+          <span class="hueso-barra" style="width: 70%"></span>
+          <span class="hueso-barra" style="width: 34%; height: 10px"></span>
+        </span>
+      </div>
+      <div class="tira-crono-hueso-fila">
+        <span class="hueso-circulo"></span>
+        <span class="tira-crono-hueso-texto">
+          <span class="hueso-barra" style="width: 90%"></span>
+          <span class="hueso-barra" style="width: 52%"></span>
+          <span class="hueso-barra" style="width: 40%; height: 10px"></span>
+        </span>
+      </div>
+      <div class="tira-crono-honor tira-crono-hueso-honor">
+        <span class="hueso-barra" style="width: 152px; height: 12px"></span>
+      </div>
+    </div>
+  </div>
 
   <!-- Lo de hoy: la curiosidad y el sitio del día (el plan va arriba, con el
        tiempo del que sale).
        Va aquí y no en la portada de la web porque en la app vive en SU
        portada, que es esta pestaña, justo debajo del tiempo y por delante
        de la lista (`DiscoveriesCarousel` en `home_screen.dart`). Lo rellena
-       `diario.js`; si falla la red, el hueco se queda vacío. -->
-  <div id="hueco-diario"></div>
+       `diario.js`; si falla la red, el hueco se queda vacío. Las dos
+       tarjetas del esqueleto miden lo mismo que las de verdad (316 px a
+       390 de ancho, dos en columna): sin ellas llegarían de golpe 648 px
+       y empujarían la caja de ubicación y la lista. -->
+  <div id="hueco-diario">
+    <div class="diario diario-hueso" aria-hidden="true">
+      <div class="diario-tarjetas">
+        <div class="hueso diario-tarjeta-hueso"></div>
+        <div class="hueso diario-tarjeta-hueso"></div>
+      </div>
+    </div>
+  </div>
 
   <div class="ubicacion-caja" id="ubicacion-caja">
     <p>Dinos dónde estás y ordenamos la lista por lo que tienes más cerca. Tu ubicación no sale de este móvil.</p>

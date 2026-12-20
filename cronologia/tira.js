@@ -23,8 +23,19 @@
   'use strict';
 
   const hueco = document.getElementById('hueco-crono');
-  if (!hueco || !window.SeviCrono) return;
+  if (!hueco) return;
+  // Si el script no ha cargado, no se queda el esqueleto para siempre.
+  if (!window.SeviCrono) {
+    const esqueleto = hueco.querySelector('.tira-crono-hueso');
+    if (esqueleto) esqueleto.remove();
+    return;
+  }
   const C = window.SeviCrono;
+
+  function quitarEsqueleto() {
+    const esqueleto = hueco.querySelector('.tira-crono-hueso');
+    if (esqueleto) esqueleto.remove();
+  }
 
   let sec = null;
   let contador = null;
@@ -68,6 +79,8 @@
     nueva.appendChild(honor);
 
     // Se sustituye en el sitio: al refrescar no salta al final del hueco.
+    // La primera vez, el esqueleto del HTML ocupa ya el sitio de la tira.
+    quitarEsqueleto();
     if (sec) sec.replaceWith(nueva); else hueco.appendChild(nueva);
     sec = nueva;
     filasPintadas = filas;
@@ -77,13 +90,18 @@
     return C.pedir(40).then(function (filas) {
       // Si no llega nada, se queda la tira que había (como la tarjeta de la
       // app, que no se quita si el refresco no llega).
-      if (!Array.isArray(filas) || !filas.length) return;
+      if (!Array.isArray(filas) || !filas.length) {
+        if (!sec) quitarEsqueleto();
+        return;
+      }
       pintar(filas);
+    }).catch(function () {
+      // Sin red, la tira no sale: como cuando no hay nada, pero sin decirlo.
+      if (!sec) quitarEsqueleto();
     });
   }
 
-  // Sin red, la tira no sale: como cuando no hay nada, pero sin decirlo.
-  cargar().catch(function () {});
+  cargar();
   // Lo nuevo de los últimos minutos, al volver a la pestaña o a la web
   // instalada, como la app.
   C.refrescarAlVolver(cargar);

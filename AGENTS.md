@@ -244,6 +244,18 @@ lista. Tampoco tiene «¿está abierto?», guardados ni modo explorador, y en la
 tarjeta no sale el pueblo: en la app viene de otra foto (la de los núcleos de
 población) que aquí no se descarga.
 
+**Los bloques que llegan por red traen su silueta en el HTML** (20-dic-2026):
+el tiempo, el plan del día, la tira de «Qué pasa» y las dos tarjetas de «Hoy
+en Sevilla». Antes esos huecos nacían con 0 px y, al pintarse a la vez sobre
+los 700 ms, movían la guardia, «En vivo» y la cronología: **CLS medido de
+0,50-0,57 en móvil** (Chrome 390×844, Fast 3G), muy por encima del 0,25 que
+Google da por malo. Cada silueta mide lo mismo que su bloque (56, 46, 303 y
+316+316 px a 390 de ancho) y cada script la quita al pintar **y también si
+falla la red**. Medido después con las mismas condiciones: **CLS 0**. Si se
+cambia el alto de uno de esos bloques o su margen, hay que cambiar su silueta
+o el salto vuelve (`tool/explorar_esqueletos.test.mjs` vigila que sigan
+existiendo).
+
 ## Aplicación instalable (`manifest.webmanifest`)
 
 Desde el **1 de noviembre de 2026** todas las páginas declaran un manifest, y
