@@ -371,3 +371,8 @@
   }
   .sitio-aviso a { color: var(--verde-claro); }
   [hidden] { display: none !important; }
+
+/* Listas a medias dentro de «Guardar» (lugar/guardar.js). */
+.guardar-subtitulo {
+  margin: 18px 0 8px; color: var(--texto); font-size: var(--t-item);
+}

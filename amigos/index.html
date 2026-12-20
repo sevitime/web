@@ -20,11 +20,16 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=3f0194eb">
+<link rel="stylesheet" href="/estilo.css?v=14aa99f0">
 <script defer src="/nav.js?v=191eaf14"></script>
-<script defer src="/auth.js?v=345f3d53"></script>
+<script defer src="/lugares.js?v=7788bf7a"></script>
+<script defer src="/libs/qrcode.js"></script>
+<script defer src="/auth.js?v=7805123e"></script>
+<script defer src="/normas/aceptar.js?v=8835c7c6"></script>
+<script defer src="/fotos/aceptacion.js?v=beaa7486"></script>
+<script defer src="/fotos/galeria.js?v=c231adab"></script>
 <script defer src="/perfil/apodo.js?v=d0badefe"></script>
-<script defer src="/amigos/amigos.js?v=a0b25aee"></script>
+<script defer src="/amigos/amigos.js?v=e909ec79"></script>
 <style>
   .amigos { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .a-titulo {
@@ -107,6 +112,35 @@
   .a-normas input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--verde); }
   .a-pie { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--borde); font-size: var(--t-cuerpo); color: var(--apagado); }
   .a-pie a { color: var(--verde-claro); }
+  .a-acciones-fila { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; }
+  .a-qr { margin: 14px 0 0; display: flex; justify-content: center; }
+  .a-qr-caja {
+    padding: 12px; background: #fff; border: 1px solid var(--borde);
+    border-radius: var(--r-lg); line-height: 0;
+  }
+  .a-qr-caja svg { display: block; }
+  .a-hoy { margin-bottom: 16px; }
+  .a-hoy-caja {
+    padding: 14px; margin-bottom: 10px; border: 1px solid var(--borde);
+    border-radius: var(--r-lg); background: var(--superficie);
+  }
+  .a-hoy-caja .a-fila-persona { display: flex; align-items: center; gap: 12px; }
+  .a-hoy-caja .a-fila-persona .a-quien { flex: 1; }
+  .a-hoy-caja .a-acciones { margin-top: 10px; justify-content: flex-end; }
+  .a-casilla-bloque { margin-top: 10px; }
+  .a-lista-fila { text-decoration: none; color: inherit; }
+  .a-lista-fila:hover { border-color: var(--verde-claro); }
+  .a-lista-fila .a-txt { flex: 1; min-width: 0; }
+  .a-lista-fila .a-sub { display: block; margin-top: 2px; font-size: var(--t-etiqueta); color: var(--apagado); }
+  .a-comun { padding: 14px; margin-bottom: 10px; border: 1px solid var(--borde); border-radius: var(--r-lg); background: var(--superficie); }
+  .a-comun .a-fila-persona { display: flex; align-items: center; gap: 12px; }
+  .a-comun .a-acciones { margin-top: 10px; justify-content: flex-end; }
+  .a-lista-check { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; cursor: pointer; }
+  .a-lista-check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--verde); }
+  .a-lista-check strong { display: block; }
+  .a-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+  .a-chip-btn { cursor: pointer; }
+  .a-chip-btn.seleccionado { background: var(--verde-solido); border-color: var(--verde-solido); color: #fff; }
   @media (min-width: 720px) {
     .amigos { padding-left: 24px; padding-right: 24px; }
   }
@@ -174,6 +208,21 @@
       <ul id="solicitudes" class="a-lista"></ul>
     </section>
 
+    <section id="sec-invitaciones-listas" hidden>
+      <h2 class="a-titulo">Te invitan a una lista</h2>
+      <ul id="invitaciones-listas" class="a-lista"></ul>
+    </section>
+
+    <section id="sec-acciones" class="a-acciones-fila" hidden>
+      <button id="btn-subir-foto" class="a-boton a-boton-pequeno" type="button">Subir foto</button>
+      <a class="a-boton a-boton-suave a-boton-pequeno" href="/plan/crear/">Hacer un plan</a>
+    </section>
+
+    <section id="sec-hoy" hidden>
+      <h2 class="a-titulo">Hoy</h2>
+      <div id="hoy"></div>
+    </section>
+
     <section id="sec-tus-amigos">
       <h2 class="a-titulo">Tus amigos <span id="cuantos" class="a-cuenta"></span></h2>
       <ul id="amigos-lista" class="a-lista"></ul>
@@ -183,6 +232,26 @@
     <section id="sec-pedidas" hidden>
       <h2 class="a-titulo">Has pedido</h2>
       <ul id="pedidas" class="a-lista"></ul>
+    </section>
+
+    <section class="a-bloque" id="sec-listas" aria-labelledby="titulo-listas">
+      <h2 class="a-titulo" id="titulo-listas">Listas a medias</h2>
+      <ul id="listas" class="a-lista"></ul>
+      <p id="listas-vacio" class="a-nota" hidden>Poned la primera: «Bares pendientes»,
+        «Excursiones»… y los vais tachando entre vosotros.</p>
+      <button id="btn-crear-lista" class="a-boton a-boton-pequeno" type="button" hidden>Hacer una lista</button>
+    </section>
+
+    <section class="a-bloque" id="sec-lo-ultimo" aria-labelledby="titulo-lo-ultimo">
+      <h2 class="a-titulo" id="titulo-lo-ultimo">Lo último de tu gente</h2>
+      <div id="lo-ultimo"></div>
+      <p id="lo-ultimo-vacio" class="a-nota" hidden>Aún no hay fotos. Sube la primera:
+        del bar de siempre, de un parque, de donde estés.</p>
+    </section>
+
+    <section class="a-bloque" id="sec-coincidencias" aria-labelledby="titulo-coincidencias" hidden>
+      <h2 class="a-titulo" id="titulo-coincidencias">Los dos queréis ir</h2>
+      <div id="coincidencias"></div>
     </section>
 
     <section class="a-bloque" id="sec-buscar" aria-labelledby="titulo-buscar">
@@ -205,6 +274,13 @@
         <button id="btn-copiar" class="a-boton a-boton-pequeno" type="button">Copiar enlace</button>
         <button id="btn-compartir" class="a-boton a-boton-suave a-boton-pequeno" type="button" hidden>Compartir</button>
       </div>
+      <div class="a-enlace-caja">
+        <button id="btn-qr" class="a-boton a-boton-suave a-boton-pequeno" type="button" aria-expanded="false" aria-controls="qr-caja">Ver mi QR</button>
+      </div>
+      <div id="qr-caja" class="a-qr" hidden></div>
+      <p id="qr-nota" class="a-nota" hidden>Si estáis juntos, que abra la cámara de su
+        móvil y apunte aquí. Dura siete días: quien lo abra puede añadirse, así que
+        mándalo solo a quien conozcas.</p>
       <p id="enlace-aviso" class="a-nota" role="status"></p>
       <label class="a-casilla">
         <input id="por-apodo" type="checkbox">

@@ -61,6 +61,7 @@
   let usuario = null;
   let seccion = null;
   const puesto = {};   // id de acción -> si está guardado
+  let listas = null;   // fn_mis_listas, o null si no se ha podido leer
 
   function el(tag, clase, texto) {
     const n = document.createElement(tag);
@@ -127,6 +128,54 @@
         puesto[a.id] = Boolean(data && data.length);
       } catch (_) { /* se queda en falso: mejor no marcarlo que mentir */ }
     }));
+  }
+
+  // Las listas a medias con amigos (`docs/sql/listas_con_amigos.sql`).
+  async function cargarListas() {
+    listas = null;
+    if (!usuario || !sb()) return;
+    try {
+      const { data, error } = await sb().rpc('fn_mis_listas');
+      if (error) throw error;
+      listas = data || null;
+    } catch (_) { listas = null; }
+  }
+
+  function alternarLista(l, boton, aviso) {
+    const claves = Array.isArray(l.claves) ? l.claves : [];
+    const estaba = claves.indexOf(lugar.clave) !== -1;
+    boton.disabled = true;
+    aviso.textContent = '';
+    (async function () {
+      try {
+        if (estaba) {
+          const { error } = await sb().rpc('fn_lista_quitar', {
+            p_id: l.id, p_place_key: lugar.clave,
+          });
+          if (error) throw error;
+          l.claves = claves.filter(function (c) { return c !== lugar.clave; });
+        } else {
+          const { error } = await sb().rpc('fn_lista_poner', {
+            p_id: l.id,
+            p_place_key: lugar.clave,
+            p_nombre: lugar.nombre,
+            p_lat: lugar.lat,
+            p_lon: lugar.lon,
+          });
+          if (error) throw error;
+          l.claves = claves.concat([lugar.clave]);
+        }
+        const texto = aviso.textContent;
+        pintar();
+        const nuevo = seccion.querySelector('.guardar-aviso');
+        if (nuevo) nuevo.textContent = texto;
+      } catch (e) {
+        boton.disabled = false;
+        aviso.textContent = (e && e.code === 'P0001' && e.message)
+          ? e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'
+          : 'No se ha podido guardar. Inténtalo más tarde.';
+      }
+    })();
   }
 
   // --- Guardar y quitar ----------------------------------------------------
@@ -219,6 +268,37 @@
     });
     cuerpo.appendChild(fila);
 
+    // Las listas a medias con amigos, como el bloque «GuardarEnLista» de la
+    // app: se pone el sitio con un toque, sin buscar nada más.
+    if (listas && (listas.listas || []).length) {
+      const tituloListas = el('h3', 'guardar-subtitulo', 'En una lista con amigos');
+      cuerpo.appendChild(tituloListas);
+      const cajaListas = el('div', 'guardar-opciones');
+      (listas.listas || []).forEach(function (l) {
+        const b = el('button', 'guardar-opcion');
+        b.type = 'button';
+        const claves = Array.isArray(l.claves) ? l.claves : [];
+        const dentro = claves.indexOf(lugar.clave) !== -1;
+        b.classList.toggle('puesto', dentro);
+        b.setAttribute('aria-pressed', dentro ? 'true' : 'false');
+        const ico = el('span', 'guardar-icono', '📝');
+        ico.setAttribute('aria-hidden', 'true');
+        b.appendChild(ico);
+        const txt = el('span', 'guardar-texto');
+        txt.appendChild(el('span', 'guardar-titulo', l.nombre));
+        txt.appendChild(el('span', 'guardar-detalle',
+          (l.gente && l.gente.length ? 'Con ' + l.gente.join(', ') : 'Solo tú, de momento')));
+        b.appendChild(txt);
+        b.addEventListener('click', function () { alternarLista(l, b, aviso); });
+        cajaListas.appendChild(b);
+      });
+      cuerpo.appendChild(cajaListas);
+    } else if (listas) {
+      const hacer = el('a', 'guardar-ver', 'Hacer una lista con amigos');
+      hacer.href = '/amigos/#sec-listas';
+      cuerpo.appendChild(hacer);
+    }
+
     // Dónde ha ido lo que acabas de guardar. La app tiene este mismo enlace
     // y por el mismo motivo: sin él, nada dice que haya una lista.
     const algo = ACCIONES.find(function (a) { return puesto[a.id]; });
@@ -251,6 +331,7 @@
         ultimoId = id;
         usuario = user;
         await cargar();
+        await cargarListas();
         pintar();
       }
       window.SEVI.onAuth.push(cambioDeSesion);

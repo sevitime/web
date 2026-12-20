@@ -102,7 +102,7 @@
     document.getElementById('stats').appendChild(stat);
   }
 
-  function pintarPerfil(perfil, rutas) {
+  function pintarPerfil(perfil, rutas, album) {
     document.title = perfil.nombre_publico + ' — SeviTime';
     document.getElementById('nombre').textContent = perfil.nombre_publico;
     document.getElementById('titulo').textContent = (perfil.titulo || '') + ' · nivel ' + perfil.nivel;
@@ -170,9 +170,113 @@
         document.getElementById('hueco-denunciar')
       );
     }
+    // Bloquear a esta persona, salvo en el propio perfil. El servidor pide
+    // cuenta, apodo y confirmación (`window.SeviBloqueo`, en auth.js).
+    const huecoBloquear = document.getElementById('hueco-bloquear');
+    if (huecoBloquear && !perfil.es_mio && window.SeviBloqueo) {
+      huecoBloquear.textContent = '';
+      const bloquear = document.createElement('button');
+      bloquear.type = 'button';
+      bloquear.className = 'perfil-denunciar';
+      bloquear.textContent = 'Bloquear';
+      const avisoBloq = document.createElement('p');
+      avisoBloq.className = 'perfil-aviso';
+      avisoBloq.setAttribute('role', 'status');
+      bloquear.addEventListener('click', async function () {
+        bloquear.disabled = true;
+        const hecho = await window.SeviBloqueo.bloquear('perfil', perfil.nombre_publico, perfil.nombre_publico);
+        bloquear.disabled = false;
+        if (hecho) {
+          datos.hidden = true;
+          estado.hidden = false;
+          estado.textContent = 'Has bloqueado a ' + perfil.nombre_publico + '. ' +
+            'Puedes quitarlo en Ajustes.';
+        } else {
+          avisoBloq.textContent = 'No se ha bloqueado.';
+        }
+      });
+      huecoBloquear.append(bloquear, avisoBloq);
+      huecoBloquear.hidden = false;
+    }
+    pintarAlbum(perfil, album);
 
     estado.hidden = true;
     datos.hidden = false;
+  }
+
+  // El álbum del perfil (`fn_fotos_de_perfil`). Si no deja verlas, no se
+  // enseña ni cuántas tiene; un amigo ve «no comparte sus fotos».
+  function pintarAlbum(perfil, album) {
+    const seccion = document.getElementById('fotos-seccion');
+    if (!seccion || !album) return;
+    const caja = document.getElementById('fotos');
+    const titulo = document.getElementById('fotos-titulo');
+    const aviso = document.getElementById('fotos-aviso');
+    const subir = document.getElementById('btn-subir-foto');
+    caja.textContent = '';
+    aviso.textContent = '';
+    aviso.className = 'perfil-aviso';
+    const fotos = Array.isArray(album.fotos) ? album.fotos : [];
+    if (!album.veo) {
+      seccion.hidden = true;
+      return;
+    }
+    titulo.textContent = fotos.length ? 'Fotos · ' + fotos.length : 'Fotos';
+    if (!fotos.length) {
+      aviso.textContent = perfil.es_mio
+        ? 'Aún no has subido ninguna. Quién las ve lo eliges en «Tu perfil».'
+        : perfil.nombre_publico + ' aún no ha subido ninguna.';
+    }
+    fotos.forEach(function (f) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gf-mini';
+      b.setAttribute('aria-label', 'Foto de ' + (f.lugar || 'un sitio') +
+        (f.enRevision ? ', en revisión' : ''));
+      const img = document.createElement('img');
+      img.src = f.url;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      b.appendChild(img);
+      if (f.enRevision) {
+        const sello = document.createElement('span');
+        sello.className = 'gf-sello';
+        sello.textContent = 'En revisión';
+        b.appendChild(sello);
+      }
+      b.addEventListener('click', function () {
+        if (window.SeviGaleria) {
+          window.SeviGaleria.mostrarFoto(f, {
+            alCambiar: function () { if (perfil.es_mio) recargarAlbum(nombreSolicitado, perfil, []); },
+          });
+        }
+      });
+      caja.appendChild(b);
+    });
+    subir.hidden = !perfil.es_mio;
+    if (perfil.es_mio) {
+      subir.onclick = function () {
+        if (!window.SeviGaleria) return;
+        window.SeviGaleria.subir({
+          alSubir: function () {
+            recargarAlbum(nombreSolicitado, perfil, []).then(function () {
+              const nuevo = document.getElementById('fotos-aviso');
+              if (nuevo) nuevo.textContent = 'Foto subida. Te avisamos cuando esté publicada.';
+            });
+          },
+        });
+      };
+    }
+    seccion.hidden = false;
+  }
+
+  async function recargarAlbum(nombre, perfil, rutas) {
+    try {
+      const { data, error } = await sb.rpc('fn_fotos_de_perfil', { p_nombre: nombre });
+      if (error) throw error;
+      pintarAlbum(perfil, data || { veo: false, fotos: [] });
+    } catch (_) { /* se queda lo que ya había */ }
   }
 
   if (!nombreSolicitado) {
@@ -185,10 +289,15 @@
   // por él. Si por lo que sea no estuviera, se crea uno solo para leer.
   const sb = (window.SEVI && window.SEVI.sb) ||
     window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  async function leerAlbum() {
+    try { return await sb.rpc('fn_fotos_de_perfil', { p_nombre: nombreSolicitado }); }
+    catch (_) { return { data: null }; }
+  }
   Promise.all([
     sb.rpc('fn_perfil_publico', { p_nombre: nombreSolicitado }),
     sb.rpc('fn_rutas_de_usuario', { p_nombre: nombreSolicitado }),
-  ]).then(([perfilRes, rutasRes]) => {
+    leerAlbum(),
+  ]).then(([perfilRes, rutasRes, albumRes]) => {
     if (perfilRes.error) throw perfilRes.error;
     if (rutasRes.error) throw rutasRes.error;
     const perfil = perfilRes.data && perfilRes.data[0];
@@ -196,7 +305,10 @@
       estado.textContent = 'No encontramos un perfil público con ese nombre.';
       return;
     }
-    pintarPerfil(perfil, rutasRes.data || []);
+    const album = albumRes && albumRes.data ? albumRes.data : null;
+    pintarPerfil(perfil, rutasRes.data || [], album);
+    // Si es mi perfil y el álbum no se pudo leer, se pide otra vez tras pintar.
+    if (!album && perfil.es_mio) recargarAlbum(nombreSolicitado, perfil, []);
   }).catch(() => {
     estado.textContent = 'No se pudo cargar el perfil. Recarga dentro de un momento.';
   });

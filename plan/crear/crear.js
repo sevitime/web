@@ -189,8 +189,35 @@
   async function aplicarPrefill() {
     if (prefillHecho) return;
     prefillHecho = true;
-    let clave = '';
-    try { clave = new URLSearchParams(location.search).get('k') || ''; } catch (_) { /* nada */ }
+    let params;
+    try { params = new URLSearchParams(location.search); } catch (_) { return; }
+    const clave = params.get('k') || '';
+    const titulo = (params.get('titulo') || '').trim();
+    if (titulo && !$('f-titulo').value) $('f-titulo').value = titulo.slice(0, 60);
+    const amigosParam = (params.get('amigos') || '').split(',')
+      .map((n) => Number(n)).filter((n) => Number.isInteger(n) && n > 0);
+    if (amigosParam.length) {
+      const ids = new Set(amigos.map((a) => a.id));
+      amigosParam.forEach((id) => { if (ids.has(id)) seleccionAmigos.add(id); });
+      pintarAmigos();
+      actualizarBoton();
+    }
+    if (params.get('hoy') === '1') {
+      // La misma propuesta que `horaParaHoy` en la app: a las 21:00 si da
+      // tiempo a avisar; si no, dentro de una hora, al cuarto siguiente.
+      const ahora = new Date();
+      const nueve = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), 21, 0, 0, 0);
+      let cuando;
+      if (nueve.getTime() - ahora.getTime() >= 2 * 3600000) {
+        cuando = nueve;
+      } else {
+        const cuarto = Math.ceil(ahora.getMinutes() / 15) * 15;
+        cuando = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(),
+          ahora.getHours() + 1, cuarto, 0, 0);
+      }
+      $('f-dia').value = ymd(cuando);
+      $('f-hora').value = dos(cuando.getHours()) + ':' + dos(cuando.getMinutes());
+    }
     if (!clave) return;
     await asegurarCatalogo();
     if (!catalogo) return;

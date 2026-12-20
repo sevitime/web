@@ -295,6 +295,64 @@
 
   window.SEVI.conSupabase = conSupabase;
 
+  // Bloquear a alguien desde el perfil, una reseña, un comentario o una foto.
+  // La misma función del servidor que usa la app (`fn_bloquear`, en
+  // `docs/sql/bloquear_personas.sql`). Devuelve `true` si se ha bloqueado.
+  function entrarParaBloquear() {
+    if (window.confirm('Entra con Google para bloquear a alguien. ¿Entrar ahora?')) {
+      conSupabase(function () {
+        sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin + window.location.pathname + window.location.search },
+        });
+      });
+    }
+  }
+
+  window.SeviBloqueo = {
+    bloquear: async function (tipo, ref, nombre) {
+      var cliente = sb;
+      if (!cliente) {
+        if (!haySesionGuardada()) { entrarParaBloquear(); return false; }
+        cliente = await new Promise(function (resolve) {
+          var hecho = false;
+          var fin = function () { if (!hecho) { hecho = true; resolve(sb); } };
+          conSupabase(fin);
+          setTimeout(fin, 4000);
+        });
+      }
+      if (!cliente) return false;
+      var sesion = await cliente.auth.getSession().catch(function () { return null; });
+      if (!sesion || !sesion.data || !sesion.data.session) {
+        entrarParaBloquear();
+        return false;
+      }
+      var perfil = null;
+      try { perfil = await cliente.rpc('fn_mi_perfil'); } catch (_) { perfil = null; }
+      var fila = perfil && perfil.data
+        ? (Array.isArray(perfil.data) ? perfil.data[0] : perfil.data) : null;
+      if (!fila || !fila.nombre_publico) {
+        window.alert('Elige antes tu apodo en Tu perfil para poder bloquear.');
+        return false;
+      }
+      var pregunta = nombre ? '¿Bloquear a ' + nombre + '?' : '¿Bloquear a esta persona?';
+      if (!window.confirm(pregunta + '\n\nNinguno verá lo que publica el otro, y no podrá ' +
+        'añadirte. Si sois amigos, dejaréis de serlo. No se le avisa.\n\n' +
+        'Puedes quitarlo en Ajustes.')) return false;
+      try {
+        var res = await cliente.rpc('fn_bloquear', { p_tipo: tipo, p_ref: String(ref) });
+        if (res.error) throw res.error;
+        return true;
+      } catch (e) {
+        var texto = e && e.code === 'P0001' && e.message
+          ? e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'
+          : 'No se ha podido bloquear. Inténtalo de nuevo.';
+        window.alert(texto);
+        return false;
+      }
+    },
+  };
+
   if (window.supabase) {
     // La página ya trae la librería: no hay nada que diferir.
     iniciar();

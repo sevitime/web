@@ -499,10 +499,13 @@
     // lee la reseña y después se dice si ha servido, o si no debería estar.
     const denunciar = window.SeviResena && window.SeviResena.botonDenunciar
       ? window.SeviResena.botonDenunciar(r) : null;
-    if (boton || denunciar) {
+    const bloquear = window.SeviResena && window.SeviResena.botonBloquear
+      ? window.SeviResena.botonBloquear(r) : null;
+    if (boton || bloquear || denunciar) {
       const pie = document.createElement('div');
       pie.className = 'resena-pie';
       if (boton) pie.appendChild(boton);
+      if (bloquear) pie.appendChild(bloquear);
       if (denunciar) pie.appendChild(denunciar);
       li.appendChild(pie);
     }
@@ -889,6 +892,33 @@
     } catch (_) {}
   }
 
+  // Las fotos sueltas que sube la gente a este sitio (`fn_fotos_de_sitio`),
+  // igual que la tira de la app. Se cargan con `fotos/galeria.js`, que ya trae
+  // el visor para verlas, comentarlas y denunciar.
+  function pintarFotosDeLaGente(p) {
+    if (!window.SeviGaleria) return;
+    let hueco = document.getElementById('hueco-fotos-gente');
+    if (!hueco) {
+      hueco = document.createElement('div');
+      hueco.id = 'hueco-fotos-gente';
+      const opiniones = document.getElementById('opiniones');
+      if (opiniones && opiniones.parentNode) {
+        opiniones.parentNode.insertBefore(hueco, opiniones);
+      } else {
+        document.getElementById('ficha').appendChild(hueco);
+      }
+    }
+    hueco.textContent = '';
+    const aviso = document.createElement('p');
+    aviso.id = 'aviso-fotos-sitio';
+    aviso.className = 'gf-nota';
+    aviso.setAttribute('role', 'status');
+    hueco.appendChild(aviso);
+    window.__seviGaleriaSitio = window.SeviGaleria.montarEnSitio({
+      clave: clave, nombre: p.nombre, lat: p.lat, lon: p.lon, tipo: p.tipo,
+    }, hueco);
+  }
+
   function pintar(p) {
     contarApertura();
     etiquetaSitio = p.label || '';
@@ -925,6 +955,7 @@
     pintarExtras(p);
     pintarEventos(p);
     pintarHistorial(p);
+    pintarFotosDeLaGente(p);
 
     // Valorar y reseñar. Va justo debajo de lo que dice la gente y encima de
     // los botones del final: primero se lee y después se opina.
@@ -981,7 +1012,8 @@
 
     // «Ir con amigos», como en la ficha de la app: abre la creación de un
     // plan con este sitio ya puesto. No se ofrece para recados (aparcamientos,
-    // farmacias, bancos…), igual que `_sinPlan` en `boton_plan.dart`.
+    // farmacias, bancos…), igual que `_sinPlan` en `boton_plan.dart`. Al lado,
+    // «Subir foto» (fotos/galeria.js), igual que en la app.
     const sinPlan = new Set(['parking', 'pharmacy', 'atm', 'bank', 'toilets', 'drinking_water']);
     const accionesSitio = document.querySelector('.sitio-acciones');
     if (accionesSitio && !sinPlan.has(p.tipo) && !document.getElementById('ir-con-amigos')) {
@@ -991,6 +1023,26 @@
       ir.href = '/plan/crear/?k=' + encodeURIComponent(clave);
       ir.textContent = 'Ir con amigos';
       accionesSitio.insertBefore(ir, document.getElementById('corregir'));
+    }
+    if (accionesSitio && !sinPlan.has(p.tipo) && !document.getElementById('subir-foto-sitio')) {
+      const foto = document.createElement('a');
+      foto.id = 'subir-foto-sitio';
+      foto.className = 'sitio-corregir';
+      foto.href = '#subir-foto';
+      foto.textContent = 'Subir foto';
+      foto.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        if (!window.SeviGaleria) return;
+        window.SeviGaleria.subir({
+          clave: clave, nombre: p.nombre, lat: p.lat, lon: p.lon,
+          alSubir: function () {
+            const caja = document.getElementById('aviso-fotos-sitio');
+            if (caja) caja.textContent = 'Foto subida. Te avisamos cuando esté publicada.';
+            if (window.__seviGaleriaSitio) window.__seviGaleriaSitio.recargar();
+          },
+        });
+      });
+      accionesSitio.insertBefore(foto, document.getElementById('corregir'));
     }
 
     // El Pasaporte: si este sitio da un sello, el botón para conseguirlo.

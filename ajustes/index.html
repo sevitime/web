@@ -21,12 +21,12 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=3f0194eb">
+<link rel="stylesheet" href="/estilo.css?v=14aa99f0">
 <script defer src="/nav.js?v=191eaf14"></script>
 <script defer src="/lugares.js?v=7788bf7a"></script>
-<script defer src="/auth.js?v=345f3d53"></script>
+<script defer src="/auth.js?v=7805123e"></script>
 <script defer src="/avisos.js?v=8cb5ae2a"></script>
-<script defer src="/ajustes/ajustes.js?v=08244c52"></script>
+<script defer src="/ajustes/ajustes.js?v=46db8dfb"></script>
 <style>
   .guardados { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .guardados h1 {
@@ -96,6 +96,20 @@
   @media (min-width: 720px) {
     .guardados { padding-left: 24px; padding-right: 24px; }
   }
+  .aj-bloqueado {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--borde); flex-wrap: wrap;
+  }
+  .aj-bloqueado:last-child { border-bottom: 0; }
+  .aj-bloqueado-quien { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .aj-bloqueado-quien span:last-child { overflow-wrap: anywhere; }
+  .aj-bloqueado button {
+    min-height: 38px; padding: 0 12px; border: 1px solid var(--borde);
+    border-radius: var(--r-pill); background: transparent; color: var(--verde-claro);
+    font: inherit; font-size: var(--t-etiqueta); font-weight: 700; cursor: pointer;
+  }
+  .aj-bloqueado button:hover { border-color: var(--verde-claro); }
+  .aj-bloqueado button:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -149,6 +163,11 @@
     <div id="aj-cuenta">
       <p class="aj-nota">Mirando si has entrado…</p>
     </div>
+  </section>
+
+  <section class="aj-bloque" id="sec-bloqueados" hidden>
+    <h2>Personas bloqueadas</h2>
+    <div id="aj-bloqueados"></div>
   </section>
 
   <section class="aj-bloque">

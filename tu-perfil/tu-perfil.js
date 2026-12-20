@@ -22,6 +22,7 @@
 
   const sb = () => window.SEVI && window.SEVI.sb;
   const $ = (id) => document.getElementById(id);
+  let usuarioActual = null;
 
   function el(tag, clase, texto) {
     const n = document.createElement(tag);
@@ -80,6 +81,106 @@
       fila('/perfil/', '🙂', 'Ver tu perfil público', 'Lo que ve el resto de la gente'),
       fila('/ajustes/', '⚙️', 'Ajustes', 'Avisos, cuenta y datos'),
     ]);
+  }
+
+  // «Quién ve tu perfil»: las mismas palabras que `QuienMeVe` en la app
+  // (`lib/models/foto_sitio.dart`) y la misma función `fn_quien_ve_mi_perfil`.
+  const QUIEN_VE = [
+    ['todos', 'Todos', 'Cualquiera con cuenta ve tus fotos de los sitios. Las que subas solo para amigos, y los comentarios, siguen siendo para ellos.'],
+    ['amigos', 'Mis amigos', 'Tus fotos las ven solo tus amigos. Los demás, tu apodo, tu nivel y cuánto has aportado, sin decir dónde.'],
+    ['nadie', 'Solo yo', 'Ni tus amigos. Sales de las listas, y tus reseñas y fotos siguen en los sitios sin tu apodo, como «Usuario de SeviTime».'],
+  ];
+
+  async function cargarPrivacidad(user) {
+    const sec = $('sec-privacidad');
+    const caja = $('quien-ve');
+    if (!sec || !caja) return;
+    if (!user || !sb()) { sec.hidden = true; return; }
+    let nombre = null;
+    try {
+      const { data, error } = await sb().rpc('fn_mi_perfil');
+      if (error) throw error;
+      const fila = Array.isArray(data) ? data[0] : data;
+      nombre = (fila && fila.nombre_publico) || null;
+    } catch (_) { /* sin perfil no hay ajuste que enseñar */ }
+    if (!nombre) { sec.hidden = true; return; }
+    let actual = 'amigos';
+    let porApodo = false;
+    try {
+      const { data: q, error: eq } = await sb().rpc('fn_quien_ve_mi_perfil');
+      if (eq) throw eq;
+      actual = q || 'amigos';
+      const { data: p } = await sb().rpc('fn_por_apodo');
+      porApodo = p === true;
+    } catch (_) {
+      sec.hidden = true;
+      return;
+    }
+    sec.hidden = false;
+    pintar(actual, porApodo);
+
+    function pintar(valor, apodo) {
+      caja.textContent = '';
+      const grupo = document.createElement('div');
+      grupo.setAttribute('role', 'radiogroup');
+      grupo.setAttribute('aria-label', 'Quién ve tu perfil');
+      QUIEN_VE.forEach(function (op) {
+        const lab = document.createElement('label');
+        lab.className = 'priv-opcion';
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'quien-ve';
+        radio.value = op[0];
+        radio.checked = op[0] === valor;
+        const txt = document.createElement('span');
+        txt.appendChild(document.createElement('strong')).textContent = op[1];
+        const det = document.createElement('span');
+        det.textContent = op[2];
+        txt.appendChild(det);
+        lab.append(radio, txt);
+        radio.addEventListener('change', async function () {
+          if (!radio.checked) return;
+          try {
+            const { data, error } = await sb().rpc('fn_quien_ve_mi_perfil', { p_para: op[0] });
+            if (error) throw error;
+            valor = data || op[0];
+            pintar(valor, apodo);
+          } catch (_) {
+            pintar(valor, apodo);
+          }
+        });
+        grupo.appendChild(lab);
+      });
+      caja.appendChild(grupo);
+      if (valor !== 'nadie') {
+        const lab = document.createElement('label');
+        lab.className = 'priv-casilla';
+        const casilla = document.createElement('input');
+        casilla.type = 'checkbox';
+        casilla.checked = apodo;
+        casilla.addEventListener('change', async function () {
+          casilla.disabled = true;
+          try {
+            const { data, error } = await sb().rpc('fn_por_apodo', { p_si: casilla.checked });
+            if (error) throw error;
+            apodo = data === true;
+          } catch (_) { /* se queda como estaba */ }
+          casilla.checked = apodo;
+          casilla.disabled = false;
+        });
+        lab.append(casilla, document.createTextNode('Que me encuentren por mi apodo'));
+        caja.appendChild(lab);
+        const nota = document.createElement('p');
+        nota.className = 'priv-nota';
+        nota.textContent = 'Para pedirte amistad. Tú decides si la aceptas.';
+        caja.appendChild(nota);
+      }
+      const nota2 = document.createElement('p');
+      nota2.className = 'priv-nota';
+      nota2.textContent = 'Lo que publicas en un sitio (reseñas y fotos para todos) ' +
+        'se ve siempre en ese sitio, hasta que lo borres.';
+      caja.appendChild(nota2);
+    }
   }
 
   function inicial(user) {
@@ -235,19 +336,23 @@
       alGuardar: function (nuevo) {
         actual.textContent = 'Tu apodo es «' + nuevo + '».';
         detalles.open = false;
+        cargarPrivacidad(usuarioActual);
       },
     });
   }
 
   async function cambioDeSesion(user) {
+    usuarioActual = user || null;
     if (!user) {
       pintarNivelVacio();
       pintarPublico(null);
       pintarApodo(null);
+      cargarPrivacidad(null);
       return;
     }
     pintarPublico(user);
     pintarApodo(user);
+    cargarPrivacidad(user);
     pintarNivel(user, await leerPuntos());
   }
 

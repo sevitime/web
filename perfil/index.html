@@ -24,15 +24,19 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=3f0194eb">
+<link rel="stylesheet" href="/estilo.css?v=14aa99f0">
 <link rel="stylesheet" href="/perfil/perfil.css?v=15aa1f57">
 <script defer src="/nav.js?v=191eaf14"></script>
 <script defer src="/libs/supabase.min.js"></script>
-<script defer src="/auth.js?v=345f3d53"></script>
+<script defer src="/lugares.js?v=7788bf7a"></script>
+<script defer src="/auth.js?v=7805123e"></script>
+<script defer src="/normas/aceptar.js?v=8835c7c6"></script>
+<script defer src="/fotos/aceptacion.js?v=beaa7486"></script>
+<script defer src="/fotos/galeria.js?v=c231adab"></script>
 <script defer src="/perfil/apodo.js?v=d0badefe"></script>
 <script defer src="/perfil/amistad.js?v=361ef5d0"></script>
 <script defer src="/perfil/denunciar.js?v=6a3ef846"></script>
-<script defer src="/perfil/perfil.js?v=e6ef6aa1"></script>
+<script defer src="/perfil/perfil.js?v=d502c93c"></script>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -76,6 +80,8 @@
         <!-- `perfil/denunciar.js`: denunciar a esta persona, con la misma
              función que la app (`fn_denunciar_perfil`). -->
         <div id="hueco-denunciar" hidden></div>
+        <!-- `perfil/perfil.js`: bloquear a esta persona (`fn_bloquear`). -->
+        <div id="hueco-bloquear" hidden></div>
       </div>
     </header>
 
@@ -86,6 +92,13 @@
     <section id="rutas-seccion" hidden>
       <h2>Sus rutas</h2>
       <div id="rutas" class="perfil-rutas"></div>
+    </section>
+
+    <section id="fotos-seccion" hidden>
+      <h2 id="fotos-titulo">Fotos</h2>
+      <p id="fotos-aviso" class="perfil-aviso" role="status"></p>
+      <div id="fotos" class="gf-grid"></div>
+      <button id="btn-subir-foto" class="perfil-amistad" type="button" hidden>Subir una foto</button>
     </section>
 
     <div class="perfil-acciones">

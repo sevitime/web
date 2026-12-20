@@ -27,8 +27,65 @@
       (user.email ? user.email.split('@')[0] : 'Tu cuenta');
   }
 
+  async function cargarBloqueados(user) {
+    const sec = document.getElementById('sec-bloqueados');
+    const caja = document.getElementById('aj-bloqueados');
+    if (!sec || !caja) return;
+    if (!user || !window.SEVI || !window.SEVI.sb) {
+      sec.hidden = true;
+      caja.textContent = '';
+      return;
+    }
+    let filas = null;
+    try {
+      const { data, error } = await window.SEVI.sb.rpc('fn_mis_bloqueados');
+      if (error) throw error;
+      filas = Array.isArray(data) ? data : [];
+    } catch (_) { sec.hidden = true; return; }
+    sec.hidden = false;
+    caja.textContent = '';
+    if (!filas.length) {
+      caja.appendChild(el('p', 'aj-nota',
+        'No has bloqueado a nadie. Se hace desde el perfil de una persona o ' +
+        'desde algo que haya publicado.'));
+      return;
+    }
+    filas.forEach(function (b) {
+      const fila = el('div', 'aj-bloqueado');
+      const quien = el('div', 'aj-bloqueado-quien');
+      const nombre = b.nombre || 'Usuario de SeviTime';
+      if (b.avatar && String(b.avatar).indexOf('preset:') !== 0) {
+        const img = document.createElement('img');
+        img.src = b.avatar;
+        img.alt = '';
+        img.className = 'aj-avatar';
+        img.referrerPolicy = 'no-referrer';
+        quien.appendChild(img);
+      } else {
+        quien.appendChild(el('span', 'aj-avatar', (nombre.charAt(0) || '?').toUpperCase()));
+      }
+      quien.appendChild(el('span', null, nombre));
+      fila.appendChild(quien);
+      const quitar = el('button', null, 'Quitar bloqueo');
+      quitar.type = 'button';
+      quitar.addEventListener('click', async function () {
+        quitar.disabled = true;
+        try {
+          const { error } = await window.SEVI.sb.rpc('fn_desbloquear', { p_id: b.id });
+          if (error) throw error;
+          await cargarBloqueados(user);
+        } catch (_) {
+          quitar.disabled = false;
+        }
+      });
+      fila.appendChild(quitar);
+      caja.appendChild(fila);
+    });
+  }
+
   function pintar(user) {
     hueco.textContent = '';
+    cargarBloqueados(user);
 
     if (!user) {
       hueco.appendChild(el('p', 'aj-nota',

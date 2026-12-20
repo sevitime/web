@@ -46,8 +46,9 @@ que automatizarlo.
 ## Librerías propias y terceros (privacidad)
 
 Las librerías y las fuentes del mapa están **autohospedadas** en `libs/`, no
-vienen de un CDN de terceros: `maplibre-gl` 4.7.1, `pmtiles` 3.2.1 y
-`@supabase/supabase-js` 2.116.0, más las tipografías de las etiquetas del mapa
+vienen de un CDN de terceros: `maplibre-gl` 4.7.1, `pmtiles` 3.2.1,
+`@supabase/supabase-js` 2.116.0 y `qrcode-generator` 1.4.4 (MIT, para el QR de
+Amigos), más las tipografías de las etiquetas del mapa
 en `libs/fonts/OpenSansRegular/` (rangos PBF de Open Sans Regular, de
 OpenMapTiles). Los tiles también son propios y viajan con la web
 (`tiles/sevilla-provincia.pmtiles`; por Cloudflare no valen, ver abajo). Al
@@ -1203,9 +1204,29 @@ en la app); no se lee ninguna tabla a mano:
   «Cambiar apodo»). Antes había que elegirlo en la app, y un iPhone no la
   tiene. La hoja de reseñas de `/lugar/` mantiene su propio campo, que ya
   existía.
-- **Solo en la app**, de momento: el QR, las fotos de sitios entre amigos, las
-  listas a medias, «Los dos queréis ir», «Hoy me apunto a algo» y bloquear a
-  alguien.
+- **Fotos, listas y planes en común (20-dic-2026)**, con las mismas funciones
+  del servidor que la app y el mismo texto:
+  - **QR** en «Tu enlace para añadirte»: lo pinta `libs/qrcode.js`
+    (`qrcode-generator`, MIT, autohospedado) sin pedírselo a nadie.
+  - **Fotos entre amigos** (`fotos/galeria.js`): subir una foto de un sitio
+    (para todos o solo amigos, reducida a 1280 px; pasa por las normas y por
+    el aviso único de fotos con otras personas), «Lo último de tu gente» con
+    «Me gusta» y frases hechas, el álbum del perfil (`fn_fotos_de_perfil`), la
+    tira «Fotos de la gente» de la ficha y borrarlas. El visor de una foto
+    también está en la ficha y en el perfil.
+  - **Listas a medias** (`/lista/?id=…`, noindex): invitar, aceptar, añadir
+    sitios, tacharlos, quitar, subir una foto, quedar y salir; se crean desde
+    `/amigos/` y desde «Guardar» de la ficha se pone o quita el sitio.
+  - **«Hoy me apunto a algo»** y **«Los dos queréis ir»**: interruptor y
+    amigos apuntados / sitios en común y propuestas para «Quiero ir»; desde
+    un sitio en común o desde «Hoy» se llega a `/plan/crear/` con el sitio,
+    el día de hoy y los amigos ya marcados (`?k=`, `?hoy=1`, `?amigos=`).
+  - **«Quién ve tu perfil»** y «Que me encuentren por mi apodo» en
+    `/tu-perfil/`.
+  - **Bloquear** desde el perfil, una reseña, un comentario de evento o una
+    foto (`window.SeviBloqueo` en `auth.js`, `fn_bloquear`); la lista de
+    bloqueados y «Quitar bloqueo» está en `/ajustes/` (`fn_mis_bloqueados`,
+    `fn_desbloquear`). Lo bloqueado deja de salir en las dos.
 
 ## Nochevieja (`/nochevieja/`, 20-dic-2026)
 

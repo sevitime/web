@@ -767,6 +767,39 @@
     return caja;
   }
 
+  // Bloquear a quien escribió una reseña. La misma función de la app
+  // (`fn_bloquear('resena', id)`, docs/sql/bloquear_personas.sql).
+  function botonBloquear(fila) {
+    if (fila.es_mia || fila.id == null) return null;
+    const caja = el('span', 'resena-denunciar-caja');
+    const b = el('button', 'resena-denunciar', 'Bloquear');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Bloquear a quien escribió esta reseña');
+    const aviso = el('span', 'resena-denunciar-aviso', '');
+    aviso.setAttribute('role', 'status');
+    b.addEventListener('click', async function () {
+      if (!usuario) {
+        aviso.textContent = 'Entra con Google para bloquear a alguien.';
+        entrar();
+        return;
+      }
+      if (!window.SeviBloqueo) return;
+      b.disabled = true;
+      const quien = (fila.nombre_publico || '').trim();
+      const nombre = quien && quien !== 'Usuario de SeviTime' ? quien : null;
+      const hecho = await window.SeviBloqueo.bloquear('resena', String(fila.id), nombre);
+      if (hecho) {
+        if (window.SeviFicha && window.SeviFicha.recargarOpiniones) {
+          window.SeviFicha.recargarOpiniones();
+        }
+      } else {
+        b.disabled = false;
+      }
+    });
+    caja.append(b, aviso);
+    return caja;
+  }
+
   // --- Arranque -------------------------------------------------------------
 
   function montar(donde) {
@@ -778,6 +811,7 @@
   }
 
   window.SeviResena = {
+    botonBloquear,
     // La ficha llama a esto cuando ya sabe qué sitio es.
     iniciar(datos, donde) {
       lugar = datos;

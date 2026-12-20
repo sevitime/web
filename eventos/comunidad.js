@@ -581,7 +581,7 @@
     }
   }
 
-  function tarjetaComentario(c) {
+  function tarjetaComentario(c, alCambiar) {
     const art = el('article', 'comentario');
     art.appendChild(el('div', 'comentario-meta', (c.nombre_publico || 'Usuario de SeviTime') + ' · ' + fechaCorta(c.created_at)));
     art.appendChild(el('p', null, c.texto));
@@ -595,6 +595,27 @@
         else art.remove();
       });
       art.appendChild(borrar);
+    } else if (c.id != null && window.SeviBloqueo) {
+      // Bloquear a quien comentó, con la misma función que la app
+      // (`fn_bloquear('comentario', id)`). Deja de salir lo suyo y lo mío
+      // para esa persona.
+      const bloquear = el('button', 'enlace-discreto', 'Bloquear');
+      bloquear.type = 'button';
+      bloquear.style.marginLeft = '10px';
+      bloquear.addEventListener('click', async () => {
+        if (!usuario) { entrar(null); return; }
+        bloquear.disabled = true;
+        const quien = (c.nombre_publico || '').trim();
+        const nombre = quien && quien !== 'Usuario de SeviTime' ? quien : null;
+        const hecho = await window.SeviBloqueo.bloquear('comentario', String(c.id), nombre);
+        if (hecho) {
+          if (alCambiar) alCambiar();
+          else art.remove();
+        } else {
+          bloquear.disabled = false;
+        }
+      });
+      art.appendChild(bloquear);
     }
     return art;
   }
@@ -616,7 +637,9 @@
     const pintar = (todos) => {
       caja.textContent = '';
       const lista = todos ? filas : filas.slice(-EN_LA_FICHA).reverse();
-      lista.forEach((c) => caja.appendChild(tarjetaComentario(c)));
+      lista.forEach((c) => caja.appendChild(tarjetaComentario(c, () => {
+        cargarComentarios(e, titulo, caja);
+      })));
       if (!todos && filas.length > EN_LA_FICHA) {
         const mas = el('button', 'enlace-discreto', 'Ver los ' + filas.length + ' comentarios');
         mas.type = 'button';
