@@ -46,6 +46,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+            # Si había un aviso abierto y ya no queda nada pendiente (se
+            # fusionó), se cierra solo.
+            abierto=$(gh issue list --state open --search 'in:title "Al día: páginas de eventos y sitios"' --json number --jq '.[0].number // empty')
+            if [ -n "$abierto" ]; then
+              gh issue close "$abierto" --comment "Ya está al día: no hay cambios pendientes que publicar."
+            fi
             echo "Sin cambios: no hay nada que avisar."
             exit 0
           fi
