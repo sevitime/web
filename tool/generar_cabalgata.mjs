@@ -22,7 +22,7 @@ const horaTexto = (h) => h.replace(/^0/, '');
 export function lista(datos) {
   const n = datos.tramos.length;
   return datos.tramos.map((t, i) => {
-    const nombre = i === 0 ? 'Sale de ' + t.n : i === n - 1 ? t.n + ' (termina)' : t.n;
+    const nombre = i === 0 ? 'Salida: ' + t.n : i === n - 1 ? t.n + ' (termina)' : t.n;
     const clase = t.o ? ' class="cb-oficial"' : '';
     return `    <li data-i="${i}"${clase}><span class="cb-hora">${horaTexto(t.h)}</span> <span class="cb-calle">${escapar(nombre)}</span></li>`;
   }).join('\n');
