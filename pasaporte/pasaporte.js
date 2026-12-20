@@ -193,7 +193,10 @@
       b.setAttribute('aria-label', s.label + (hecho ? ', sellado' : ', por conseguir'));
       b.title = s.label + (hecho ? ' · sellado' : ' · por conseguir');
       const d = s.d || (ICONO_POR_DEFECTO && ICONO_POR_DEFECTO.d) || '';
-      b.innerHTML = svg(d, 17);
+      const circulo = document.createElement('span');
+      circulo.className = 'pas-marcador-circulo';
+      circulo.innerHTML = svg(d, 17);
+      b.appendChild(circulo);
       b.addEventListener('click', function (ev) {
         ev.stopPropagation();
         abrirPopupMapa(s, hecho, hecho ? conseguidosActual[s.id] : null);

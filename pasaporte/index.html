@@ -25,7 +25,7 @@
 <script defer src="/lugares.js?v=7788bf7a"></script>
 <script defer src="/auth.js?v=7805123e"></script>
 <script defer src="/pasaporte/sellos.js?v=7614df0c"></script>
-<script defer src="/pasaporte/pasaporte.js?v=3adb2d2d"></script>
+<script defer src="/pasaporte/pasaporte.js?v=625c740c"></script>
 <style>
   .pas { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; min-height: 80vh; }
 
@@ -115,15 +115,22 @@
     color: var(--apagado); font-size: var(--t-cuerpo); background: var(--fondo);
   }
   .pas-mapa-cargando[hidden] { display: none; }
+  /* El botón mide 44×44 (toque cómodo y target-size de Lighthouse); el
+     círculo de 32 va dentro y es lo que se ve. */
   .pas-marcador {
-    width: 32px; height: 32px; padding: 0; border-radius: 50%;
+    width: 44px; height: 44px; padding: 0; border: 0; background: transparent;
     display: grid; place-items: center; cursor: pointer;
+  }
+  .pas-marcador-circulo {
+    width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
     border: 2px solid var(--borde); background: var(--superficie);
     color: var(--tenue); box-shadow: var(--sombra-1);
   }
-  .pas-marcador svg { display: block; width: 17px; height: 17px; }
-  .pas-marcador.hecho { background: var(--color, var(--verde-solido)); border-color: #fff; color: #fff; }
-  .pas-marcador:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  .pas-marcador-circulo svg { display: block; width: 17px; height: 17px; }
+  .pas-marcador.hecho .pas-marcador-circulo {
+    background: var(--color, var(--verde-solido)); border-color: #fff; color: #fff;
+  }
+  .pas-marcador:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 0; border-radius: 50%; }
   .maplibregl-popup-content {
     background: var(--superficie) !important; border: 1px solid var(--borde);
     border-radius: var(--r-sm); box-shadow: var(--sombra-2);
