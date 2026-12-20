@@ -64,6 +64,16 @@ test('orden, radio y pueblo, como en la app', () => {
   assert.equal(r.lista[0].metros, null);
 });
 
+test('la ubicación de un PC solo vale si cae en la provincia', () => {
+  assert.equal(G.enLaProvincia(37.3891, -5.9845), true);  // Sevilla
+  assert.equal(G.enLaProvincia(36.92, -6.07), true);      // Lebrija
+  assert.equal(G.enLaProvincia(37.29, -4.88), true);      // Estepa
+  assert.equal(G.enLaProvincia(38.08, -5.82), true);      // Guadalcanal
+  assert.equal(G.enLaProvincia(40.4168, -3.7038), false); // Madrid
+  assert.equal(G.enLaProvincia(37.26, -6.95), false);     // Huelva
+  assert.equal(G.enLaProvincia(36.72, -4.42), false);     // Málaga
+});
+
 test('textos', () => {
   assert.equal(G.precioTexto(1.259), '1,259 €');
   assert.equal(G.distanciaTexto(320), 'a 300 m');

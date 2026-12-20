@@ -15,6 +15,25 @@
   const RADIOS = [5, 10, 25];
   const DIAS = { L: 1, M: 2, X: 3, J: 4, V: 5, S: 6, D: 7 };
 
+  const SEVILLA = { lat: 37.3891, lon: -5.9845 };
+
+  // El rectángulo de la provincia, el mismo que `SEVITIME_PROVINCIA_BOUNDS`
+  // de mapa/estilo-mapa.js (con margen). En un ordenador sin GPS la
+  // ubicación del navegador se estima por red y puede caer en Madrid o en el
+  // nodo del operador; sin esta comprobación la página buscaba gasolineras
+  // de Sevilla en un radio de 25 km alrededor de allí y decía que no había
+  // ninguna. No es la silueta exacta de la provincia: para decidir si la
+  // ubicación es creíble basta el rectángulo.
+  const LIMITES_PROVINCIA = {
+    latMin: 36.7771915, latMax: 38.2620901,
+    lonMin: -6.6185147, lonMax: -4.5733503,
+  };
+
+  function enLaProvincia(lat, lon) {
+    return lat >= LIMITES_PROVINCIA.latMin && lat <= LIMITES_PROVINCIA.latMax &&
+      lon >= LIMITES_PROVINCIA.lonMin && lon <= LIMITES_PROVINCIA.lonMax;
+  }
+
   // Por día (1-7), los tramos en minutos. null si no se entiende.
   function leerHorario(horario) {
     const texto = String(horario || '').trim().toUpperCase();
@@ -130,7 +149,8 @@
   }
 
   raiz.SeviGasolineras = {
-    COMBUSTIBLES, RADIOS, leerHorario, abiertaEn, abiertaSiempre, ahoraEnSevilla,
+    COMBUSTIBLES, RADIOS, SEVILLA, LIMITES_PROVINCIA, enLaProvincia,
+    leerHorario, abiertaEn, abiertaSiempre, ahoraEnSevilla,
     ordenadas, rotuloLegible, precioTexto, distanciaTexto, metrosEntre,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

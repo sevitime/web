@@ -126,16 +126,37 @@
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
 
+  const avisoPermiso = aviso.textContent;
+
   function pedirUbicacion() {
     if (!navigator.geolocation) return;
     boton.disabled = true;
     navigator.geolocation.getCurrentPosition((p) => {
-      posicion = { lat: p.coords.latitude, lon: p.coords.longitude };
+      const lat = p.coords.latitude;
+      const lon = p.coords.longitude;
+      // En un PC sin GPS, el navegador estima la ubicación por red y puede
+      // mandar Madrid o el nodo del operador. Buscar en 25 km alrededor de
+      // allí no encontraba nada y parecía que la página estaba rota: se
+      // dice qué pasa y se deja el municipio a mano. No se usa esa posición.
+      if (!G.enLaProvincia(lat, lon)) {
+        posicion = null;
+        boton.disabled = false;
+        const lejos = G.distanciaTexto(
+          G.metrosEntre(lat, lon, G.SEVILLA.lat, G.SEVILLA.lon));
+        aviso.textContent = 'Tu navegador te sitúa fuera de la provincia de ' +
+          'Sevilla (' + lejos + ' de Sevilla). En un ordenador la ubicación ' +
+          'por red no suele ser fiable: elige tu municipio arriba.';
+        aviso.hidden = false;
+        pintar();
+        return;
+      }
+      posicion = { lat, lon };
       caja.hidden = true;
       aviso.hidden = true;
       pintar();
     }, () => {
       boton.disabled = false;
+      aviso.textContent = avisoPermiso;
       aviso.hidden = false;
     }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
   }
@@ -156,6 +177,7 @@
       posicion = null;
       caja.hidden = false;
       boton.disabled = false;
+      aviso.hidden = true;
       pintar();
     });
     const ultima = filas.reduce((a, g) => (g.precios_de > a ? g.precios_de : a), '');
