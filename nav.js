@@ -131,6 +131,7 @@ window.SeviLlegada = function (contenedor) {
    ['/gratis-hoy/', 'Gratis hoy'],
    ['/gasolineras/', 'Gasolineras'],
    ['/cabalgata/', 'Cabalgata de Reyes', '2027-01-05T22:30:00+01:00'],
+   ['/nochevieja/', 'Nochevieja', '2027-01-01T12:00:00+01:00'],
    ['/mapa/?modo=colaborar', 'A\u00f1adir o corregir sitios'],
    ['/', 'Inicio']].forEach(function (d) {
     // En su propia página no se repite el enlace. La portada se compara

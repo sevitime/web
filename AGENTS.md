@@ -1207,6 +1207,25 @@ en la app); no se lee ninguna tabla a mano:
   listas a medias, «Los dos queréis ir», «Hoy me apunto a algo» y bloquear a
   alguien.
 
+## Nochevieja (`/nochevieja/`, 20-dic-2026)
+
+Página estática de temporada con lo que se busca la última noche del año:
+- **No hay campanadas oficiales** con escenario: la gente se junta en la plaza
+  Nueva y la plaza de San Francisco. No inventar un acto oficial si el
+  Ayuntamiento no lo anuncia.
+- **Alumbrado**: de 18:30 a 8:00 del 1 de enero (el resto de días a la 1:00);
+  el videomapping de San Francisco no tiene pases el 31 ni el 1 (Plan de
+  Movilidad 2026-2027).
+- **Metro (2026-2027)**: último tren por Nervión a las 21:30; vuelve a la 1:00
+  del 1 de enero y sigue sin interrupción hasta las 2:00 del 2 de enero.
+- **Tussam (2026-2027)**: diurno acaba sobre las 22:00 (últimas salidas
+  21:00–21:30); líneas nocturnas desde el Prado a las 22:00 hasta las 5:00; el
+  1 de enero vuelve a las 9:00.
+- Entra por el atajo de temporada de la portada y del menú (`nav.js`), con
+  `data-hasta` el 1 de enero a mediodía, y está en `sitemap.xml`. El evento
+  «Nochevieja en la Plaza Nueva» de la agenda vive en `eventos` y su `url`
+  lleva aquí. Revisar los horarios cada año: este contenido caduca.
+
 ## Crear y organizar planes (`plan/crear/` y `plan/`)
 
 Desde el 19-dic-2026 un plan se puede crear y organizar también desde la web,
