@@ -55,7 +55,7 @@ html {
   --borde: #243533;
   --texto: #E8F0EF;
   --apagado: #8AADAA;
-  --tenue: #6E9591;
+  --tenue: #7AA6A2;
   /* El nav flota sobre el hero: el resplandor de arriba y el cristal de la
      cápsula de usuario cambian de fuerza según el tema. */
   --hero-glow: rgba(0, 137, 123, 0.30);
@@ -372,6 +372,7 @@ img { max-width: 100%; display: block; }
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
 }
+.capturas ul:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: -3px; }
 .capturas li { flex: 0 0 66vw; max-width: 260px; scroll-snap-align: center; }
 /* Las capturas vienen del móvil con alturas distintas (2255-2403 px). Sin una
    proporción común, cada pie de foto caería a una altura y la fila se vería
@@ -1316,7 +1317,6 @@ footer span { margin: 0 8px; }
   margin-top: 10px;
   color: var(--apagado);
   font-size: 0.74rem;
-  opacity: 0.8;
 }
 /* El vídeo, cuando lo hay, es un botón y se ve. Antes era una línea de
    texto en verde que parecía un pie de foto. Rojo #C62828, el mismo que la

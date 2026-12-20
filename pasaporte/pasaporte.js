@@ -20,6 +20,12 @@
   const sb = () => window.SEVI && window.SEVI.sb;
   const $ = (id) => document.getElementById(id);
   const SELLOS = window.sevitimeSellos || [];
+  const prefiereOscuro = window.matchMedia('(prefers-color-scheme: dark)');
+  let map = null;
+  let libreriasMapa = null;
+  let marcadores = [];
+  let popupAbierto = null;
+  let conseguidosActual = null;
 
   // El de monumentos, para un sello que llegue sin trazado (ver el script
   // que genera `sellos.js`). Mismo criterio que `iconoDeSello` en la app.
@@ -36,8 +42,9 @@
     return n;
   }
 
-  function svg(d) {
-    return '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" ' +
+  function svg(d, tam) {
+    const n = tam || 26;
+    return '<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="currentColor" ' +
       'aria-hidden="true"><path d="' + d + '"/></svg>';
   }
 
@@ -74,6 +81,7 @@
     const faltan = $('faltan');
     const aviso = $('aviso');
     rejilla.textContent = '';
+    conseguidosActual = conseguidos;
 
     const total = SELLOS.length;
     const cuantos = conseguidos ? Object.keys(conseguidos).length : 0;
@@ -112,6 +120,110 @@
         'Abre la ficha de uno de estos sitios estando a menos de 30 metros y pulsa «Sellar». ' +
         'Vale desde aquí o desde la app: es el mismo pasaporte.'));
     }
+    if (map && map.loaded && map.loaded()) pintarMarcadores();
+  }
+
+  // --- Mapa de sellos -----------------------------------------------------
+
+  function cargarLibreriasMapa() {
+    if (!libreriasMapa) {
+      const hoja = document.createElement('link');
+      hoja.rel = 'stylesheet';
+      hoja.href = '/libs/maplibre-gl.css';
+      document.head.appendChild(hoja);
+      libreriasMapa = ['/libs/maplibre-gl.js', '/libs/pmtiles.js', '/mapa/estilo-mapa.js']
+        .reduce(function (antes, src) {
+          return antes.then(function () {
+            return new Promise(function (bien, mal) {
+              const s = document.createElement('script');
+              s.src = src;
+              s.onload = bien;
+              s.onerror = mal;
+              document.head.appendChild(s);
+            });
+          });
+        }, Promise.resolve());
+      libreriasMapa.catch(function () { libreriasMapa = null; });
+    }
+    return libreriasMapa;
+  }
+
+  function crearMapa() {
+    if (map || !window.maplibregl || !window.sevitimeEstiloMapa) return;
+    usarProtocoloTeselas();
+    const S = (window.sevitimeLugares && window.sevitimeLugares.SEVILLA) || { lat: 37.3891, lon: -5.9845 };
+    map = new maplibregl.Map({
+      container: 'mapa-sellos',
+      style: sevitimeEstiloMapa(prefiereOscuro.matches),
+      center: [S.lon, S.lat],
+      zoom: 13,
+      minZoom: 10,
+      maxBounds: SEVITIME_PROVINCIA_BOUNDS,
+      attributionControl: true,
+    });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    vigilarTeselas(map);
+    map.on('load', function () {
+      const cargando = $('mapa-cargando');
+      if (cargando) cargando.hidden = true;
+      pintarMarcadores();
+    });
+    prefiereOscuro.addEventListener('change', function (e) {
+      if (map) map.setStyle(sevitimeEstiloMapa(e.matches));
+    });
+  }
+
+  function pedirMapa() {
+    cargarLibreriasMapa().then(crearMapa).catch(function () {
+      const c = $('mapa-cargando');
+      if (c) c.textContent = 'No se ha podido cargar el mapa. Los sellos siguen en la lista de abajo.';
+    });
+  }
+
+  function pintarMarcadores() {
+    if (!map || !window.maplibregl) return;
+    marcadores.forEach(function (m) { m.remove(); });
+    marcadores = [];
+    SELLOS.filter(function (s) { return s.lat != null && s.lon != null; }).forEach(function (s) {
+      const hecho = !!(conseguidosActual && conseguidosActual[s.id]);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pas-marcador' + (hecho ? ' hecho' : '');
+      b.style.setProperty('--color', s.color || '#00897B');
+      b.setAttribute('aria-label', s.label + (hecho ? ', sellado' : ', por conseguir'));
+      b.title = s.label + (hecho ? ' · sellado' : ' · por conseguir');
+      const d = s.d || (ICONO_POR_DEFECTO && ICONO_POR_DEFECTO.d) || '';
+      b.innerHTML = svg(d, 17);
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        abrirPopupMapa(s, hecho, hecho ? conseguidosActual[s.id] : null);
+      });
+      marcadores.push(new maplibregl.Marker({ element: b, anchor: 'center' })
+        .setLngLat([s.lon, s.lat]).addTo(map));
+    });
+  }
+
+  function abrirPopupMapa(s, hecho, fecha) {
+    if (!map) return;
+    if (popupAbierto) { popupAbierto.remove(); popupAbierto = null; }
+    const caja = document.createElement('div');
+    caja.className = 'pas-popup';
+    caja.appendChild(el('strong', null, s.label));
+    const estado = el('div', 'pas-popup-estado ' + (hecho ? 'hecho' : 'falta'),
+      hecho ? 'Sellado el ' + cuando(fecha) : 'Por conseguir');
+    caja.appendChild(estado);
+    if (s.hint) caja.appendChild(el('p', 'pas-popup-pista', s.hint));
+    const a = document.createElement('a');
+    a.href = 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lon;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = 'Cómo llegar';
+    caja.appendChild(a);
+    popupAbierto = new maplibregl.Popup({ offset: 18, closeButton: true, maxWidth: '260px' })
+      .setLngLat([s.lon, s.lat])
+      .setDOMContent(caja)
+      .addTo(map);
+    popupAbierto.on('close', function () { popupAbierto = null; });
   }
 
   async function cargar(user) {
@@ -153,6 +265,9 @@
   } else if (!haySesionGuardada()) {
     cambioDeSesion(null);
   }
+
+  if (document.readyState === 'complete') setTimeout(pedirMapa, 0);
+  else window.addEventListener('load', function () { setTimeout(pedirMapa, 0); });
 
   function haySesionGuardada() {
     try {

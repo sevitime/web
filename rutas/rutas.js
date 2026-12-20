@@ -49,6 +49,8 @@
   let filtro = 'todas';
   let duracion = 'cualquiera';
   let marcadores = [];
+  // Sellos del Pasaporte que ya tiene quien mira (`stamp_id` → fecha).
+  let misSellos = {};
 
   // --- Una ruta, su enlace ---
   //
@@ -485,7 +487,7 @@
     // Dónde se puede sellar el Pasaporte, como en la app (rutas/sellos-ruta.js).
     const SR = window.sevitimeSellosRuta;
     const sellos = SR ? SR.sellosDeParadas(r.paradas) : [];
-    const resumen = SR ? SR.textoResumenSellos(sellos) : '';
+    const resumen = SR ? SR.textoResumenSellos(sellos, misSellos) : '';
     if (resumen) {
       const linea = document.createElement('p');
       linea.className = 'paradas-sellos';
@@ -511,9 +513,12 @@
       meta.textContent = labelFor(p.tipo);
       texto.append(nombre, meta);
       if (sellos[i]) {
+        const hecho = Boolean(misSellos[sellos[i].id]);
         const sello = document.createElement('span');
-        sello.className = 'parada-sello';
-        sello.textContent = 'Sello del Pasaporte: ' + sellos[i].label;
+        sello.className = 'parada-sello' + (hecho ? ' hecho' : '');
+        sello.textContent = hecho
+          ? 'Sello del Pasaporte: ya lo tienes'
+          : 'Sello del Pasaporte: ' + sellos[i].label;
         texto.appendChild(sello);
       }
       if (p.nota) {
@@ -657,12 +662,32 @@
     });
   }
 
+  function cargarSellos() {
+    misSellos = {};
+    const cliente = usuario && sb();
+    if (!cliente) { pintarLista(); return; }
+    const uid = usuario.id;
+    (async function () {
+      try {
+        const res = await cliente.from('passport_stamps')
+          .select('stamp_id, collected_at').eq('user_id', uid);
+        if (res.error) throw res.error;
+        if (!usuario || usuario.id !== uid) return;
+        const mapa = {};
+        (res.data || []).forEach(function (f) { mapa[f.stamp_id] = f.collected_at; });
+        misSellos = mapa;
+        pintarLista();
+      } catch (_) { /* sin sellos se queda como estaba: solo no se marca */ }
+    })();
+  }
+
   if (window.SEVI && window.SEVI.onAuth) {
     window.SEVI.onAuth.push(function (user) {
       const nuevo = user ? user.id : null;
       if (nuevo === (usuario && usuario.id)) return;
       usuario = user;
       cargar();
+      cargarSellos();
     });
   }
   cargar();

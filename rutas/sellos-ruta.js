@@ -43,11 +43,21 @@
     return sellos.map((s, i) => (s && mejor[s.id] === i ? s : null));
   }
 
-  function textoResumenSellos(sellos) {
-    const n = new Set(sellos.filter(Boolean).map((s) => s.id)).size;
+  // `conseguidos` es opcional: los ids que ya tiene quien mira (un objeto
+  // `{id: fecha}` como el de la página o un Set), para añadir «· llevas 1» o
+  // «· ya lo tienes», igual que en la app.
+  function textoResumenSellos(sellos, conseguidos) {
+    const ids = [...new Set(sellos.filter(Boolean).map((s) => s.id))];
+    const n = ids.length;
     if (n === 0) return '';
-    return n === 1 ? '1 sello del Pasaporte en esta ruta'
+    const tiene = (id) => !!conseguidos &&
+      (typeof conseguidos.has === 'function' ? conseguidos.has(id) : Boolean(conseguidos[id]));
+    const llevas = ids.filter(tiene).length;
+    const base = n === 1 ? '1 sello del Pasaporte en esta ruta'
       : n + ' sellos del Pasaporte en esta ruta';
+    if (!llevas) return base;
+    if (llevas === n) return base + (n === 1 ? ' · ya lo tienes' : ' · ya los tienes todos');
+    return base + ' · llevas ' + llevas;
   }
 
   window.sevitimeSellosRuta = { sellosDeParadas, textoResumenSellos };

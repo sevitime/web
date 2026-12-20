@@ -23,15 +23,24 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=14aa99f0">
+<link rel="stylesheet" href="/estilo.css?v=b4c02c8a">
 <script defer src="/nav.js?v=191eaf14"></script>
 <script defer src="/auth.js?v=7805123e"></script>
 <script defer src="/tiendas-festivos/calendario.js?v=7f84f0a7"></script>
 <script defer src="/tiendas-festivos/centros.js?v=6cdc3678"></script>
-<script defer src="/tiendas-festivos/tiendas.js?v=aea49df0"></script>
+<script defer src="/tiendas-festivos/tiendas.js?v=cca47dcd"></script>
 <style>
   .tiendas { max-width: 760px; margin: 0 auto; padding: 16px 16px 60px; }
   .tf-pueblo { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+  /* Mientras carga el JS, el hueco de la respuesta y el calendario ya ocupa
+     su sitio: si no, al aparecer empujaban el pie de página y el calendario
+     de abajo (CLS 0,50 en Lighthouse, 20-dic-2026). */
+  #tf-vivo.tf-cargando {
+    display: grid; place-items: center; min-height: 80vh;
+    color: var(--apagado); font-size: var(--t-cuerpo);
+  }
+  #tf-vivo.tf-cargando > * { display: none; }
+  #tf-vivo.tf-cargando::before { content: 'Cargando el calendario…'; }
   .tf-pueblo label { font-size: var(--t-cuerpo); color: var(--apagado); flex: none; }
   .tf-pueblo select {
     flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 8px 12px; font: inherit;
@@ -88,7 +97,8 @@
   }
   .tf-dias .cierra { color: var(--gris-fg); background: var(--gris-bg); text-decoration: line-through; }
   .tf-dias .abre { color: #fff; background: var(--verde-solido); font-weight: 700; }
-  .tf-dias .pasado { opacity: .45; }
+  .tf-dias .pasado { color: var(--apagado); }
+  .tf-dias .abre.pasado { color: #fff; background: #46736D; }
   .tf-dias .es-hoy { box-shadow: inset 0 0 0 1.5px var(--tenue); }
   .tf-dias [aria-pressed="true"] { outline: 2.5px solid var(--dorado-texto); outline-offset: 1px; }
   .tiendas button:focus-visible, .tiendas select:focus-visible, .tiendas summary:focus-visible,
@@ -132,7 +142,7 @@
   .tf-lista { margin: 0; padding-left: 20px; font-size: var(--t-cuerpo); color: var(--apagado); }
   .tf-lista li { margin: 3px 0; }
   .tf-festivo { color: var(--texto); }
-  .tf-pasado { opacity: .55; }
+  .tf-pasado { color: var(--apagado); }
   .tf-es-hoy { color: var(--texto); font-weight: 700; }
   .tf-es-hoy::after { content: ' · hoy'; color: var(--verde-claro); }
   .tf-nota { margin: 0 0 6px; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
@@ -191,14 +201,14 @@
 
 <main class="tiendas" id="contenido" tabindex="-1">
 
-  <div class="tf-pueblo" id="tf-pueblo-caja" hidden>
+  <div class="tf-pueblo" id="tf-pueblo-caja">
     <label for="tf-pueblo">Tu municipio</label>
     <select id="tf-pueblo">
       <option value="">Toda la provincia</option>
     </select>
   </div>
 
-  <div id="tf-vivo" hidden>
+  <div id="tf-vivo" class="tf-cargando" aria-busy="true">
   <div class="tf-hoy" id="tf-hoy">
     <div class="tf-hoy-arriba" role="status">
       <div class="tf-hoy-letra">

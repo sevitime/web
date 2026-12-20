@@ -20,14 +20,14 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=14aa99f0">
+<link rel="stylesheet" href="/estilo.css?v=b4c02c8a">
 <script defer src="/nav.js?v=191eaf14"></script>
 <script defer src="/lugares.js?v=7788bf7a"></script>
 <script defer src="/auth.js?v=7805123e"></script>
 <script defer src="/pasaporte/sellos.js?v=7614df0c"></script>
-<script defer src="/pasaporte/pasaporte.js?v=32124fd6"></script>
+<script defer src="/pasaporte/pasaporte.js?v=3adb2d2d"></script>
 <style>
-  .pas { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .pas { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; min-height: 80vh; }
 
   /* El carné, como la cabecera del Pasaporte en la app: fondo oscuro con el
      verde de marca, «PASAPORTE» en versalitas espaciadas y «Sevilla» grande. */
@@ -86,6 +86,58 @@
   .pas-aviso strong { color: var(--texto); }
   .pas-entrar { text-align: center; padding: 26px 16px; }
   .pas-entrar p { color: var(--apagado); margin-bottom: 14px; }
+
+  /* Mapa de sellos (20-dic-2026): los monumentos con sello, los conseguidos
+     con su color y los que faltan apagados. MapLibre se carga después de
+     pintar la lista para no retrasar la primera pantalla. */
+  .pas-mapa-sec { margin-top: 22px; }
+  .pas-mapa-cab {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .pas-mapa-cab h2 { margin: 0; font-size: var(--t-seccion); font-weight: 700; color: var(--texto); }
+  .pas-leyenda { display: flex; flex-wrap: wrap; gap: 12px; font-size: var(--t-etiqueta); color: var(--apagado); }
+  .pas-leyenda span { display: inline-flex; align-items: center; gap: 5px; }
+  .pas-leyenda i {
+    width: 12px; height: 12px; display: inline-block; border-radius: 50%;
+    border: 2px solid var(--borde); background: var(--superficie);
+  }
+  .pas-leyenda i.hecho { background: var(--verde-solido); border-color: var(--verde-claro); }
+  .pas-mapa {
+    position: relative; height: min(62vh, 420px); min-height: 280px;
+    border: 1px solid var(--borde); border-radius: var(--r-lg);
+    overflow: hidden; background: var(--fondo);
+  }
+  #mapa-sellos { position: absolute; inset: 0; }
+  .pas-mapa-cargando {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    padding: 20px; text-align: center; pointer-events: none;
+    color: var(--apagado); font-size: var(--t-cuerpo); background: var(--fondo);
+  }
+  .pas-mapa-cargando[hidden] { display: none; }
+  .pas-marcador {
+    width: 32px; height: 32px; padding: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    border: 2px solid var(--borde); background: var(--superficie);
+    color: var(--tenue); box-shadow: var(--sombra-1);
+  }
+  .pas-marcador svg { display: block; width: 17px; height: 17px; }
+  .pas-marcador.hecho { background: var(--color, var(--verde-solido)); border-color: #fff; color: #fff; }
+  .pas-marcador:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  .maplibregl-popup-content {
+    background: var(--superficie) !important; border: 1px solid var(--borde);
+    border-radius: var(--r-sm); box-shadow: var(--sombra-2);
+  }
+  .maplibregl-popup-tip { border-top-color: var(--superficie) !important; border-bottom-color: var(--superficie) !important; }
+  .pas-popup { min-width: 180px; color: var(--texto); font-family: 'Inter', sans-serif; }
+  .pas-popup strong { display: block; font-size: var(--t-item); font-weight: 700; }
+  .pas-popup-estado { margin-top: 3px; font-size: var(--t-etiqueta); font-weight: 700; }
+  .pas-popup-estado.hecho { color: var(--verde-claro); }
+  .pas-popup-estado.falta { color: var(--tenue); }
+  .pas-popup-pista { margin: 8px 0 0; font-size: var(--t-etiqueta); color: var(--apagado); line-height: 1.45; }
+  .pas-popup a { display: inline-block; margin-top: 8px; font-size: var(--t-etiqueta); color: var(--verde-claro); font-weight: 700; text-decoration: none; }
+  .pas-popup a:hover { text-decoration: underline; }
+  .pas-mapa-nota { margin: 8px 0 0; font-size: var(--t-etiqueta); color: var(--apagado); text-wrap: pretty; }
 </style>
 </head>
 <body>
@@ -145,6 +197,21 @@
       <li>Pulsa «Sellar» para conseguir ese sello. Cada lugar solo se puede sellar una vez.</li>
     </ol>
   </div>
+
+  <section class="pas-mapa-sec" aria-labelledby="mapa-sellos-titulo">
+    <div class="pas-mapa-cab">
+      <h2 id="mapa-sellos-titulo">Mapa de sellos</h2>
+      <div class="pas-leyenda" aria-hidden="true">
+        <span><i class="hecho"></i>Conseguido</span>
+        <span><i></i>Por conseguir</span>
+      </div>
+    </div>
+    <div class="pas-mapa">
+      <div id="mapa-sellos" role="region" aria-label="Mapa de Sevilla con los sellos del Pasaporte"></div>
+      <div class="pas-mapa-cargando" id="mapa-cargando">Cargando el mapa…</div>
+    </div>
+    <p class="pas-mapa-nota">Toca un sello para ver qué es y cómo llegar. Los sellos de tipo («primera tapa», «primer parque»…) no están en el mapa.</p>
+  </section>
 
   <ul class="pas-rejilla" id="rejilla"></ul>
 

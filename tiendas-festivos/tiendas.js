@@ -161,7 +161,9 @@
 
   function pintar() {
     const ahora = hoy();
-    $('tf-vivo').hidden = false;
+    const vivo = $('tf-vivo');
+    vivo.classList.remove('tf-cargando');
+    vivo.removeAttribute('aria-busy');
     if (ahora > C.HASTA) {
       $('tf-vivo').textContent = 'Aún no tenemos el calendario de este año: consúltalo en el BOJA o en tu ayuntamiento.';
       return;

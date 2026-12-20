@@ -42,3 +42,15 @@ test('el resumen, en singular y en plural', () => {
   assert.equal(textoResumenSellos([giralda, alcazar]), '2 sellos del Pasaporte en esta ruta');
   assert.equal(textoResumenSellos([null]), '');
 });
+
+test('el resumen dice cuántos llevas y si ya los tienes, como en la app', () => {
+  const giralda = { id: 'giralda' }, alcazar = { id: 'alcazar' };
+  assert.equal(textoResumenSellos([giralda, null], { giralda: '2026-12-20' }),
+    '1 sello del Pasaporte en esta ruta · ya lo tienes');
+  assert.equal(textoResumenSellos([giralda, alcazar], new Set(['giralda'])),
+    '2 sellos del Pasaporte en esta ruta · llevas 1');
+  assert.equal(textoResumenSellos([giralda, alcazar], new Set(['giralda', 'alcazar'])),
+    '2 sellos del Pasaporte en esta ruta · ya los tienes todos');
+  assert.equal(textoResumenSellos([giralda, alcazar], {}),
+    '2 sellos del Pasaporte en esta ruta');
+});

@@ -657,6 +657,11 @@ nada: se dice «Inicia sesión para…» con el acceso a mano.
 marcar la propia). El acceso con Google vuelve a `/rutas/` a secas, así que la
 ruta abierta se guarda en `sessionStorage` y se reabre a la vuelta.
 
+**Sellos del Pasaporte en las rutas (20-dic-2026):** las paradas con sello
+muestran «Sello del Pasaporte: …» y, con sesión, leen `passport_stamps` para
+decir «ya lo tienes» y añadir «· llevas N» / «· ya los tienes todos» al
+resumen, igual que la app. Sin sesión se queda en el nombre del sello.
+
 ## Sitios ocultos: la web no puede fallar enseñándolos
 
 `lugares_ocultos` es lo que tapa los cerrados, los mal puestos y los que dejan
@@ -1069,6 +1074,13 @@ sincroniza la app: un sello conseguido en el móvil sale aquí y al revés.
   de monumento, como en la app.
 - Los conseguidos van **delante** y los que faltan detrás con su candado y su
   pista, como en la app.
+- **Mapa de sellos (20-dic-2026):** debajo del carné, un mapa MapLibre con los
+  19 sellos que tienen monumento (los genéricos de tipo —«primera tapa»…— no
+  tienen coordenadas y van solo en la lista). Los conseguidos salen con el
+  color del sello y los pendientes apagados; al tocar uno, popup con la pista,
+  el estado y «Cómo llegar». Las librerías del mapa se cargan **después** de
+  pintar la lista (como en Rutas), y `.pas` reserva `80vh` para que el pie no
+  salte al aparecer la rejilla (CLS 0,11 → 0 en Lighthouse).
 
 **Sellar se hace en la ficha** (`lugar/sellar.js`), con las reglas de
 `detail_screen.dart` portadas tal cual: menos de **30 m** del sitio, menos de

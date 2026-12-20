@@ -590,8 +590,13 @@
       attributionControl: false,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-    new maplibregl.Marker({ color: oscuro ? '#26A69A' : '#00897B' })
+    const marcador = new maplibregl.Marker({ color: oscuro ? '#26A69A' : '#00897B' })
       .setLngLat([lon, lat]).addTo(map);
+    // El marcador de MapLibre es un div con aria-label y sin rol: el lector
+    // de pantalla lo ignoraba y axe lo marca. Un rol de imagen con nombre.
+    const elMarcador = marcador.getElement();
+    elMarcador.setAttribute('role', 'img');
+    elMarcador.setAttribute('aria-label', 'Ubicación del sitio en el mapa');
     // Si el mapa base no carga -el bloqueo de IPs de Cloudflare durante los
     // partidos lo tumba a ratos-, que lo diga en vez de dejar un rectángulo
     // vacío con un pin flotando. Lo mismo que hacen /mapa/ y /rutas/.
