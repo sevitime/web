@@ -33,7 +33,34 @@
   // 1280 desde el 14-nov-2026, igual que la app (`ladoMaximoFoto`): un 35 %
   // menos de peso y en pantalla de móvil no se nota.
   const MAX_LADO = 1280;
+  const LADO_MINI = 640;
+  const CALIDAD_MINI = 0.76;
   const MAX_COMENTARIO = 1000;
+
+  function rutaMiniatura(ruta) {
+    return ruta.replace(/(\.[a-zA-Z0-9]+)$/, '_t$1');
+  }
+  function urlMiniatura(url) {
+    if (typeof url !== 'string' || url.indexOf('/sugerencias-fotos/') === -1) return url;
+    const i = url.indexOf('?');
+    const base = i === -1 ? url : url.slice(0, i);
+    const resto = i === -1 ? '' : url.slice(i);
+    if (/_t\.[a-zA-Z0-9]+$/i.test(base)) return url;
+    return base.replace(/(\.[a-zA-Z0-9]+)$/, '_t$1') + resto;
+  }
+  async function crearMiniatura(archivo) {
+    let bitmap;
+    try { bitmap = await createImageBitmap(archivo); } catch (_) { return null; }
+    const escala = Math.min(1, LADO_MINI / Math.max(bitmap.width, bitmap.height));
+    const lienzo = document.createElement('canvas');
+    lienzo.width = Math.max(1, Math.round(bitmap.width * escala));
+    lienzo.height = Math.max(1, Math.round(bitmap.height * escala));
+    lienzo.getContext('2d').drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
+    if (bitmap.close) bitmap.close();
+    return await new Promise(function (ok) {
+      lienzo.toBlob(function (b) { ok(b || null); }, 'image/jpeg', CALIDAD_MINI);
+    });
+  }
 
   // Espejo de `nombrePublicoMinimo`/`nombrePublicoMaximo` y `_formato` en
   // `lib/utils/nombre_publico.dart`. La que manda es la de la base de datos;
@@ -184,6 +211,12 @@
         const ruta = usuario.id + '/' + marca + '_' + i + '.jpg';
         const { error } = await almacen.upload(ruta, blob, { contentType: 'image/jpeg' });
         if (error) throw error;
+        const mini = await crearMiniatura(fotosNuevas[i]);
+        if (mini) {
+          try {
+            await almacen.upload(rutaMiniatura(ruta), mini, { contentType: 'image/jpeg' });
+          } catch (_) { /* la original sigue valiendo */ }
+        }
         urls.push(almacen.getPublicUrl(ruta).data.publicUrl);
       } catch (_) { /* esta foto se queda fuera */ }
     }
@@ -448,7 +481,12 @@
         const marco = el('div', 'resena-foto-marco');
         const img = document.createElement('img');
         img.alt = '';
-        img.src = f.nueva ? URL.createObjectURL(f.file) : f.url;
+        img.src = f.nueva ? URL.createObjectURL(f.file) : urlMiniatura(f.url);
+        if (!f.nueva) {
+          img.addEventListener('error', function () {
+            if (img.getAttribute('src') !== f.url) img.src = f.url;
+          }, { once: true });
+        }
         const quitar = el('button', 'resena-foto-quitar', '×');
         quitar.type = 'button';
         quitar.setAttribute('aria-label', 'Quitar la foto ' + (i + 1));

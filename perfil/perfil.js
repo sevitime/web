@@ -19,6 +19,14 @@
     rebujito: '🍷', barco: '⛵', flamenco: '🎵', abanico: '🎐',
     farol: '💡', sol: '☀️', madruga: '🌙', cafe: '☕',
   };
+  function urlMiniatura(url) {
+    if (typeof url !== 'string' || url.indexOf('/sugerencias-fotos/') === -1) return url;
+    const i = url.indexOf('?');
+    const base = i === -1 ? url : url.slice(0, i);
+    const resto = i === -1 ? '' : url.slice(i);
+    if (/_t\.[a-zA-Z0-9]+$/i.test(base)) return url;
+    return base.replace(/(\.[a-zA-Z0-9]+)$/, '_t$1') + resto;
+  }
   const EMOJI_RUTA = {
     monumento: '🏛️', rio: '⛵', parque: '🌳', iglesia: '⛪', tapas: '🍷',
     setas: '🍄', museo: '🖼️', cafe: '☕', mirador: '🌅', compras: '🛍️',
@@ -234,7 +242,10 @@
       b.setAttribute('aria-label', 'Foto de ' + (f.lugar || 'un sitio') +
         (f.enRevision ? ', en revisión' : ''));
       const img = document.createElement('img');
-      img.src = f.url;
+      img.src = urlMiniatura(f.url);
+      img.addEventListener('error', function () {
+        if (img.getAttribute('src') !== f.url) img.src = f.url;
+      }, { once: true });
       img.alt = '';
       img.loading = 'lazy';
       img.referrerPolicy = 'no-referrer';

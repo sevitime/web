@@ -136,12 +136,16 @@ test('la foto se sube a la carpeta de la cuenta y viaja en la sugerencia', async
   });
   assert.equal(r.ok, true);
   assert.equal(r.fotoFallo, false);
-  assert.equal(subidas.length, 1);
+  // Original a 1280 px y miniatura a 640 px, con `_t` antes de la extensión.
+  assert.equal(subidas.length, 2);
   assert.match(subidas[0].ruta, /^cuenta-1\/\d+\.jpg$/);
+  assert.equal(subidas[1].ruta, subidas[0].ruta.replace(/\.jpg$/, '_t.jpg'));
   assert.equal(subidas[0].opciones.contentType, 'image/jpeg');
-  // Reducida a 1280 px de lado mayor, como la app.
+  assert.equal(subidas[1].opciones.contentType, 'image/jpeg');
   assert.equal(lienzos[0].width, 1280);
   assert.equal(lienzos[0].height, 640);
+  assert.equal(lienzos[1].width, 640);
+  assert.equal(lienzos[1].height, 320);
   assert.equal(enviado[0].foto_url, 'https://sevitime.com/fotos/' + subidas[0].ruta);
   assert.equal(enviado[0].foto_web_autorizada, true);
 });

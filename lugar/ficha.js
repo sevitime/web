@@ -414,6 +414,15 @@
     });
   }
 
+  function urlMiniatura(url) {
+    if (typeof url !== 'string' || url.indexOf('/sugerencias-fotos/') === -1) return url;
+    const i = url.indexOf('?');
+    const base = i === -1 ? url : url.slice(0, i);
+    const resto = i === -1 ? '' : url.slice(i);
+    if (/_t\.[a-zA-Z0-9]+$/i.test(base)) return url;
+    return base.replace(/(\.[a-zA-Z0-9]+)$/, '_t$1') + resto;
+  }
+
   function tarjetaResena(r) {
     const li = document.createElement('li');
     li.className = 'resena';
@@ -483,7 +492,10 @@
         a.target = '_blank';
         a.rel = 'noopener';
         const img = document.createElement('img');
-        img.src = url;
+        img.src = urlMiniatura(url);
+        img.addEventListener('error', function () {
+          if (img.getAttribute('src') !== url) img.src = url;
+        }, { once: true });
         img.loading = 'lazy';
         img.width = 96;
         img.height = 96;

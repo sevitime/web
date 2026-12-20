@@ -797,6 +797,13 @@
         const { error: errSubida } = await sb().storage.from('sugerencias-fotos')
           .upload(rutaFoto, jpeg, { contentType: 'image/jpeg' });
         if (errSubida) throw errSubida;
+        const mini = await crearMiniatura(archivo);
+        if (mini) {
+          try {
+            await sb().storage.from('sugerencias-fotos')
+              .upload(rutaMiniatura(rutaFoto), mini, { contentType: 'image/jpeg' });
+          } catch (_) { /* la original sigue valiendo */ }
+        }
         fotoUrl = sb().storage.from('sugerencias-fotos').getPublicUrl(rutaFoto).data.publicUrl;
       } catch (_) {
         rutaFoto = null;
@@ -819,7 +826,7 @@
     boton.disabled = false;
     if (error) {
       // La foto subió pero la propuesta no entró: que no quede suelta.
-      if (rutaFoto) sb().storage.from('sugerencias-fotos').remove([rutaFoto]);
+      if (rutaFoto) sb().storage.from('sugerencias-fotos').remove([rutaFoto, rutaMiniatura(rutaFoto)]);
       const m2 = error.message || '';
       msgProp.textContent = m2.includes('demasiadas solicitudes')
         ? 'Ya tienes 5 propuestas esperando revisión. Espera a que las veamos.'
@@ -833,6 +840,25 @@
       ? 'Recibido, pero la foto no se ha podido subir. Lo revisamos y te avisamos en el buzón de la app.'
       : 'Recibido. Lo revisamos y te avisamos en el buzón de la app.');
   });
+  }
+
+  const LADO_MINI = 640;
+  const CALIDAD_MINI = 0.76;
+  function rutaMiniatura(ruta) {
+    return ruta.replace(/(\.[a-zA-Z0-9]+)$/, '_t$1');
+  }
+  async function crearMiniatura(archivo) {
+    let bitmap;
+    try { bitmap = await createImageBitmap(archivo); } catch (_) { return null; }
+    const escala = Math.min(1, LADO_MINI / Math.max(bitmap.width, bitmap.height));
+    const lienzo = document.createElement('canvas');
+    lienzo.width = Math.max(1, Math.round(bitmap.width * escala));
+    lienzo.height = Math.max(1, Math.round(bitmap.height * escala));
+    lienzo.getContext('2d').drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
+    if (bitmap.close) bitmap.close();
+    return await new Promise(function (ok) {
+      lienzo.toBlob(function (b) { ok(b || null); }, 'image/jpeg', CALIDAD_MINI);
+    });
   }
 
   // Como la app (`ladoMaximoFoto`, `calidadFoto`): 1280 px de lado y JPEG al 80 %.

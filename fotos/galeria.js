@@ -18,6 +18,41 @@
   const SUPABASE_KEY = 'sb_publishable_sBgKboeZMNaMLZWDekEW6A_1kG8JH8l';
   const BUCKET = 'sugerencias-fotos';
   const MAX_LADO = 1280;
+  // Miniatura para tiras, reseñas, álbumes y tarjetas (la original es de
+  // 1280 px; estos huecos se ven a 96-360 px). Mismo nombre que en la app:
+  // `ruta_t.jpg`, insertando `_t` antes de la extensión.
+  const LADO_MINI = 640;
+  const CALIDAD_MINI = 0.76;
+  function rutaMiniatura(ruta) {
+    return ruta.replace(/(\.[a-zA-Z0-9]+)$/, '_t$1');
+  }
+  function urlMiniatura(url) {
+    if (typeof url !== 'string' || url.indexOf('/sugerencias-fotos/') === -1) return url;
+    const i = url.indexOf('?');
+    const base = i === -1 ? url : url.slice(0, i);
+    const resto = i === -1 ? '' : url.slice(i);
+    if (/_t\.[a-zA-Z0-9]+$/i.test(base)) return url;
+    return base.replace(/(\.[a-zA-Z0-9]+)$/, '_t$1') + resto;
+  }
+  function ponerMiniatura(img, url) {
+    img.src = urlMiniatura(url);
+    img.addEventListener('error', function () {
+      if (img.getAttribute('src') !== url) img.src = url;
+    }, { once: true });
+  }
+  async function crearMiniatura(archivo) {
+    let bitmap;
+    try { bitmap = await createImageBitmap(archivo); } catch (_) { return null; }
+    const escala = Math.min(1, LADO_MINI / Math.max(bitmap.width, bitmap.height));
+    const lienzo = document.createElement('canvas');
+    lienzo.width = Math.max(1, Math.round(bitmap.width * escala));
+    lienzo.height = Math.max(1, Math.round(bitmap.height * escala));
+    lienzo.getContext('2d').drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
+    if (bitmap.close) bitmap.close();
+    return await new Promise(function (ok) {
+      lienzo.toBlob(function (b) { ok(b || null); }, 'image/jpeg', CALIDAD_MINI);
+    });
+  }
   const PRESET_COLOR = {
     giralda: '#00897B', catedral: '#5E7A8A', azahar: '#7CB342', ceramica: '#1E88E5',
     rebujito: '#C0A020', barco: '#00838F', flamenco: '#AD1457', abanico: '#6D4C9F',
@@ -419,7 +454,7 @@
             if (url) {
               const ruta = String(url).split('/' + BUCKET + '/').pop();
               if (ruta) {
-                try { await cliente.storage.from(BUCKET).remove([ruta]); } catch (_) { /* nada */ }
+                try { await cliente.storage.from(BUCKET).remove([ruta, rutaMiniatura(ruta)]); } catch (_) { /* nada */ }
               }
             }
             if (extra.alCambiar) extra.alCambiar(null);
@@ -524,7 +559,7 @@
     bfoto.setAttribute('aria-label', 'Abrir la foto de ' + (foto.autor || 'alguien') +
       ' en ' + (foto.lugar || 'un sitio'));
     const img = document.createElement('img');
-    img.src = foto.url;
+    ponerMiniatura(img, foto.url);
     img.alt = '';
     img.loading = 'lazy';
     img.referrerPolicy = 'no-referrer';
@@ -609,7 +644,7 @@
         b.setAttribute('aria-label', 'Foto de ' + (f.autor || 'una reseña') +
           (f.enRevision ? ', en revisión' : ''));
         const img = document.createElement('img');
-        img.src = f.url;
+        ponerMiniatura(img, f.url);
         img.alt = '';
         img.loading = 'lazy';
         img.referrerPolicy = 'no-referrer';
@@ -773,6 +808,12 @@
           const almacen = cliente.storage.from(BUCKET);
           const { error: errSubida } = await almacen.upload(ruta, blob, { contentType: 'image/jpeg' });
           if (errSubida) throw errSubida;
+          const mini = await crearMiniatura(archivo);
+          if (mini) {
+            try {
+              await almacen.upload(rutaMiniatura(ruta), mini, { contentType: 'image/jpeg' });
+            } catch (_) { /* la original sigue valiendo */ }
+          }
           const url = almacen.getPublicUrl(ruta).data.publicUrl;
           try {
             const { error } = await cliente.rpc('fn_subir_foto_sitio', {
@@ -783,7 +824,7 @@
             });
             if (error) throw error;
           } catch (e) {
-            try { await almacen.remove([ruta]); } catch (_) { /* nada */ }
+            try { await almacen.remove([ruta, rutaMiniatura(ruta)]); } catch (_) { /* nada */ }
             throw e;
           }
           document.dispatchEvent(new CustomEvent('sevi-foto-subida', { detail: sitio }));
