@@ -442,13 +442,17 @@ ficha. Ahora los sitios con datos tienen además un fichero propio, generado:
   primer pintado (`load` → `rAF` → `requestIdleCallback`, `async=false` en
   orden maplibre → pmtiles). `estilo-mapa.js` se queda con defer porque es
   pequeño y versionado. Los datos empiezan en `arrancar()` sin esperar al
-  `load` (antes `L.cargar()` esperaba a todas las imágenes y al mapa), y hay
-  `preconnect` a Supabase. `#mapa-sitio` reserva sus 260 px con
-  `background: var(--superficie)` mientras carga. Producción pasó de 85 a
-  ~95 de rendimiento y TBT 570 → ~240 ms. Si se cambia el molde hay que
-  regenerar las 550 páginas (`node tool/sitemap_lugares.mjs && node
-  tool/versionar.mjs`); `tool/ficha_rendimiento.test.mjs` vigila que el mapa
-  no vuelva al HTML y que los datos no esperen al `load`.
+  `load`, y hay `preconnect` a Supabase. `#mapa-sitio` reserva sus 260 px con
+  `background: var(--superficie)` mientras carga. Además la ficha usa
+  `L.cargarUno(clave)`: descarga la foto igual, pero la filtra por una caja de
+  ~500 m antes de `aLugar`/`juntarDeOsm` y solo procesa los ~300 sitios de
+  alrededor en vez de los 8.900 (el TBT de la ficha venía de ese procesado:
+  `cargar` medía ~670 ms con CPU 4x en móvil). `tool/cargar_uno.test.mjs`
+  comprueba el mismo resultado (datos propios, ocultos, altas manuales). Si
+  se cambia el molde hay que regenerar las 550 páginas (`node
+  tool/sitemap_lugares.mjs && node tool/versionar.mjs`);
+  `tool/ficha_rendimiento.test.mjs` vigila que el mapa no vuelva al HTML y
+  que los datos no esperen al `load`.
 - **El nombre de la página sale del nombre del sitio.** Si dos se llaman
   igual, a los dos se les añade la calle o las coordenadas. Si un bar cambia
   de nombre, su página cambia de dirección y la vieja desaparece.

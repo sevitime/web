@@ -1155,10 +1155,8 @@
     // Los datos empiezan ya, sin esperar a que carguen imágenes y scripts:
     // la foto de sitios es lo que llena la ficha y antes esperaba al `load`.
     if (!window.sevitimeLugares) { noEncontrado(); return; }
-    window.sevitimeLugares.cargar().then(function (lugares) {
-      const p = lugares.find(function (x) {
-        return window.sevitimeLugares.claveDe(x.lat, x.lon) === clave;
-      });
+    // Solo el sitio de esta ficha, no los 8.900 de la foto (ver `cargarUno`).
+    window.sevitimeLugares.cargarUno(clave).then(function (p) {
       if (p) { pintar(p); return; }
       // La foto es de la madrugada: un sitio que acaba de aparecer en OSM
       // puede no estar. Se pregunta a Overpass una vez antes de dar el enlace

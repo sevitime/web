@@ -1740,6 +1740,46 @@ const CATEGORIAS_LUGARES = {
     });
   }
 
+  // La ficha solo necesita UN sitio: `cargarUno` hace el mismo camino que
+  // `cargar` (foto, mapa al día, altas, ocultos, votos, fusiones, datos
+  // propios y fotos autorizadas) pero filtra la foto antes de `aLugar` y
+  // `juntarDeOsm` por una caja de ~500 m alrededor. Procesar los 8.900 sitios
+  // de la foto para enseñar uno era medio segundo de hilo principal en móvil.
+  function cargarUno(clave) {
+    const punto = puntoDeClave(clave);
+    if (!punto) return Promise.resolve(null);
+    const MARGEN = 0.005;
+    const cercaDelPunto = (lat, lon) =>
+      lat != null && lon != null &&
+      Math.abs(lat - punto.lat) <= MARGEN && Math.abs(lon - punto.lon) <= MARGEN;
+    const enCaja = (e) => {
+      const lat = e.lat != null ? e.lat : (e.center && e.center.lat);
+      const lon = e.lon != null ? e.lon : (e.center && e.center.lon);
+      return cercaDelPunto(lat, lon);
+    };
+    return Promise.all([
+      fetch(SNAPSHOT_URL)
+        .then((r) => r.json())
+        .then((d) => mapaAlDia(d.generada).then((cambios) =>
+          aplicarMapaAlDia(d.elements || [], cambios)))
+        .then((elementos) => elementos.filter(enCaja).map(aLugar).filter(Boolean)),
+      manuales().then((filas) => filas.map(aLugarManual).filter(Boolean)),
+      ocultos(),
+      clavesConVotos(),
+      fusiones(),
+      datosPropios(),
+      fotosWebAutorizadas(),
+    ]).then(([snap, man, filasOcultas, conVotos, filasFusiones, datos, fotosAutorizadas]) => {
+      const visible = (p) => !estaOculto(p, filasOcultas);
+      const manCerca = man.filter((m) => cercaDelPunto(m.lat, m.lon));
+      const deOsm = juntarDeOsm(snap.filter(visible),
+        (p) => conVotos.has(claveDe(p.lat, p.lon)), filasFusiones);
+      const todos = juntar(deOsm, manCerca).filter(visible)
+        .map((sitio) => completarConDatosPropios(sitio, datos, fotosAutorizadas));
+      return todos.find((x) => claveDe(x.lat, x.lon) === clave) || null;
+    });
+  }
+
   // --- Qué va primero cuando no se sabe dónde está quien mira ----------------
   //
   // Sin ubicación no hay «lo más cercano». La web ordenaba entonces por nota
@@ -1984,7 +2024,7 @@ const CATEGORIAS_LUGARES = {
   window.sevitimeLugares = {
     SNAPSHOT_URL, SEVILLA, HISTORIA, CULTURA, PARQUES, IGLESIAS, GENERICOS, FILTROS,
     FILTROS_EXPLORAR, TIPOS_DE_TODO,
-    tipoDe, colorFor, emojiFor, labelFor, tipoSchemaDe, textoSobre, normalizar, metros, formatDist, claveDe, aLugar, cargar,
+    tipoDe, colorFor, emojiFor, labelFor, tipoSchemaDe, textoSobre, normalizar, metros, formatDist, claveDe, aLugar, cargar, cargarUno,
     sonMismoLugar, radioMismoSitio, juntar, juntarDeOsm, estaOculto, ocultos,
     fusiones, cambiosDeSitio, buscarPorClave, aplicarMapaAlDia,
     cargarCurado, completarConDatosPropios, horarioLegible, estaAbierto, ordenarSinUbicacion,

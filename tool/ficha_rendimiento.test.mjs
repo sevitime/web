@@ -26,7 +26,7 @@ test('ficha.js pide el mapa después del primer pintado y no espera al load para
   assert.match(ficha, /s\.async = false;/);
   assert.match(ficha, /requestIdleCallback\(cargarMapa, \{ timeout: 2500 \}\)/);
   assert.match(ficha, /window\.addEventListener\('load', function \(\) \{\s*requestAnimationFrame\(pedirMapa\);/);
-  assert.match(ficha, /function arrancar\(\) \{[\s\S]*?window\.sevitimeLugares\.cargar\(\)/);
+  assert.match(ficha, /function arrancar\(\) \{[\s\S]*?window\.sevitimeLugares\.cargarUno\(clave\)/);
   assert.doesNotMatch(ficha, /window\.addEventListener\('load', function \(\) \{\s*pintarMapa\(\);/);
 });
 
