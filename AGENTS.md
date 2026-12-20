@@ -1147,10 +1147,11 @@ la lea y WhatsApp enseñe el nombre y el cartel al compartirlo. El molde es
 Desde el 20-dic-2026 lo hace solo el workflow **`.github/workflows/al-dia.yml`**
 cada madrugada (05:47 UTC, después de las dos fotos diarias): regenera
 `/evento/`, `/sitio/`, `/sitios/`, sus sitemaps y las versiones, pasa los
-tests y, si hay cambios, empuja la rama `al-dia-automatico` y **abre (o
-comenta en) un issue** con el enlace para crear el PR y fusionarlo. No publica
-nada —un push a `main` sale al momento— ni abre el PR desde Actions, porque
-la organización no permite que Actions cree pull requests. A mano sigue siendo:
+tests y, si hay cambios, **hace commit y push directo a `main`**: publica
+solo, por decisión de Selu (20-dic-2026), que prefiere no estar pendiente de
+fusionar nada. Si los tests fallan, se para antes de subir y no publica; los
+tests que comparan con la app se saltan en el runner (no está el repo
+hermano). A mano sigue siendo:
 
     node tool/generar_eventos.mjs && node tool/versionar.mjs
 

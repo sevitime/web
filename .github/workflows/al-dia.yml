@@ -6,11 +6,11 @@ name: Páginas al día
 # y sus versiones (?v=). Antes se hacía a mano y lo nuevo tardaba días en
 # existir para Google.
 #
-# NO publica: un push a main pone la web en producción al momento, y eso no se
-# hace solo. Si hay cambios, deja la rama `al-dia-automatico` y abre (o
-# comenta en) un issue con el enlace para crear el PR y fusionarlo. No se abre
-# el PR desde aquí porque la organización tiene desactivado que Actions cree
-# pull requests; el issue sí lo permite y avisa igual.
+# Publica solo, por decisión de Selu (20-dic-2026): prefiere que esto no le
+# obligue a estar pendiente de fusionar nada. Son páginas generadas a partir
+# de las fotos diarias de la app; si los tests fallan, el workflow se para
+# antes de subir y no publica nada. Antes dejaba la rama `al-dia-automatico`
+# y avisaba con un issue; ya no.
 on:
   schedule:
     # 05:47 UTC, después de las dos fotos diarias (03:17 y 03:23 UTC).
@@ -19,7 +19,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 jobs:
   al-dia:
@@ -41,37 +40,16 @@ jobs:
       - name: Tests
         run: node --test tool/*.test.mjs
 
-      - name: Dejar la rama y avisar con un issue si hay cambios
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Publicar si hay cambios
         run: |
           if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
-            # Si había un aviso abierto y ya no queda nada pendiente (se
-            # fusionó), se cierra solo.
-            abierto=$(gh issue list --state open --search 'in:title "Al día: páginas de eventos y sitios"' --json number --jq '.[0].number // empty')
-            if [ -n "$abierto" ]; then
-              gh issue close "$abierto" --comment "Ya está al día: no hay cambios pendientes que publicar."
-            fi
-            echo "Sin cambios: no hay nada que avisar."
+            echo "Sin cambios: no hay nada que publicar."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B al-dia-automatico
           git add -A
           git commit -m "Al día: páginas de eventos y sitios regeneradas"
-          git push --force origin al-dia-automatico
-          url="https://github.com/${{ github.repository }}/compare/main...al-dia-automatico?expand=1"
-          titulo="Al día: páginas de eventos y sitios"
-          cuerpo="Las páginas de eventos y sitios se han regenerado desde las fotos diarias y hay cambios pendientes en la rama \`al-dia-automatico\`.
-
-          Para revisarlos y publicarlos, abre el PR y fusiónalo:
-          $url
-
-          (GitHub no permite que Actions abra el PR en esta organización; el workflow solo empuja la rama y avisa aquí. Si no quieres publicar algún cambio, cierra la rama o el PR y volverá a proponerse con lo del día siguiente.)"
-          abierto=$(gh issue list --state open --search 'in:title "Al día: páginas de eventos y sitios"' --json number --jq '.[0].number // empty')
-          if [ -n "$abierto" ]; then
-            gh issue comment "$abierto" --body "$cuerpo"
-          else
-            gh issue create --title "$titulo" --body "$cuerpo"
-          fi
+          # Si entretanto alguien subió otra cosa a main, se rebasa antes.
+          git pull --rebase origin main
+          git push origin HEAD:main
