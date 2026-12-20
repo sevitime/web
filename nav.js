@@ -123,6 +123,7 @@ window.SeviLlegada = function (contenedor) {
   [['/noticias/', 'Noticias'], ['/transporte/', 'Transporte'],
    ['/cronologia/', 'Qu\u00e9 pasa'], ['/ranking/', 'Cuadro de honor'],
    ['/mapa/', 'Mapa'], ['/guardados/', 'Guardados'],
+   ['/amigos/', 'Amigos'],
    ['/ajustes/', 'Ajustes'], ['/buzon/', 'Buz\u00f3n'],
    ['/tu-perfil/', 'Tu perfil'], ['/pasaporte/', 'Pasaporte'],
    ['/farmacias-de-guardia/', 'Farmacias de guardia'],
@@ -392,7 +393,7 @@ window.SeviLlegada = function (contenedor) {
   // porque en la app no existe.
   // «Tu perfil» primero: es lo que abre la app al tocar el avatar, y desde
   // ahí se llega a tus reseñas, tus rutas y tus aportaciones.
-  var PRIMERO = ['/tu-perfil/', '/guardados/', '/ranking/', '/ajustes/'];
+  var PRIMERO = ['/tu-perfil/', '/guardados/', '/amigos/', '/ranking/', '/ajustes/'];
 
   function leerEnlaces(menu) {
     var enlaces = [];

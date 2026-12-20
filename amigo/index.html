@@ -30,8 +30,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=1bf60cc8">
-<script defer src="/nav.js?v=e1d403c8"></script>
-<script defer src="/amigo/amigo.js?v=c3a62996"></script>
+<script defer src="/nav.js?v=95f8e4c6"></script>
+<script defer src="/auth.js?v=345f3d53"></script>
+<script defer src="/amigo/amigo.js?v=1013a5fe"></script>
 <style>
   .amigo { max-width: 620px; margin: 0 auto; padding: 48px 24px 60px; text-align: center; }
   .amigo h1 {
@@ -44,9 +45,16 @@
     display: inline-flex; align-items: center; justify-content: center;
     margin-top: 10px; padding: 14px 20px; border-radius: 14px; font-weight: 700;
     text-decoration: none; min-height: 48px; box-sizing: border-box;
+    border: none; font-family: inherit; font-size: inherit; cursor: pointer;
     background: var(--verde); color: #fff;
   }
   .cta:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  .cta:disabled { opacity: 0.6; cursor: default; }
+  .cta-suave { background: transparent; color: var(--verde-claro); border: 1px solid var(--borde); }
+  .amigo-acciones { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .amigo .amigo-estado { color: var(--texto); font-weight: 600; }
+  .amigo .amigo-estado:empty { display: none; }
+  .amigo .amigo-estado.error { color: var(--error); }
   .amigo .letra-pequena { margin-top: 26px; font-size: 13px; color: var(--tenue); }
   .oculto { display: none !important; }
 </style>
@@ -82,11 +90,10 @@
 <main class="amigo">
   <div id="invita" class="oculto">
     <h1 id="titulo"></h1>
-    <p>Siendo amigos podéis invitaros a planes: a un bar, a un concierto, a lo
-      que sea. Te llega el aviso al móvil y dices si vas.</p>
-    <p>Los amigos están en la app de Android. Instálala desde aquí y ábrela: te
-      saldrá la invitación. Si no sale, vuelve a abrir este enlace.</p>
-    <a class="cta" id="conseguir" href="https://play.google.com/store/apps/details?id=com.selu.sevitime">Conseguir SeviTime</a>
+    <p id="explica">Siendo amigos podéis invitaros a planes: a un bar, a un
+      concierto, a lo que sea. Te llega el aviso al móvil y dices si vas.</p>
+    <p id="estado" class="amigo-estado" role="status"></p>
+    <div id="acciones" class="amigo-acciones"></div>
     <p class="letra-pequena">¿iPhone? Aún no hay app, pero a un plan puedes
       contestar desde la web con el enlace que te manden.</p>
   </div>

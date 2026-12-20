@@ -135,6 +135,14 @@
       guardados.title = 'Los sitios que has guardado';
       info.appendChild(guardados);
 
+      // «Amigos», igual que «Guardados»: en la app está detrás del avatar.
+      var amigos = document.createElement('a');
+      amigos.className = 'auth-panel';
+      amigos.href = '/amigos/';
+      amigos.textContent = 'Amigos';
+      amigos.title = 'Tus amigos y solicitudes';
+      info.appendChild(amigos);
+
       var salir = document.createElement('button');
       salir.className = 'auth-salir';
       salir.type = 'button';

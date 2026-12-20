@@ -1157,6 +1157,33 @@ hermano). A mano sigue siendo:
 
 `--datos archivo.json` usa un fichero local en vez de bajar la foto.
 
+## Amigos en la web (`/amigos/` y `/amigo/?c=…`, 20-dic-2026)
+
+Lo básico de lo social, como la pestaña «Amigos» de la app y con las mismas
+funciones del servidor (`docs/sql/amigos.sql` y `docs/sql/amigos_por_apodo.sql`
+en la app); no se lee ninguna tabla a mano:
+
+- `/amigos/` (noindex, pide sesión): solicitudes para **Aceptar / No, gracias**
+  (`fn_responder_amistad`), **Tus amigos** con **Quitar** en dos pasos
+  (`fn_quitar_amigo`), **Has pedido** (las `pedida`), buscar por apodo desde
+  tres letras con los parecidos aparte (`fn_buscar_amigos`, **Añadir / Aceptar**
+  con `fn_pedir_amistad_por_apodo`), tu enlace para copiar o compartir
+  (`fn_mi_codigo_amigo`, `https://sevitime.com/amigo/?c=…`) y «Que me
+  encuentren por mi apodo» (`fn_por_apodo`). La primera vez pide la misma
+  casilla de normas y 14 años que `/perfil/` (`fn_normas_aceptadas` /
+  `fn_aceptar_normas`). Sin perfil en la app (sin apodo), lo dice en vez de
+  enseñar el error del servidor.
+- `/amigo/?c=…` ya no manda solo a Google Play: sin sesión enseña de quién es
+  el enlace con «Aceptar con Google» (entra y vuelve aquí) y el enlace a la
+  app; con sesión **acepta el enlace al abrirlo** (`fn_aceptar_codigo_amigo`),
+  también al volver del login, como la app. Si es el enlace propio, si ya
+  sois amigos o si ya no vale, lo dice.
+- Se llega desde el menú (`nav.js`), desde la cabecera con sesión (`auth.js`,
+  junto a «Guardados») y desde `/tu-perfil/`.
+- **Solo en la app**, de momento: el QR, las fotos de sitios entre amigos, las
+  listas a medias, «Los dos queréis ir», «Hoy me apunto a algo» y bloquear a
+  alguien. Y elegir el apodo: la web pide tenerlo ya elegido en la app.
+
 ## Crear y organizar planes (`plan/crear/` y `plan/`)
 
 Desde el 19-dic-2026 un plan se puede crear y organizar también desde la web,
