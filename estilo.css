@@ -715,6 +715,13 @@ footer span { margin: 0 8px; }
   color: #fff;
   font-weight: 600;
 }
+/* Silueta de un chip de filtro (categorías de /eventos/ mientras llega la
+   agenda). Usa la caja de `.chip` y solo cambia el relleno. */
+.chip-hueso {
+  background: var(--gris-bg);
+  cursor: default;
+  min-height: 29px;
+}
 /* En táctil, el chip sube al área mínima recomendada. */
 @media (pointer: coarse) {
   .chip { min-height: 44px; padding-left: 14px; padding-right: 14px; }

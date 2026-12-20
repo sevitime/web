@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-LAtxogFaI/YuOyZglvCe9yO7VS5wnBXkeTO0zvYpE7I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-PpcZeP71G/SufNj3JAwDEmxYIcb3DqCYG+SVHgpYlQ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cuadro de honor — SeviTime</title>
 <meta name="description" content="Los colaboradores que mantienen el mapa de Sevilla al día: reseñas, rutas y avisos, por nivel y experiencia.">
@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=2c621189">
+<link rel="stylesheet" href="/estilo.css?v=1bf60cc8">
 <script defer src="/nav.js?v=e1d403c8"></script>
 <script defer src="/libs/supabase.min.js"></script>
 <style>
@@ -71,6 +71,12 @@
     margin: 28px 0 30px;
   }
   .podio[hidden] { display: none; }
+  /* Siluetas del podio: el primero ocupa la fila entera y los otros dos van
+     debajo (mismo alto que las tarjetas reales medidas a 390 px: 218 y 208).
+     Antes el podio nacía oculto y al llegar la red aparecían 439 px encima
+     de la lista (CLS 0,48 en móvil). `ranking.js` las vacía al pintar. */
+  .podio-hueso { --hueso-alto: 208px; }
+  .podio-hueso-primero { --hueso-alto: 218px; grid-column: 1 / -1; }
   .podio-tarjeta {
     display: flex; flex-direction: column; align-items: center; min-width: 0;
     padding: 18px 12px; text-align: center;
@@ -184,6 +190,9 @@
        intro solo necesita aire, no esquivarlo. */
     .ranking-intro { padding-top: 48px; }
     .podio { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+    /* En escritorio las tres tarjetas van en una fila: la más alta (230). */
+    .podio-hueso { --hueso-alto: 208px; }
+    .podio-hueso-primero { --hueso-alto: 230px; grid-column: auto; }
     .podio-tarjeta.primero { grid-column: auto; order: 2; padding-top: 24px; padding-bottom: 24px; }
     .podio-tarjeta.segundo { order: 1; }
     .podio-tarjeta.tercero { order: 3; }
@@ -229,7 +238,11 @@
 </header>
 
 <main class="ranking" id="contenido" tabindex="-1">
-  <section id="podio" class="podio" aria-label="Podio" hidden></section>
+  <section id="podio" class="podio" aria-label="Podio" aria-busy="true">
+    <div class="hueso podio-hueso podio-hueso-primero" aria-hidden="true"></div>
+    <div class="hueso podio-hueso" aria-hidden="true"></div>
+    <div class="hueso podio-hueso" aria-hidden="true"></div>
+  </section>
   <section id="mi-posicion" class="mi-posicion" hidden>
     <h2 class="mi-titulo">Tu posición</h2>
     <div id="mi-fila"></div>
@@ -237,8 +250,9 @@
   <h2 id="lista-titulo" class="lista-titulo" hidden>Clasificación</h2>
   <!-- Siluetas mientras llega la clasificación; al pintarla (o al fallar)
        el script de abajo vacía la lista y se van solas. -->
-  <div id="lista" class="lista-ranking" aria-busy="true" style="--hueso-alto: 64px; --hueso-margen: 0 0 10px">
+  <div id="lista" class="lista-ranking" aria-busy="true" style="--hueso-alto: 71px">
     <span class="solo-lectores">Cargando…</span>
+    <div class="hueso" aria-hidden="true"></div>
     <div class="hueso" aria-hidden="true"></div>
     <div class="hueso" aria-hidden="true"></div>
     <div class="hueso" aria-hidden="true"></div>
@@ -423,6 +437,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function pintar(filas) {
     filasRanking = filas;
     clasificacionCompleta = false;
+    podio.removeAttribute('aria-busy');
+    lista.removeAttribute('aria-busy');
     lista.textContent = '';
     podio.textContent = '';
     miPosicion.hidden = true;
@@ -461,6 +477,8 @@ document.addEventListener('DOMContentLoaded', function () {
       })
       .catch(function () {
         podio.hidden = true;
+        podio.removeAttribute('aria-busy');
+        lista.removeAttribute('aria-busy');
         listaTitulo.hidden = true;
         botonVerTodos.hidden = true;
         lista.textContent = 'No se pudo cargar el cuadro de honor. Recarga dentro de un momento.';

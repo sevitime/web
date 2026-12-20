@@ -784,6 +784,17 @@ reglas que conviene no romper:
 - **Una lista solo «llega» la primera vez** (`SeviLlegada`, en `nav.js`).
   Rutas y el cuadro de honor repintan al filtrar o al iniciar sesión, y volver
   a animar en cada toque marea.
+- **Los esqueletos miden lo que va a llegar (20-dic-2026).** Medido en móvil
+  (Chrome 390×844, Fast 3G): `/explorar/` tenía CLS 0,50-0,57 porque tiempo,
+  plan, cronología y las tarjetas del día nacían con 0 px y se pintaban a la
+  vez sobre los 700 ms; `/ranking/` 0,48 porque el podio aparecía entero
+  encima de la lista; `/eventos/` 0,21 porque los chips de filtros se pintaban
+  al llegar la agenda. Ahora cada uno lleva su silueta con el mismo alto que
+  el bloque real (y los filtros de «cuándo», que son fijos, están escritos en
+  el HTML) y cada script las quita al pintar **y también si falla la red**.
+  Con las mismas condiciones: **CLS 0 en las tres**. Si cambia el alto de un
+  bloque o de una tarjeta, cambia su silueta o vuelve el salto:
+  `tool/explorar_esqueletos.test.mjs` vigila los de Explorar.
 
 ## Eventos para buscadores
 

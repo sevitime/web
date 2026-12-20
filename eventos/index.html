@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=2c621189">
+<link rel="stylesheet" href="/estilo.css?v=1bf60cc8">
 <script defer src="/nav.js?v=e1d403c8"></script>
 <script defer src="/libs/supabase.min.js"></script>
 <script defer src="/auth.js?v=222c6b9b"></script>
@@ -321,8 +321,35 @@
     <button id="boton-proponer" class="boton-secundario" type="button">+ Proponer un evento</button>
   </div>
 
-  <div id="chips-cuando" class="filtros" role="group" aria-label="Filtrar por cuándo"></div>
-  <div id="chips-cat" class="filtros" role="group" aria-label="Filtrar por categoría"></div>
+  <!-- Los filtros de «cuándo» son fijos y van escritos aquí para que no
+       aparezcan tarde moviendo la lista 288 px: era el CLS de esta página
+       (0,21 medido en móvil con Fast 3G). `eventos.js` los vuelve a pintar
+       igual al arrancar. Los de categoría dependen de los eventos de hoy, así
+       que llevan unas siluetas con sus mismos anchos aproximados; al llegar
+       la agenda se sustituyen. -->
+  <div id="chips-cuando" class="filtros" role="group" aria-label="Filtrar por cuándo">
+    <button type="button" class="chip seleccionado" data-id="todo">Todo</button>
+    <button type="button" class="chip" data-id="7">Próximos 7 días</button>
+    <button type="button" class="chip" data-id="30">Este mes</button>
+    <button type="button" class="chip" data-id="90">Próximos 3 meses</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="chip">Con niños</button>
+  </div>
+  <div id="chips-cat" class="filtros" role="group" aria-label="Filtrar por categoría">
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 56px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 72px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 64px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 62px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 88px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 74px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 56px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 66px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 72px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 72px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 56px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 64px"></span>
+    <span class="chip chip-hueso" aria-hidden="true" style="width: 69px"></span>
+  </div>
 
   <p id="cuenta" class="cuenta">Cargando los eventos…</p>
   <!-- Siluetas mientras llega la agenda; eventos.js las borra al pintar. -->
@@ -377,7 +404,7 @@
 <script defer src="/eventos/clave.js?v=5a2d8e32"></script>
 <script defer src="/eventos/comunidad.js?v=1a3653a4"></script>
 <script defer src="/eventos/para_ninos.js?v=ce423ec7"></script>
-<script defer src="/eventos/eventos.js?v=fde7ae40"></script>
+<script defer src="/eventos/eventos.js?v=580af868"></script>
 <script defer src="/visitas.js?v=9c3325aa"></script>
 </body>
 </html>

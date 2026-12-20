@@ -307,6 +307,7 @@
     .then((d) => {
       if (!d || !Array.isArray(d.events)) {
         cuenta.textContent = 'La agenda se actualiza cada madrugada. Vuelve en un rato.';
+        chipsCat.textContent = '';
         lista.textContent = '';
         lista.removeAttribute('aria-busy');
         return;
@@ -323,6 +324,7 @@
     })
     .catch(() => {
       cuenta.textContent = 'No se pudieron cargar los eventos. Recarga en un momento.';
+      chipsCat.textContent = '';
       lista.textContent = '';
       lista.removeAttribute('aria-busy');
     });
