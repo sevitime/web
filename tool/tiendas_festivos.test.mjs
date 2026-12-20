@@ -89,9 +89,33 @@ test('los centros: abren cuando puede su pueblo, y con la hora que publican', ()
   assert.equal(de('2026-12-25', 'Lagoh').ocio, false);
   assert.equal(de('2027-01-17', 'Lagoh').ocio, true);
   // Caducado, no sale; y el pueblo elegido va primero.
-  assert.equal(de('2027-01-03', 'IKEA'), undefined);
-  assert.deepEqual(centrosDelDia('2027-02-01'), []);
+  assert.equal(de('2027-01-03', 'AireSur'), undefined);
+  assert.deepEqual(centrosDelDia('2028-01-02'), []);
   assert.equal(centrosDelDia('2026-12-20', 'Utrera')[0].nombre, 'Almazara Plaza');
+});
+
+test('IKEA 2027: invierno, verano, aperturas y días que no abre', () => {
+  const de = (fecha, nombre) => centrosDelDia(fecha).find((c) => c.nombre === nombre);
+  assert.deepEqual(de('2027-01-13', 'IKEA').horas, ['10:00', '21:00']);
+  assert.deepEqual(de('2027-01-05', 'IKEA').horas, ['10:00', '18:00']);
+  assert.equal(de('2027-01-03', 'IKEA').abre, true);
+  assert.deepEqual(de('2027-01-03', 'IKEA').horas, ['11:00', '20:00']);
+  // Jueves Santo autorizado: abre con horario normal, no 11–20.
+  assert.deepEqual(de('2027-03-25', 'IKEA').horas, ['10:00', '21:00']);
+  // Verano: 10:00–22:00 de lunes a sábado; el domingo 4 de julio, 11–20.
+  assert.deepEqual(de('2027-06-02', 'IKEA').horas, ['10:00', '22:00']);
+  assert.deepEqual(de('2027-07-04', 'IKEA').horas, ['11:00', '20:00']);
+  assert.deepEqual(de('2027-10-01', 'IKEA').horas, ['10:00', '21:00']);
+  // Domingo autorizado en el que IKEA no abre: cerrado.
+  assert.equal(de('2027-11-28', 'IKEA').abre, false);
+  // Almazara todavía no ha publicado el calendario de 2027: caducado.
+  assert.equal(de('2027-01-03', 'Almazara Plaza'), undefined);
+  // Lunes 1 de marzo (Día de Andalucía): apertura de 11:00 a 20:00.
+  assert.equal(de('2027-03-01', 'IKEA').abre, true);
+  assert.deepEqual(de('2027-03-01', 'IKEA').horas, ['11:00', '20:00']);
+  assert.deepEqual(de('2027-08-16', 'IKEA').horas, ['11:00', '20:00']);
+  assert.deepEqual(de('2027-05-02', 'IKEA').horas, ['11:00', '20:00']);
+  assert.deepEqual(de('2027-09-30', 'IKEA').horas, ['10:00', '22:00']);
 });
 
 test('un centro a cada hora', () => {
