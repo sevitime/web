@@ -1,0 +1,64 @@
+name: Páginas al día
+
+# Regenera las páginas estáticas que salen de las fotos diarias de la app:
+#   - /evento/<nombre>/ y sitemap-eventos.xml  (foto de eventos, 03:23 UTC)
+#   - /sitio/<nombre>/, /sitios/ y sitemap-lugares.xml (foto de lugares, 03:17 UTC)
+# y sus versiones (?v=). Antes se hacía a mano y lo nuevo tardaba días en
+# existir para Google.
+#
+# NO publica: un push a main pone la web en producción al momento, y eso no se
+# hace solo. Si hay cambios, deja la rama `al-dia-automatico` y abre (o
+# actualiza) un PR para revisarlo y fusionarlo. Si no hay nada nuevo, termina
+# sin tocar nada.
+on:
+  schedule:
+    # 05:47 UTC, después de las dos fotos diarias (03:17 y 03:23 UTC).
+    - cron: '47 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  al-dia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Regenerar páginas y versiones
+        run: |
+          node tool/generar_eventos.mjs
+          node tool/sitemap_lugares.mjs
+          node tool/versionar.mjs
+
+      - name: Tests
+        run: node --test tool/*.test.mjs
+
+      - name: Abrir o actualizar el PR si hay cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+            echo "Sin cambios: no hay nada que abrir."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B al-dia-automatico
+          git add -A
+          git commit -m "Al día: páginas de eventos y sitios regeneradas"
+          git push --force origin al-dia-automatico
+          abiertos=$(gh pr list --head al-dia-automatico --state open --json number --jq 'length')
+          if [ "$abiertos" = "0" ]; then
+            gh pr create --base main --head al-dia-automatico \
+              --title "Al día: páginas de eventos y sitios" \
+              --body "Regeneradas solas desde las fotos diarias (eventos y sitios del mapa). Revísalo y fusiónalo para publicarlo; si algo no encaja, se cierra el PR y volverá a abrirse con lo del día siguiente."
+          else
+            echo "Ya había un PR abierto: la rama se ha actualizado."
+          fi

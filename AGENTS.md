@@ -1144,7 +1144,12 @@ la lea y WhatsApp enseñe el nombre y el cartel al compartirlo. El molde es
   comparten las versiones publicadas de la app) y el botón «Compartir» usa
   `/evento/<slug>/` si el evento tiene página.
 
-No hay cron: cuando se toque el molde o antes de una fecha señalada,
+Desde el 20-dic-2026 lo hace solo el workflow **`.github/workflows/al-dia.yml`**
+cada madrugada (05:47 UTC, después de las dos fotos diarias): regenera
+`/evento/`, `/sitio/`, `/sitios/`, sus sitemaps y las versiones, pasa los
+tests y, si hay cambios, empuja la rama `al-dia-automatico` y **abre un PR**;
+no lo fusiona ni publica nada, porque un push a `main` sale al momento. Si ya
+había un PR abierto de otro día, lo actualiza. A mano sigue siendo:
 
     node tool/generar_eventos.mjs && node tool/versionar.mjs
 
