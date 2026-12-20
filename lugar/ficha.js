@@ -1098,7 +1098,7 @@
     if (filaDireccion) datos.appendChild(filaDireccion);
     pintarDonde(p, datos, filaDireccion, alMapa);
     if (p.telefono) datos.appendChild(fila('Teléfono', p.telefono, 'tel:' + p.telefono));
-    if (p.web) datos.appendChild(fila('Web', p.web, p.web));
+    if (p.web && /^https?:\/\//.test(p.web)) datos.appendChild(fila('Web', p.web, p.web));
     // El horario se enseña como lo que es: lo que dice OpenStreetMap, no lo
     // que pasa en la puerta. Es la misma cautela que la app.
     if (p.horario) datos.appendChild(fila('Horario', window.sevitimeLugares.horarioLegible(p.horario) +
@@ -1154,9 +1154,30 @@
     }
   }
 
+  // En `/sitio/<nombre>/` la página generada trae el sitio en `data-sitio`:
+  // se pinta desde ahí y no se baja ni se procesa la foto de 423 KB. El
+  // workflow `al-dia` regenera las páginas cada mañana con la foto nueva.
+  function sitioIncrustado() {
+    if (!claveFija) return null;
+    const crudo = document.documentElement.getAttribute('data-sitio');
+    if (!crudo) return null;
+    try {
+      const p = JSON.parse(crudo);
+      return p && typeof p.lat === 'number' && typeof p.lon === 'number' ? p : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function arrancar() {
     // Los datos empiezan ya, sin esperar a que carguen imágenes y scripts.
     if (!window.sevitimeLugares) { noEncontrado(); return; }
+    const incrustado = sitioIncrustado();
+    if (incrustado) {
+      pintar(incrustado);
+      pedirMapa();
+      return;
+    }
     // Solo el sitio de esta ficha, no los 8.900 de la foto (ver `cargarUno`).
     window.sevitimeLugares.cargarUno(clave).then(function (p) {
       if (p) { pintar(p); pedirMapa(); return; }

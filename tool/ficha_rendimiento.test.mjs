@@ -35,6 +35,12 @@ test('la ficha lee los eventos por REST sin cargar supabase-js (216 KB)', () => 
   assert.doesNotMatch(ficha, /cliente\.from\('eventos'\)/);
 });
 
+test('las páginas generadas traen el sitio en data-sitio y la ficha lo pinta sin cargar()', () => {
+  assert.match(generada, /<html lang="es" data-k="[^"]+" data-sitio="/);
+  assert.match(ficha, /function sitioIncrustado\(\)/);
+  assert.match(ficha, /const incrustado = sitioIncrustado\(\);[\s\S]*?pintar\(incrustado\);\s*pedirMapa\(\);/);
+});
+
 test('el hueco del mapa reserva su alto mientras carga la librería', () => {
   assert.match(css, /#mapa-sitio \{[^}]*height: 260px;[^}]*background: var\(--superficie\);/);
 });

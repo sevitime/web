@@ -106,7 +106,7 @@ test('la página de un sitio lleva sus datos escritos, no los pone el script', (
     web: 'https://pepe.example', horario: 'Mo-Fr 09:00-14:00', horarioPropio: false,
   }, molde, () => 'De lunes a viernes, de 9:00 a 14:00');
 
-  assert.match(html, /<html lang="es" data-k="37\.50000_-5\.90000">/);
+  assert.match(html, /<html lang="es" data-k="37\.50000_-5\.90000" data-sitio="/);
   assert.match(html, /<title>Bar &lt;i&gt;Pepe&lt;\/i&gt;: horario, teléfono, web y cómo llegar — SeviTime<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/sevitime\.com\/sitio\/bar-pepe\/">/);
   assert.match(html, /<h1 id="nombre">Bar &lt;i&gt;Pepe&lt;\/i&gt;<\/h1>/);
@@ -118,6 +118,8 @@ test('la página de un sitio lleva sus datos escritos, no los pone el script', (
   assert.ok(!ld.includes('<'));
   // Sigue siendo la ficha de siempre: mismo script, mismo estilo.
   assert.match(html, /src="\/lugar\/ficha\.js/);
+  // Y lleva el sitio incrustado para que ficha.js no baje la foto entera.
+  assert.match(html, /data-sitio="/);
 });
 
 test('una web que no es http no se convierte en enlace', () => {

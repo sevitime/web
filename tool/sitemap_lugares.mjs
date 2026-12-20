@@ -73,6 +73,10 @@ export function elegir(lugares, claveDe) {
       direccion: (p.direccion || '').trim(), telefono: (p.telefono || '').trim(),
       web: (p.web || '').trim(), horario: (p.horario || '').trim(),
       horarioPropio: !!p.horarioPropio,
+      // Lo que necesita `lugar/ficha.js` para pintar la ficha sin descargar
+      // la foto entera de sitios (`data-sitio` en el HTML generado).
+      tipoCodigo: p.tipo || '', color: p.color || '',
+      osm: p.osm || '', osmType: p.osmType || null, osmId: p.osmId != null ? p.osmId : null,
     });
   }
   const orden = new Intl.Collator('es');
@@ -296,11 +300,25 @@ export function fichaDe(s, molde, horarioLegible = (h) => h) {
     `<li><span class="etiqueta">${etiqueta}</span><span>${valor}</span></li>`).join('');
   // `<` escapado: un nombre con «</script>» dentro no puede cerrar la etiqueta.
   const ld = JSON.stringify(datosEstructurados(s)).replace(/</g, '\\u003c');
+  // El sitio tal cual, también en el HTML: `ficha.js` pinta la ficha entera
+  // desde aquí sin bajar los 423 KB de la foto ni procesar los 8.900 sitios.
+  // El workflow `al-dia` regenera estas páginas cada mañana.
+  const datosSitio = JSON.stringify({
+    nombre: s.nombre, lat: s.lat, lon: s.lon,
+    tipo: s.tipoCodigo || '', label: s.tipo || '', emoji: s.emoji || '',
+    color: s.color || '', direccion: s.direccion || '',
+    telefono: s.telefono || '',
+    web: /^https?:\/\//.test(s.web || '') ? s.web : '',
+    horario: s.horario || '', horarioPropio: !!s.horarioPropio,
+    osm: s.osm || '', osmType: s.osmType || null,
+    osmId: s.osmId != null ? s.osmId : null,
+  });
 
   let html = molde;
   html = cambiar(html, '<!DOCTYPE html>',
     '<!DOCTYPE html>\n<!-- GENERADO por tool/sitemap_lugares.mjs a partir de lugar/index.html. No lo edites a mano: se pisa. -->');
-  html = cambiar(html, '<html lang="es">', `<html lang="es" data-k="${texto(s.clave)}">`);
+  html = cambiar(html, '<html lang="es">',
+    `<html lang="es" data-k="${texto(s.clave)}" data-sitio="${texto(datosSitio)}">`);
   html = cambiar(html, '<title>Un sitio de Sevilla — SeviTime</title>', `<title>${texto(titulo)}</title>`);
   html = cambiar(html,
     '<meta name="description" content="Un sitio de Sevilla en SeviTime: dónde está, cómo llegar y qué se sabe de él.">',

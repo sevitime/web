@@ -451,6 +451,13 @@ ficha. Ahora los sitios con datos tienen además un fichero propio, generado:
   alrededor en vez de los 8.900 (el TBT de la ficha venía de ese procesado:
   `cargar` medía ~670 ms con CPU 4x en móvil). `tool/cargar_uno.test.mjs`
   comprueba el mismo resultado (datos propios, ocultos, altas manuales).
+  **Las páginas generadas llevan el sitio en `data-sitio`** (JSON en el
+  `<html>`, puesto por `tool/sitemap_lugares.mjs`): `ficha.js` lo pinta
+  directamente y no baja ni procesa los 423 KB de la foto. El workflow
+  `al-dia` regenera las 550 páginas cada mañana; `/lugar/?k=…` (sin página
+  generada) sigue usando `cargarUno(clave)`. La web del `data-sitio` se
+  sanea a http(s) tanto en el generador como en `ficha.js` (no puede quedar
+  un `href="javascript:…"`).
   **Los eventos se leen por REST** (`pedir('eventos?select=*…')`), no con
   `window.SEVI.sb`: pedir `conSupabase` bajaba y evaluaba supabase-js (216 KB)
   en cada ficha anónima solo para esa consulta; era el otro long task (~450 ms
