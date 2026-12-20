@@ -832,11 +832,15 @@ const CATEGORIAS_LUGARES = {
     const lat = e.lat != null ? e.lat : (e.center && e.center.lat);
     const lon = e.lon != null ? e.lon : (e.center && e.center.lon);
     if (lat == null || lon == null) return null;
+    const info = infoDe(tipo);
+    // Arrays vacíos sin pasar por split/map/filter: son 8.900 sitios y solo
+    // unos pocos traen alt_name, old_name o cuisine.
+    const alternos = [t.alt_name, t.old_name].filter(Boolean).join(';');
     return {
       nombre, lat, lon, tipo,
-      color: colorFor(tipo),
-      emoji: emojiFor(tipo),
-      label: labelFor(tipo),
+      color: info.color,
+      emoji: info.emoji,
+      label: info.etiqueta,
       telefono: t.phone || t['contact:phone'] || '',
       web: t.website || t['contact:website'] || '',
       horario: t.opening_hours || '',
@@ -850,13 +854,14 @@ const CATEGORIAS_LUGARES = {
       municipio: e.municipio || null,
       // Cómo se llama también. Solo para reconocer el lugar destacado del día
       // (`explorar/ficha-destacado.js`): no se enseña.
-      otrosNombres: [t.alt_name, t.old_name].filter(Boolean).join(';').split(';')
-        .map((n) => n.trim()).filter(Boolean),
+      otrosNombres: alternos
+        ? alternos.split(';').map((n) => n.trim()).filter(Boolean) : [],
       // Si OpenStreetMap lo enlaza con Wikipedia o Wikidata. No se enseña:
       // sirve para saber qué sitios son conocidos (`ordenarSinUbicacion`).
       conArticulo: !!(t.wikipedia || t.wikidata),
       // `cuisine` de OSM, para buscar «pizza» o «sushi» (`casaConBusqueda`).
-      cocinas: (t.cuisine || '').split(';').map((c) => c.trim()).filter(Boolean),
+      cocinas: t.cuisine
+        ? t.cuisine.split(';').map((c) => c.trim()).filter(Boolean) : [],
       osm: (e.type && e.id) ? 'https://www.openstreetmap.org/' + e.type + '/' + e.id : '',
       osmType: e.type || null,
       osmId: e.id != null ? e.id : null,
@@ -1137,8 +1142,8 @@ const CATEGORIAS_LUGARES = {
   // («Almenrara» / «Almenara»). Bajar el listón del nombre para pillarlos se
   // tragaba dos farmacias distintas de la misma calle, así que los dice una
   // persona desde el panel. Igual que en la app (`juntar_osm.dart`).
-  function ladoDeFusion(fila, p) {
-    const clave = claveDe(p.lat, p.lon);
+  function ladoDeFusion(fila, p, clave) {
+    if (clave == null) clave = claveDe(p.lat, p.lon);
     const casa = (k, tipo, id) => {
       if (k === clave) return true;
       if (id == null || p.osmId == null) return false;
@@ -1152,6 +1157,10 @@ const CATEGORIAS_LUGARES = {
   function juntarDeOsm(lugares, tieneVotos, filasFusiones) {
     if (lugares.length < 2) return lugares;
     const nucleos = lugares.map((p) => nucleoDeNombre(p.nombre));
+    // La clave de cada lugar, una vez y no en cada par vecino: con las celdas
+    // de 250 m hay millones de pares y cada `claveDe` son dos `toFixed(5)`
+    // (era el 40 % del tiempo de cargar Explorar).
+    const claves = lugares.map((p) => claveDe(p.lat, p.lon));
     const paso = RADIO_SITIO_GRANDE / 111000;
     const celdas = new Map();
     lugares.forEach((p, i) => {
@@ -1171,7 +1180,7 @@ const CATEGORIAS_LUGARES = {
       return actual;
     };
 
-    const absorber = (gana, pierde, nombre) => {
+    const absorber = (gana, pierde, nombre, clavePierde) => {
       if (nombre) gana.nombre = nombre;
       gana.telefono = gana.telefono || pierde.telefono;
       gana.web = gana.web || pierde.web;
@@ -1179,7 +1188,7 @@ const CATEGORIAS_LUGARES = {
       gana.clavesFusionadas = [
         ...(gana.clavesFusionadas || []),
         ...(pierde.clavesFusionadas || []),
-        claveDe(pierde.lat, pierde.lon),
+        clavePierde,
       ];
     };
 
@@ -1188,7 +1197,7 @@ const CATEGORIAS_LUGARES = {
     for (const fila of (filasFusiones || [])) {
       let uno = -1, otro = -1;
       for (let i = 0; i < lugares.length; i++) {
-        const lado = ladoDeFusion(fila, lugares[i]);
+        const lado = ladoDeFusion(fila, lugares[i], claves[i]);
         if (lado === 'a' && uno < 0) uno = i;
         if (lado === 'b' && otro < 0) otro = i;
         if (uno >= 0 && otro >= 0) break;
@@ -1200,7 +1209,7 @@ const CATEGORIAS_LUGARES = {
       const gana = cualSeQueda(a, b, tieneVotos);
       const iGana = gana === a ? i : j;
       const iPierde = gana === a ? j : i;
-      absorber(gana, lugares[iPierde], fila.nombre);
+      absorber(gana, lugares[iPierde], fila.nombre, claves[iPierde]);
       absorbidas.add(iPierde);
       quedoEn.set(iPierde, iGana);
     }
@@ -1219,12 +1228,12 @@ const CATEGORIAS_LUGARES = {
         for (const j of vecinos) {
           if (j === i || absorbidas.has(i) || absorbidas.has(j)) continue;
           const a = lugares[i], b = lugares[j];
-          if (claveDe(a.lat, a.lon) === claveDe(b.lat, b.lon)) continue;
+          if (claves[i] === claves[j]) continue;
           if (!esElMismoSitioEnOsm(a, b, nucleos[i], nucleos[j])) continue;
           const gana = cualSeQueda(a, b, tieneVotos);
           const iGana = gana === a ? i : j;
           const iPierde = gana === a ? j : i;
-          absorber(gana, lugares[iPierde]);
+          absorber(gana, lugares[iPierde], null, claves[iPierde]);
           absorbidas.add(iPierde);
           quedoEn.set(iPierde, iGana);
         }
@@ -1439,8 +1448,17 @@ const CATEGORIAS_LUGARES = {
       const mismoId = sitio.osmId != null && sitio.osmId === fila.osm_id &&
         sitio.osmType === fila.osm_type;
       if (sitio.osmId != null && fila.osm_id != null && !mismoId) continue;
-      const dato = { nombre: fila.nombre, lat: mismoId ? sitio.lat : fila.lat,
-        lon: mismoId ? sitio.lon : fila.lon };
+      const latD = mismoId ? sitio.lat : fila.lat;
+      const lonD = mismoId ? sitio.lon : fila.lon;
+      if (!mismoId) {
+        // `sonMismoLugar(sitio, fila)` compara con un dato sin tipo, así que
+        // su radio máximo es 80 m. Descartar por coordenadas antes de
+        // normalizar nombres y hacer la Levenshtein ahorra 150.000 llamadas
+        // (17 filas de `datos_lugares` sin osm_id × 8.900 sitios).
+        if (Math.abs(sitio.lat - latD) > 0.00085 ||
+            Math.abs(sitio.lon - lonD) > 0.0011) continue;
+      }
+      const dato = { nombre: fila.nombre, lat: latD, lon: lonD };
       if (!sonMismoLugar(sitio, dato)) continue;
       if (mismoId || !tieneVinculo) elegido = fila;
       tieneVinculo = tieneVinculo || mismoId;
