@@ -9,7 +9,11 @@
 
   const SUPABASE_URL = 'https://kdqiwhvtovafugpcrumf.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sBgKboeZMNaMLZWDekEW6A_1kG8JH8l';
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // La librería de Supabase (55 KB comprimidos) la trae `auth.js` solo si hay
+  // sesión o al pulsar «Entrar». Las rutas públicas se leen con un `fetch`
+  // directo a la función, sin esperar a la librería ni a la sesión: antes
+  // `fn_rutas_publicas` no se pedía hasta pasados 2,6 s (LCP 3,6 s en móvil).
+  const sb = () => window.SEVI && window.SEVI.sb;
 
   const { SEVILLA, colorFor, emojiFor, labelFor, textoSobre } = window.sevitimeLugares;
 
@@ -87,23 +91,76 @@
   const COLECCION_VACIA = { type: 'FeatureCollection', features: [] };
 
   // --- Mapa ---
-  usarProtocoloTeselas();
+  //
+  // MapLibre (209 KB comprimidos) se pide cuando ya ha llegado la lista de
+  // rutas: antes se descargaba a la vez que ellas y se comía el ancho de
+  // banda del móvil. El mapa se rellena en cuanto está listo con la ruta que
+  // ya esté abierta.
+  let map = null;
+  let libreriasMapa = null;
   const prefiereOscuro = window.matchMedia('(prefers-color-scheme: dark)');
 
-  const map = new maplibregl.Map({
-    container: 'map',
-    style: sevitimeEstiloMapa(prefiereOscuro.matches),
-    center: [SEVILLA.lon, SEVILLA.lat],
-    zoom: 13,
-    minZoom: 8,
-    maxBounds: SEVITIME_PROVINCIA_BOUNDS,
-    attributionControl: true,
-  });
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-  vigilarTeselas(map);
+  function cargarLibreriasMapa() {
+    if (!libreriasMapa) {
+      const hoja = document.createElement('link');
+      hoja.rel = 'stylesheet';
+      hoja.href = '/libs/maplibre-gl.css';
+      document.head.appendChild(hoja);
+      libreriasMapa = ['/libs/maplibre-gl.js', '/libs/pmtiles.js', '/mapa/estilo-mapa.js']
+        .reduce(function (antes, src) {
+          return antes.then(function () {
+            return new Promise(function (bien, mal) {
+              const s = document.createElement('script');
+              s.src = src;
+              s.onload = bien;
+              s.onerror = mal;
+              document.head.appendChild(s);
+            });
+          });
+        }, Promise.resolve());
+      libreriasMapa.catch(function () { libreriasMapa = null; });
+    }
+    return libreriasMapa;
+  }
+
+  function crearMapa() {
+    if (map || !window.maplibregl || !window.sevitimeEstiloMapa) return;
+    usarProtocoloTeselas();
+    map = new maplibregl.Map({
+      container: 'map',
+      style: sevitimeEstiloMapa(prefiereOscuro.matches),
+      center: [SEVILLA.lon, SEVILLA.lat],
+      zoom: 13,
+      minZoom: 8,
+      maxBounds: SEVITIME_PROVINCIA_BOUNDS,
+      attributionControl: true,
+    });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    vigilarTeselas(map);
+    map.on('load', () => {
+      montarCapas();
+      if (seleccionada) pintarLinea(seleccionada);
+    });
+    map.on('styledata', () => {
+      montarCapas();
+      if (seleccionada) pintarLinea(seleccionada);
+    });
+    prefiereOscuro.addEventListener('change', (e) => {
+      if (map) map.setStyle(sevitimeEstiloMapa(e.matches));
+    });
+    if (seleccionada) {
+      pintarLinea(seleccionada);
+      pintarMarcadores(seleccionada);
+      encuadrar(seleccionada);
+    }
+  }
+
+  function pedirMapa() {
+    cargarLibreriasMapa().then(crearMapa).catch(function () {});
+  }
 
   function montarCapas() {
-    if (map.getSource('ruta-sel') || !map.isStyleLoaded()) return;
+    if (!map || map.getSource('ruta-sel') || !map.isStyleLoaded()) return;
     map.addSource('ruta-sel', { type: 'geojson', data: COLECCION_VACIA });
     map.addLayer({
       id: 'ruta-sel-linea', type: 'line', source: 'ruta-sel',
@@ -112,14 +169,9 @@
       paint: { 'line-color': '#00897B', 'line-width': 4, 'line-opacity': 0.9, 'line-dasharray': [1.5, 1.2] },
     });
   }
-  map.on('load', montarCapas);
-  map.on('styledata', () => {
-    montarCapas();
-    if (seleccionada) pintarLinea(seleccionada);
-  });
-  prefiereOscuro.addEventListener('change', (e) => map.setStyle(sevitimeEstiloMapa(e.matches)));
 
   function pintarLinea(r) {
+    if (!map) return;
     const src = map.getSource('ruta-sel');
     if (!src) return;
     const coords = r.paradas.map((p) => [p.lon, p.lat]);
@@ -132,6 +184,7 @@
   }
 
   function pintarMarcadores(r) {
+    if (!map) return;
     marcadores.forEach((m) => m.remove());
     marcadores = [];
     r.paradas.forEach((p, i) => {
@@ -145,13 +198,14 @@
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
         abrirPopupParada(p, i);
-        map.flyTo({ center: [p.lon, p.lat], zoom: 16 });
+        if (map) map.flyTo({ center: [p.lon, p.lat], zoom: 16 });
       });
       marcadores.push(new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(map));
     });
   }
 
   function abrirPopupParada(p, i) {
+    if (!map) return;
     const el = document.createElement('div');
     el.className = 'popup';
     const nombre = document.createElement('div');
@@ -180,7 +234,7 @@
   }
 
   function encuadrar(r) {
-    if (!r.paradas.length) return;
+    if (!map || !r.paradas.length) return;
     const b = new maplibregl.LngLatBounds();
     r.paradas.forEach((p) => b.extend([p.lon, p.lat]));
     if (b.isEmpty()) return;
@@ -400,14 +454,19 @@
         avisarEn(caja, 'Inicia sesión para marcarla.', entrar);
         return;
       }
+      const cliente = sb();
+      if (!cliente) {
+        avisarEn(caja, 'No se ha podido guardar. Inténtalo otra vez.');
+        return;
+      }
       const antes = !!r.me_sirvio;
       r.me_sirvio = !antes;
       r.utiles_count = (r.utiles_count || 0) + (antes ? -1 : 1);
       pintar();
       b.disabled = true;
       const peticion = antes
-        ? sb.from('rutas_utiles').delete().eq('ruta_id', r.id).eq('user_id', usuario.id)
-        : sb.from('rutas_utiles').insert({ ruta_id: r.id, user_id: usuario.id });
+        ? cliente.from('rutas_utiles').delete().eq('ruta_id', r.id).eq('user_id', usuario.id)
+        : cliente.from('rutas_utiles').insert({ ruta_id: r.id, user_id: usuario.id });
       peticion.then(function (res) {
         b.disabled = false;
         if (!res.error) return;
@@ -466,7 +525,7 @@
       b.append(num, texto);
       b.addEventListener('click', () => {
         abrirPopupParada(p, i);
-        map.flyTo({ center: [p.lon, p.lat], zoom: 16 });
+        if (map) map.flyTo({ center: [p.lon, p.lat], zoom: 16 });
       });
       caja.appendChild(b);
     });
@@ -477,8 +536,10 @@
     seleccionada = null;
     marcadores.forEach((m) => m.remove());
     marcadores = [];
-    const src = map.getSource('ruta-sel');
-    if (src) src.setData(COLECCION_VACIA);
+    if (map) {
+      const src = map.getSource('ruta-sel');
+      if (src) src.setData(COLECCION_VACIA);
+    }
     mapaResumen.textContent = 'Elige una ruta';
     reflejarEnLaDireccion(null);
   }
@@ -505,6 +566,8 @@
   // --- Carga ---
   pintarChips();
   function alLlegar({ data, error }) {
+    // Ya hay lista (o ha fallado): ahora sí, el mapa.
+    pedirMapa();
     if (error || !data) {
       resumen.textContent = 'No se pudieron cargar las rutas. Recarga en un momento.';
       // Fuera las siluetas: si se quedaran, parecería que sigue cargando.
@@ -546,32 +609,61 @@
   }
 
   // Quién ha entrado decide dos cosas de la lista: qué rutas tiene marcadas
-  // («Me ha servido») y cuáles son suyas. Por eso se pide con la sesión ya
-  // resuelta, y se vuelve a pedir si entra o sale sin recargar.
+  // («Me ha servido») y cuáles son suyas. La primera carga no espera a la
+  // sesión: se lee la función pública por `fetch`; si hay sesión, `auth.js`
+  // avisa por `SEVI.onAuth` y se vuelven a pedir con el cliente.
+  const cargarPublica = () => fetch(SUPABASE_URL + '/rest/v1/rpc/fn_rutas_publicas', {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: 'Bearer ' + SUPABASE_KEY,
+      'Content-Type': 'application/json',
+    },
+    body: '{}',
+  }).then((r) => {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  });
+
   let cargada = false;
+  let ultimaPeticion = 0;
+  function aplicar(data, error) {
+    if (cargada && !error && data) {
+      // Recarga por cambio de sesión: se actualizan los datos sin volver a
+      // elegir ruta ni mover el mapa.
+      const abierta = seleccionada && seleccionada.id;
+      todas = data.map((r) => ({ ...r, paradas: r.paradas || [] }));
+      seleccionada = todas.find((r) => r.id === abierta) || null;
+      pintarLista();
+      return;
+    }
+    cargada = true;
+    alLlegar({ data, error });
+  }
+
   function cargar() {
-    sb.rpc('fn_rutas_publicas').then(({ data, error }) => {
-      if (cargada && !error && data) {
-        // Recarga por cambio de sesión: se actualizan los datos sin volver a
-        // elegir ruta ni mover el mapa.
-        const abierta = seleccionada && seleccionada.id;
-        todas = data.map((r) => ({ ...r, paradas: r.paradas || [] }));
-        seleccionada = todas.find((r) => r.id === abierta) || null;
-        pintarLista();
-        return;
-      }
-      cargada = true;
-      alLlegar({ data, error });
+    const n = ++ultimaPeticion;
+    const cliente = usuario && sb();
+    const p = cliente
+      ? cliente.rpc('fn_rutas_publicas').then(({ data, error }) => ({ data, error }))
+      : cargarPublica().then(
+          (data) => ({ data, error: null }),
+          () => ({ data: null, error: true }));
+    p.then(({ data, error }) => {
+      // Si entretanto llegó la respuesta de la otra forma (con o sin sesión),
+      // esta ya no vale.
+      if (n !== ultimaPeticion) return;
+      aplicar(data, error);
     });
   }
-  sb.auth.getSession().then(({ data }) => {
-    usuario = data && data.session ? data.session.user : null;
-    cargar();
-    sb.auth.onAuthStateChange((evento, sesion) => {
-      const nuevo = sesion ? sesion.user : null;
-      if ((nuevo && nuevo.id) === (usuario && usuario.id)) return;
-      usuario = nuevo;
+
+  if (window.SEVI && window.SEVI.onAuth) {
+    window.SEVI.onAuth.push(function (user) {
+      const nuevo = user ? user.id : null;
+      if (nuevo === (usuario && usuario.id)) return;
+      usuario = user;
       cargar();
     });
-  }).catch(() => cargar());
+  }
+  cargar();
 })();
