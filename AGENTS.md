@@ -438,9 +438,11 @@ ficha. Ahora los sitios con datos tienen además un fichero propio, generado:
   recoger los cambios de la foto de lugares. No hay cron: son ficheros.
 - **Rendimiento (20-dic-2026, Lighthouse móvil):** el CSS de MapLibre y los
   scripts `maplibre-gl.js` y `pmtiles.js` (~270 KB) ya **no** van en
-  `lugar/index.html`: `lugar/ficha.js` los pide en `cargarMapa()` después del
-  primer pintado (`load` → `rAF` → `requestIdleCallback`, `async=false` en
-  orden maplibre → pmtiles). `estilo-mapa.js` se queda con defer porque es
+  `lugar/index.html`: `lugar/ficha.js` los pide en `cargarMapa()` después de
+  pintar la ficha (`pedirMapa()` → `requestIdleCallback` con tope de 2,5 s,
+  `async=false` en orden maplibre → pmtiles). No se piden en `load`: si
+  MapLibre termina antes del LCP, Lighthouse lo cuenta como bloqueante y el
+  LCP simulado salta a ~6 s. `estilo-mapa.js` se queda con defer porque es
   pequeño y versionado. Los datos empiezan en `arrancar()` sin esperar al
   `load`, y hay `preconnect` a Supabase. `#mapa-sitio` reserva sus 260 px con
   `background: var(--superficie)` mientras carga. Además la ficha usa

@@ -1151,36 +1151,30 @@
     corregir.hidden = false;
   }
 
+  // El mapa se pide cuando la ficha ya está pintada: MapLibre pesa 200 KB y
+  // ejecutarlo antes de que se pinte el nombre/horario alargaba el LCP en
+  // Lighthouse (el grafo del LCP lo contaba como script bloqueante).
+  function pedirMapa() {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(cargarMapa, { timeout: 2500 });
+    } else {
+      setTimeout(cargarMapa, 1200);
+    }
+  }
+
   function arrancar() {
-    // Los datos empiezan ya, sin esperar a que carguen imágenes y scripts:
-    // la foto de sitios es lo que llena la ficha y antes esperaba al `load`.
+    // Los datos empiezan ya, sin esperar a que carguen imágenes y scripts.
     if (!window.sevitimeLugares) { noEncontrado(); return; }
     // Solo el sitio de esta ficha, no los 8.900 de la foto (ver `cargarUno`).
     window.sevitimeLugares.cargarUno(clave).then(function (p) {
-      if (p) { pintar(p); return; }
+      if (p) { pintar(p); pedirMapa(); return; }
       // La foto es de la madrugada: un sitio que acaba de aparecer en OSM
       // puede no estar. Se pregunta a Overpass una vez antes de dar el enlace
       // por roto, igual que hace la app.
       return window.sevitimeLugares.buscarPorClave(clave).then(function (nuevo) {
-        if (nuevo) pintar(nuevo); else noEncontrado();
+        if (nuevo) { pintar(nuevo); pedirMapa(); } else noEncontrado();
       });
     }).catch(noEncontrado);
-
-    // El mapa, cuando el navegador ya ha pintado y tiene un rato libre.
-    const pedirMapa = function () {
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(cargarMapa, { timeout: 2500 });
-      } else {
-        setTimeout(cargarMapa, 1200);
-      }
-    };
-    if (document.readyState === 'complete') {
-      requestAnimationFrame(pedirMapa);
-    } else {
-      window.addEventListener('load', function () {
-        requestAnimationFrame(pedirMapa);
-      }, { once: true });
-    }
   }
 
   if (document.readyState === 'loading') {

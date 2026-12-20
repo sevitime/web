@@ -1757,12 +1757,26 @@ const CATEGORIAS_LUGARES = {
       const lon = e.lon != null ? e.lon : (e.center && e.center.lon);
       return cercaDelPunto(lat, lon);
     };
+    const cambioCerca = (c) => {
+      if (!c) return false;
+      if (c.place_key) {
+        const pt = puntoDeClave(c.place_key);
+        if (pt && cercaDelPunto(pt.lat, pt.lon)) return true;
+      }
+      return cercaDelPunto(c.lat, c.lon);
+    };
     return Promise.all([
       fetch(SNAPSHOT_URL)
         .then((r) => r.json())
-        .then((d) => mapaAlDia(d.generada).then((cambios) =>
-          aplicarMapaAlDia(d.elements || [], cambios)))
-        .then((elementos) => elementos.filter(enCaja).map(aLugar).filter(Boolean)),
+        .then((d) => {
+          // Se filtra ANTES de aplicar el mapa al día: si no, con cualquier
+          // cambio reciente `aplicarMapaAlDia` recorría los 8.900 elementos
+          // calculando `claveDe` para todos (era el TBT que quedaba).
+          const elementsCaja = (d.elements || []).filter(enCaja);
+          return mapaAlDia(d.generada).then((cambios) =>
+            aplicarMapaAlDia(elementsCaja, (cambios || []).filter(cambioCerca)));
+        })
+        .then((elementos) => elementos.map(aLugar).filter(Boolean)),
       manuales().then((filas) => filas.map(aLugarManual).filter(Boolean)),
       ocultos(),
       clavesConVotos(),
