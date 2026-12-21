@@ -1375,3 +1375,12 @@ como en la app (`docs/sql/planes.sql`):
   token anónimo guardado en `localStorage` se adopta al entrar
   (`fn_adoptar_respuesta`). Los mensajes de plantilla y el recordatorio local
   del móvil siguen solo en la app.
+
+## Lotería de Navidad (`/loteria/`, 22-dic-2026)
+
+Los 13 premios grandes en vivo. No tiene datos propios: lee la fila de
+`avisos` con clave `loteria-navidad-2026` (la tarjeta de la portada de la
+app), que reescribe la Edge Function `loteria-navidad` del repo de la app solo
+con números que coinciden en RTVE y El Español. `tool/loteria.test.mjs`
+comprueba que la página entiende ese texto. Para otro año: cambiar `CLAVE`,
+`FIN` y los textos. El evento «Lotería de Navidad» de `eventos` enlaza aquí.
