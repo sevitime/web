@@ -52,9 +52,10 @@ export function bloque(datos = DATOS) {
     ].join('\n');
   });
   const sitios = (lista) => lista.map((s) => {
+    // Los de la UE solo traen nota: el requisito ya está en la cabecera.
     const texto = s.horario || s.quien;
     const nota = s.nota ? ` <span class="gr-condicion">${esc(s.nota)}</span>` : '';
-    return `    <li>${enlace(s.nombre, s.web)}. ${esc(texto)}${nota}</li>`;
+    return `    <li>${enlace(s.nombre, s.web)}.${texto ? ' ' + esc(texto) : ''}${nota}</li>`;
   });
   return [
     `  <section class="gr-seccion" aria-labelledby="gr-semana">`,

@@ -80,3 +80,8 @@ test('la guía de Supabase se usa si es más nueva, y no si es más vieja o est�
   assert.equal(G.elegirDatos(DATOS, '{}'), DATOS);
   assert.equal(G.elegirDatos(DATOS, null), DATOS);
 });
+
+test('la página no enseña huecos sin rellenar', async () => {
+  const { bloque } = await import('./generar_gratis.mjs');
+  assert.doesNotMatch(bloque(), /undefined|null|NaN/);
+});
