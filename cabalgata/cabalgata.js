@@ -6,7 +6,9 @@
   const C = window.SeviCabalgata;
   const $ = (id) => document.getElementById(id);
 
-  if (C.yaPaso(new Date())) $('cb-ya-paso').hidden = false;
+  const pasada = C.yaPaso(new Date());
+  if (pasada) $('cb-ya-paso').hidden = false;
+  if (pasada || (window.SeviIOS && window.SeviIOS.es)) $('cb-app').hidden = true;
 
   // --- Mapa ---
   let map = null;
