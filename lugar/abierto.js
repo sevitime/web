@@ -101,7 +101,11 @@
     return new Promise(function (listo) {
       if (!navigator.geolocation) { listo(null); return; }
       navigator.geolocation.getCurrentPosition(
-        function (p) { listo({ lat: p.coords.latitude, lon: p.coords.longitude }); },
+        function (p) {
+          // Sin precisión (un PC sin GPS) no se sabe si está delante: como
+          // si no la hubiera dado.
+          listo(p.coords.accuracy <= 500 ? { lat: p.coords.latitude, lon: p.coords.longitude } : null);
+        },
         function () { listo(null); },
         { enableHighAccuracy: true, timeout: o.timeout || 8000, maximumAge: 60000 }
       );

@@ -731,6 +731,8 @@
     } catch (_) {}
     if (!concedido || !navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(function (pos) {
+      // Un PC sin GPS falla en kilómetros: mejor sin distancia que con una falsa.
+      if (!(pos.coords.accuracy <= 500)) return;
       const m = window.sevitimeLugares.metros({ lat: pos.coords.latitude, lon: pos.coords.longitude },
         { lat: p.lat, lon: p.lon });
       const km = m / 1000;
@@ -740,7 +742,7 @@
         : Math.max(1, Math.round(km * 12)) + ' min andando';
       caja.textContent = (km >= 1.5 ? '🚗 ' : '🚶 ') + window.sevitimeLugares.formatDist(m) + ' · ' + tiempo;
       caja.hidden = false;
-    }, function () {}, { timeout: 8000, maximumAge: 300000 });
+    }, function () {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 });
   }
 
   // Lo que hay programado en este sitio, de hoy en adelante.

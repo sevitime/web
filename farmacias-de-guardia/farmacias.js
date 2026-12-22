@@ -222,20 +222,36 @@
       });
   }
 
+  // Un PC no tiene GPS: el navegador estima dónde está por la conexión y puede
+  // fallar en kilómetros. Con más de estos metros de error, no se usa.
+  const ERROR_MAXIMO = 500;
+
+  const avisoUbicacion = document.getElementById('aviso-ubicacion');
+  const avisoPermiso = avisoUbicacion.textContent;
+  function sinUbicacion(texto) {
+    boton.disabled = false;
+    boton.textContent = 'Ver la más cercana';
+    avisoUbicacion.textContent = texto;
+    avisoUbicacion.hidden = false;
+  }
+
   function ubicar() {
     if (!navigator.geolocation) return;
     boton.disabled = true;
     boton.textContent = 'Buscando tu ubicación…';
     navigator.geolocation.getCurrentPosition(
       function (p) {
+        if (!(p.coords.accuracy <= ERROR_MAXIMO)) {
+          // Mandaría a una farmacia que no es la más cercana.
+          sinUbicacion('Tu navegador no sabe bien dónde estás. Es normal en un ordenador, que no tiene GPS. ' +
+            (fijo ? 'Salen todas las de ' + fijo + ', sin ordenar por cercanía.' : 'Elige tu municipio y salen las suyas.'));
+          return;
+        }
+        avisoUbicacion.hidden = true;
         posicion = { lat: p.coords.latitude, lon: p.coords.longitude };
         if (todas.length) pintar();
       },
-      function () {
-        boton.disabled = false;
-        boton.textContent = 'Ver la más cercana';
-        document.getElementById('aviso-ubicacion').hidden = false;
-      },
+      function () { sinUbicacion(avisoPermiso); },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
   }

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-xt/vLjJr7+0x2A/eg35yAEDkJnwPOdCxBMDKOnM2Pq8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-alxsCuO2Owg1sDXtirb8rTDOZPOqoOjpFzAh/b7WunE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Un punto de encuentro — SeviTime</title>
 <meta name="description" content="Alguien te ha mandado dónde queda en Sevilla. El enlace caduca solo.">
@@ -401,6 +401,15 @@
         function (pos) {
           boton.disabled = false;
           boton.textContent = 'Dejar de verme';
+          // Sin GPS (un PC) el error es de kilómetros. No se corta: un móvil
+          // empieza así y afina en unos segundos.
+          if (!(pos.coords.accuracy <= 500)) {
+            if (!marcador) {
+              decir('Tu navegador todavía no sabe bien dónde estás. Si es un ' +
+                'ordenador, es normal: no tiene GPS. Prueba desde el móvil.');
+            }
+            return;
+          }
           var lat = pos.coords.latitude;
           var lon = pos.coords.longitude;
 

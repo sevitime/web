@@ -201,7 +201,12 @@
       if (p.state !== 'granted') return null;
       return await new Promise(function (listo) {
         navigator.geolocation.getCurrentPosition(
-          function (pos) { listo({ lat: pos.coords.latitude, lon: pos.coords.longitude }); },
+          function (pos) {
+            // Para el cielo basta con acertar la comarca; un PC sin GPS puede
+            // dar la ciudad del proveedor.
+            listo(pos.coords.accuracy <= 20000
+              ? { lat: pos.coords.latitude, lon: pos.coords.longitude } : null);
+          },
           function () { listo(null); },
           { timeout: 5000, maximumAge: 300000 }
         );

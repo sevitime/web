@@ -101,6 +101,11 @@
 
   // --- Ubicación ------------------------------------------------------------
 
+  // Un PC no tiene GPS: el navegador estima dónde está por la conexión y puede
+  // fallar en kilómetros. Con más de estos metros de error, no se usa.
+  const ERROR_MAXIMO = 500;
+  const imprecisa = (pos) => !(pos.coords.accuracy <= ERROR_MAXIMO);
+
   function pedirUbicacion() {
     const boton = $('btn-ubicacion');
     if (!navigator.geolocation) {
@@ -129,9 +134,15 @@
             'solo cubre Sevilla y su provincia. La lista sale del centro de la ciudad.');
           return;
         }
+        if (imprecisa(pos)) {
+          volverAlBoton(boton);
+          avisar('Tu navegador no sabe bien dónde estás. Es normal en un ordenador, ' +
+            'que no tiene GPS. La lista sale del centro de Sevilla.');
+          return;
+        }
         estado.origen = punto;
         estado.ubicacionReal = true;
-        avisar('sevi:ubicacion', estado.origen);
+        contar('sevi:ubicacion', estado.origen);
         estado.orden = 'distancia';
         estado.visibles = POR_TANDA;
         $('orden').value = 'distancia';
@@ -172,7 +183,7 @@
 
   // Para las tarjetas de arriba, que van en su propio fichero: la ubicación y
   // los sitios ya los tiene esta página, no hay que pedirlos otra vez.
-  function avisar(nombre, detalle) {
+  function contar(nombre, detalle) {
     document.dispatchEvent(new CustomEvent(nombre, { detail: detalle }));
   }
 
@@ -329,9 +340,15 @@
             'marcarlo en el mapa.');
           return;
         }
+        if (imprecisa(pos)) {
+          avisar('Tu navegador no sabe bien dónde estás. Te llevamos al mapa para ' +
+            'que lo marques tú.');
+          setTimeout(() => { location.href = '/mapa/?modo=sugerir'; }, 1600);
+          return;
+        }
         estado.origen = punto;
         estado.ubicacionReal = true;
-        avisar('sevi:ubicacion', estado.origen);
+        contar('sevi:ubicacion', estado.origen);
         guardarPermiso();
         $('ubicacion-caja').hidden = true;
         avisoUbicacion.hidden = true;
@@ -842,9 +859,10 @@
           tomadoEl: pos.timestamp,
         };
         if (L.metros(punto, L.SEVILLA) > LEJOS) return;
+        if (imprecisa(pos)) { $('ubicacion-caja').hidden = false; return; }
         estado.origen = punto;
         estado.ubicacionReal = true;
-        avisar('sevi:ubicacion', estado.origen);
+        contar('sevi:ubicacion', estado.origen);
         estado.orden = 'distancia';
         $('orden').value = 'distancia';
         pintar();
@@ -858,7 +876,7 @@
     Promise.all([L.cargar(), cargarNotas()])
       .then(([sitios, notas]) => {
         estado.sitios = sitios;
-        avisar('sevi:sitios', sitios);
+        contar('sevi:sitios', sitios);
         estado.notas = notas;
         pintar();
       })

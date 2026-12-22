@@ -111,6 +111,13 @@
       return;
     }
 
+    if (!(pos.coords.accuracy <= 500)) {
+      boton.disabled = false;
+      aviso.className = 'sellar-aviso malo';
+      aviso.textContent = 'Tu navegador no sabe bien dónde estás. Para sellar hace falta un móvil con GPS, en el sitio.';
+      return;
+    }
+
     const m = metros(pos.coords.latitude, pos.coords.longitude, lugar.lat, lugar.lon);
     const kmh = (pos.coords.speed != null && pos.coords.speed >= 0)
       ? pos.coords.speed * 3.6 : 0;

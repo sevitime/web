@@ -163,10 +163,15 @@
     return filas;
   }
 
+  // Un PC no tiene GPS: el navegador estima dónde está por la conexión y puede
+  // fallar en kilómetros. Con más de estos metros de error, no se usa.
+  const ERROR_MAXIMO = 500;
+
   function ubicar(alFallar) {
     if (!navigator.geolocation) { alFallar(); return; }
     navigator.geolocation.getCurrentPosition(
       function (pos) {
+        if (!(pos.coords.accuracy <= ERROR_MAXIMO)) { alFallar(true); return; }
         punto = { lat: pos.coords.latitude, lon: pos.coords.longitude };
         orden = 'cerca';
         // La misma marca que Explorar: quien ya ha dicho que sí no tiene que
@@ -182,8 +187,11 @@
     $('aviso').textContent = '';
     if (id === 'cerca' && !punto) {
       $('aviso').textContent = 'Buscando tu ubicación…';
-      ubicar(function () {
-        $('aviso').textContent = 'Sin tu ubicación no podemos ordenar por cercanía.';
+      ubicar(function (imprecisa) {
+        $('aviso').textContent = imprecisa === true
+          ? 'Tu navegador no sabe bien dónde estás, así que no podemos ordenar por cercanía. ' +
+            'Es normal en un ordenador, que no tiene GPS.'
+          : 'Sin tu ubicación no podemos ordenar por cercanía.';
       });
       return;
     }

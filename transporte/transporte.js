@@ -511,6 +511,10 @@
     if (!document.hidden) releer();
   });
 
+  // Un PC no tiene GPS: el navegador estima dónde está por la conexión y puede
+  // fallar en kilómetros. Con más de estos metros de error, no se usa.
+  const ERROR_MAXIMO = 500;
+
   function ubicar() {
     if (!navigator.geolocation) {
       estado.textContent = 'Tu navegador no sabe decirnos dónde estás.';
@@ -519,7 +523,14 @@
     estado.hidden = false;
     estado.textContent = 'Buscando tu ubicación…';
     navigator.geolocation.getCurrentPosition(
-      function (p) { buscar({ lat: p.coords.latitude, lon: p.coords.longitude }); },
+      function (p) {
+        if (!(p.coords.accuracy <= ERROR_MAXIMO)) {
+          estado.textContent = 'Tu navegador no sabe bien dónde estás, y te enseñaríamos paradas ' +
+            'que no son las tuyas. Es normal en un ordenador, que no tiene GPS: prueba desde el móvil.';
+          return;
+        }
+        buscar({ lat: p.coords.latitude, lon: p.coords.longitude });
+      },
       function () {
         estado.textContent = 'Sin tu ubicación no podemos decirte qué tienes cerca. ' +
           'Puedes permitirla y volver a intentarlo.';

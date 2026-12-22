@@ -150,6 +150,16 @@
         pintar();
         return;
       }
+      // Dentro de la provincia también puede fallar en kilómetros.
+      if (!(p.coords.accuracy <= 500)) {
+        posicion = null;
+        boton.disabled = false;
+        aviso.textContent = 'Tu navegador no sabe bien dónde estás. Es normal en un ordenador, ' +
+          'que no tiene GPS: elige tu municipio arriba.';
+        aviso.hidden = false;
+        pintar();
+        return;
+      }
       posicion = { lat, lon };
       caja.hidden = true;
       aviso.hidden = true;
@@ -158,7 +168,7 @@
       boton.disabled = false;
       aviso.textContent = avisoPermiso;
       aviso.hidden = false;
-    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
   }
 
   cargar().then((filas) => {
