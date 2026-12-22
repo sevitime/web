@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
-  descripcionCorta, elegir, fechaLarga, paginaDe, slugDe, xml,
+  datosEstructurados, descripcionCorta, elegir, fechaLarga, paginaDe, precioDe, slugDe, xml,
 } from './generar_eventos.mjs';
 
 const molde = readFileSync(new URL('../evento/_plantilla.html', import.meta.url), 'utf8');
@@ -82,4 +82,28 @@ test('todas las páginas publicadas tienen su sitemap y el índice apunta a ella
     assert.ok(mapa.includes(`/evento/${slug}/`), `${slug} falta en sitemap-eventos.xml`);
   }
   assert.match(readFileSync(new URL('../robots.txt', import.meta.url), 'utf8'), /sitemap-eventos\.xml/);
+});
+
+test('el precio solo sale cuando la descripción lo dice sin dudas', () => {
+  const p = (descripcion) => precioDe({ descripcion });
+  assert.deepEqual(p('Gratis, con invitación.\n\nCoro.'), { min: 0, max: 0 });
+  assert.deepEqual(p('¡ENTRADA LIBRE! Jam.'), { min: 0, max: 0 });
+  assert.deepEqual(p('Teatro.\n\nPrecio: 23€'), { min: 23, max: 23 });
+  assert.deepEqual(p('Teatro.\n\nPrecio: 0€'), { min: 0, max: 0 });
+  assert.deepEqual(p('De 31,50 a 85 €.'), { min: 31.5, max: 85 });
+  assert.deepEqual(p('12 €. Concierto de piano.'), { min: 12, max: 12 });
+  for (const duda of ['', 'Casi todos con entrada libre.', 'Precio: 6/10€',
+    'Precio: Consultar programación', 'Belén: 2 € adultos y 1 € niños',
+    'Un recinto gratuito.\n\nPrecio: 8 €', 'Gratis.\n\nPista: 8 €', 'Gratisfacción',
+    '12 €. Los niños, 6 €.', '2 € adultos y 1 € niños']) {
+    assert.equal(p(duda), null, duda);
+  }
+});
+
+test('sin precio conocido no se inventa una oferta', () => {
+  const url = 'https://sevitime.com/evento/x/';
+  assert.equal(datosEstructurados(ev(), url, 'hoy').offers, undefined);
+  const gratis = datosEstructurados(ev({ descripcion: 'Gratis.' }), url, 'hoy');
+  assert.equal(gratis.offers.price, 0);
+  assert.equal(gratis.isAccessibleForFree, true);
 });

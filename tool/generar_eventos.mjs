@@ -151,6 +151,34 @@ function cartelDe(e) {
   return `<div class="evento-img-vacia" aria-hidden="true">\n      <span class="evento-img-vacia-icono">${escapar(e.icono || '📅')}</span>\n      <span class="evento-img-vacia-tipo">${escapar(e.categoria || 'Evento')}</span>\n    </div>`;
 }
 
+/// El precio, solo si la descripción lo dice sin dudas: un párrafo que
+/// empieza por «Gratis», por «12 €.» o por «De 16 a 27 €.».
+/// Con «2 € adultos y 1 € niños», o si habla de gratis y de pago a la vez,
+/// `null`: Google enseña este dato y es peor equivocarse que callarse.
+export function precioDe(e) {
+  const texto = String(e.descripcion || '');
+  const num = (s) => Number(s.replace(',', '.'));
+  const vistos = [];
+  for (const linea of texto.split('\n')) {
+    const p = linea.trim().replace(/^Precio:\s*/i, '');
+    if (/^(gratis|gratuit[oa]|entrada gratuita|¡?entrada libre)(?![\wáéíóú])/i.test(p)) {
+      vistos.push({ min: 0, max: 0 });
+      continue;
+    }
+    const uno = p.match(/^(\d+(?:,\d{1,2})?)\s*€(?:\.(?:\s|$)|$)/);
+    const dos = p.match(/^De (\d+(?:,\d{1,2})?) a (\d+(?:,\d{1,2})?)\s*€(?:\.(?:\s|$)|$)/i);
+    if (uno) vistos.push({ min: num(uno[1]), max: num(uno[1]) });
+    else if (dos) vistos.push({ min: num(dos[1]), max: num(dos[2]) });
+  }
+  if (vistos.length !== 1) return null;
+  const [v] = vistos;
+  if (v.max > 0 && /gratis|gratuit|entrada libre/i.test(texto)) return null;
+  // Otro importe en el texto: habría que saber cuál es la entrada.
+  const importes = texto.match(/\d\s*(€|euros)/gi) || [];
+  if (importes.length > (/(^|\D)0\s*€/.test(texto) || v.max > 0 ? 1 : 0)) return null;
+  return v;
+}
+
 export function datosEstructurados(e, canonical, fecha) {
   const ev = {
     '@context': 'https://schema.org',
@@ -174,6 +202,16 @@ export function datosEstructurados(e, canonical, fecha) {
   if (e.imagen || e.imagenCard) ev.image = imagenDe(e);
   if (e.url) ev.sameAs = e.url;
   if (e.categoria) ev.keywords = e.categoria;
+  const precio = precioDe(e);
+  if (precio) {
+    if (precio.max === 0) ev.isAccessibleForFree = true;
+    ev.offers = precio.min === precio.max
+      ? { '@type': 'Offer', price: precio.min, priceCurrency: 'EUR', url: e.url || canonical }
+      : {
+        '@type': 'AggregateOffer', lowPrice: precio.min, highPrice: precio.max,
+        priceCurrency: 'EUR', url: e.url || canonical,
+      };
+  }
   ev.description = ev.description || (e.nombre + ' en ' + (e.lugar || 'Sevilla') + ', ' + fecha + '.');
   return ev;
 }
