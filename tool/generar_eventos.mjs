@@ -233,6 +233,7 @@ const PAGINAS_PROPIAS = [
   [/^heraldo-real-2027-01-04$/, '/cabalgata/#heraldo', 'Recorrido del Heraldo y la Cabalgata'],
   [/^nochevieja-en-la-plaza-nueva-2026-12-31$/, '/nochevieja/', 'Uvas, Metro y autobuses en Nochevieja'],
   [/^loteria-de-navidad-2026-12-22$/, '/loteria/', 'Ver los premios'],
+  [/^loteria-del-nino-2027-01-06$/, '/loteria-nino/', 'Ver los premios'],
 ];
 
 function masCompleta(slug) {

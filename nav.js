@@ -121,6 +121,7 @@ window.SeviLlegada = function (contenedor) {
   var boton = menu.querySelector('.nav-btn-mapa');
 
   [['/loteria/', 'Loter\u00eda de Navidad', '2026-12-23T00:00:00+01:00'],
+   ['/loteria-nino/', 'Loter\u00eda del Ni\u00f1o', '2027-01-07T12:00:00+01:00'],
    ['/noticias/', 'Noticias'], ['/transporte/', 'Transporte'],
    ['/cronologia/', 'Qu\u00e9 pasa'], ['/ranking/', 'Cuadro de honor'],
    ['/mapa/', 'Mapa'], ['/guardados/', 'Guardados'],
