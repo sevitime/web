@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cabalgata de Reyes Sevilla 2027: recorrido, horario y a qué hora pasa por tu calle — SeviTime</title>
-<meta name="description" content="La Cabalgata de Reyes del Ateneo sale el martes 5 de enero de 2027 a las 16:00 de la avenida de María Luisa, junto al Casino de la Exposición. El recorrido en el mapa, la hora de paso por cada calle y por dónde pasa más cerca de ti.">
+<meta name="description" content="La Cabalgata de Reyes de Sevilla sale el martes 5 de enero de 2027 a las 16:00. Recorrido en el mapa, hora de paso por cada calle, cortes de tráfico y Heraldo Real.">
 <link rel="canonical" href="https://sevitime.com/cabalgata/">
 <meta property="og:title" content="Cabalgata de Reyes Sevilla 2027: ¿a qué hora pasa por tu calle?">
 <meta property="og:description" content="Recorrido, horas de paso por cada calle y la más cercana a ti. Martes 5 de enero, desde las 16:00.">
@@ -86,6 +86,16 @@
   .btn-compartir:hover { background: var(--superficie); }
   .btn-compartir:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
   .cb-compartir p { margin: 0; font-size: var(--t-etiqueta); color: var(--apagado); }
+  .cb-indice { display: flex; flex-wrap: wrap; column-gap: 20px; margin: 0 0 12px; font-size: var(--t-cuerpo); }
+  .cb-indice a { display: inline-flex; align-items: center; min-height: 44px; }
+  .cb-indice a, .cb-seccion a, .cb-pie a { color: var(--verde-claro); }
+  .cb-seccion { margin: 32px 0 0; scroll-margin-top: 80px; font-size: var(--t-cuerpo); line-height: 1.5; color: var(--apagado); }
+  .cb-seccion h2 { margin: 0 0 8px; font-size: var(--t-seccion); color: var(--texto); }
+  .cb-seccion h3 { margin: 16px 0 4px; font-size: var(--t-item); color: var(--texto); }
+  .cb-seccion p { margin: 0 0 10px; text-wrap: pretty; }
+  .cb-seccion ul { margin: 0 0 10px; padding-left: 20px; }
+  .cb-seccion li { margin: 0 0 6px; }
+  .cb-seccion strong { color: var(--texto); }
   .cb-nota, .cb-pie { margin: 20px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
 </style>
 </head>
@@ -140,6 +150,13 @@
 
   <p class="cb-resumen"><strong>Martes 5 de enero de 2027.</strong> La Cabalgata del Ateneo sale a las 16:00 de la avenida de María Luisa, junto al Casino de la Exposición, y recorre la Macarena, el centro, Triana y Los Remedios hasta las 22:00. Es gratis, y los Reyes Magos van al final del cortejo.</p>
 
+  <nav class="cb-indice" aria-label="En esta página">
+    <a href="#horas">Horas</a>
+    <a href="#cortes">Cortes</a>
+    <a href="#heraldo">Heraldo Real</a>
+    <a href="#preguntas">Preguntas</a>
+  </nav>
+
   <div class="ubicacion-caja" id="caja-ubicacion">
     <p>Con tu ubicación te decimos por qué calle pasa más cerca de ti y a qué hora.</p>
     <button class="btn-ubicacion" id="btn-ubicacion" type="button">¿Cuándo pasa cerca de mí?</button>
@@ -161,7 +178,7 @@
 
   <div class="cb-mapa" id="map" role="region" aria-label="Mapa del recorrido de la Cabalgata de Reyes"></div>
 
-  <h2 class="cb-titulo">Horas de paso</h2>
+  <h2 class="cb-titulo" id="horas" style="scroll-margin-top: 80px">Horas de paso</h2>
   <p class="cb-ayuda">En negrita, las que da el Ayuntamiento. Las demás son aproximadas: llega con tiempo.</p>
   <!-- recorrido -->
   <ol class="cb-lista" id="cb-lista">
@@ -203,9 +220,60 @@
   </ol>
   <!-- /recorrido -->
 
+  <section class="cb-seccion" id="cortes" aria-labelledby="t-cortes">
+    <h2 id="t-cortes">Cortes de tráfico y dónde no aparcar</h2>
+    <h3>Calles cortadas el 5 de enero, hasta que termine</h3>
+    <ul>
+      <li><strong>Desde las 12:30:</strong> avenida de María Luisa.</li>
+      <li><strong>Desde las 13:45:</strong> La Rábida, desde el paseo de las Delicias, y Palos de la Frontera, entre La Rábida y la glorieta de San Diego.</li>
+    </ul>
+    <p>El resto del recorrido no tiene hora de corte publicada: evita pasar en coche por esas calles esa tarde.</p>
+    <h3>Prohibido aparcar el 5 de enero</h3>
+    <ul>
+      <li>Feria, entre Correduría y Escoberos</li>
+      <li>Trajano</li>
+      <li>Plaza del Duque, junto al hotel y El Corte Inglés</li>
+      <li>San Pablo, entera</li>
+      <li>San Jacinto, entre Pagés del Corro y Esperanza de Triana</li>
+    </ul>
+    <h3>Autobús y tranvía</h3>
+    <ul>
+      <li><strong>Tranvía (T1):</strong> por las tardes solo llega a Puerta de Jerez, de 16:00 a 22:30 más o menos.</li>
+      <li><strong>TB1:</strong> se queda en Ponce de León de 18:00 a 22:30 más o menos.</li>
+      <li><strong>Otras líneas</strong> pueden cambiar su recorrido por los cortes. Mira las próximas salidas en <a href="/transporte/">Transporte</a>.</li>
+    </ul>
+  </section>
+
+  <section class="cb-seccion" id="heraldo" aria-labelledby="t-heraldo">
+    <h2 id="t-heraldo">El Heraldo Real, el 4 de enero</h2>
+    <p>La tarde antes sale el Heraldo Real del Ateneo: <strong>lunes 4 de enero, a las 17:30, desde la calle Orfila</strong>. Termina sobre las 20:30.</p>
+    <p><strong>Ida:</strong> Orfila, Cuna, plaza de Villasís, plaza del Salvador, Francisco Bruna, plaza de San Francisco, Hernando Colón, Alemanes, Placentines, plaza Virgen de los Reyes, plaza del Triunfo, Fray Ceferino González y avenida de la Constitución.</p>
+    <p><strong>Vuelta:</strong> plaza Nueva, Méndez Núñez, plaza de la Magdalena, O'Donnell, Campana, Martín Villa, plaza de Villasís y Orfila.</p>
+    <p>El Ayuntamiento recomienda verlo en sitios amplios: el Salvador, San Francisco, Virgen de los Reyes, el Triunfo, la avenida de la Constitución, plaza Nueva o la Magdalena.</p>
+  </section>
+
+  <section class="cb-seccion" id="preguntas" aria-labelledby="t-preguntas">
+    <h2 id="t-preguntas">Preguntas rápidas</h2>
+    <h3>¿Qué día es la Cabalgata de Reyes de Sevilla?</h3>
+    <p>El martes 5 de enero de 2027, de 16:00 a 22:00.</p>
+    <h3>¿De dónde sale?</h3>
+    <p>De la avenida de María Luisa, junto al Casino de la Exposición. Termina en Palos de la Frontera.</p>
+    <h3>¿Hace falta entrada?</h3>
+    <p>No. Se ve gratis desde la calle.</p>
+    <h3>¿A qué hora pasa por Triana?</h3>
+    <p>Cruza el puente de Triana sobre las 19:10, va por San Jacinto a las 19:20 y llega a plaza de Cuba a las 20:00.</p>
+    <h3>¿Dónde verla de día, con niños pequeños?</h3>
+    <p>En la primera parte: anochece sobre las 18:20, y antes pasa por Menéndez y Pelayo (16:10), Recaredo (16:45), la Ronda de Capuchinos (17:15) y Resolana (17:55).</p>
+    <h3>¿Cuándo pasan los Reyes Magos?</h3>
+    <p>Al final del cortejo, así que en cada calle los verás más tarde de la hora de paso.</p>
+    <h3>¿Hay más cabalgatas?</h3>
+    <p>Sí, los distritos de Sevilla tienen previstas las suyas para la mañana del 6 de enero.</p>
+    <p>¿Te falta algún regalo? Mira <a href="/tiendas-festivos/">qué tiendas abren en festivos</a>.</p>
+  </section>
+
   <p class="cb-pie">
     Las horas son las del paso de la cabalgata, y el cortejo tarda en pasar entero.
-    Salen del <a href="https://www.sevilla.org/navidad-2026/plan-navidad-2026-2027-v7.pdf" rel="noopener" target="_blank">Plan de Movilidad de Navidad del Ayuntamiento de Sevilla</a>;
+    Horas, cortes y Heraldo salen del <a href="https://www.sevilla.org/navidad-2026/plan-navidad-2026-2027-v7.pdf" rel="noopener" target="_blank">Plan de Movilidad de Navidad del Ayuntamiento de Sevilla</a>;
     el trazado del recorrido y el mapa, de © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">colaboradores de OpenStreetMap</a>. También en <a href="/">la app de SeviTime</a>, que te avisa en la portada los días de antes.
   </p>
 </main>

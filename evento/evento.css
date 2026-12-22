@@ -140,3 +140,6 @@ button.accion-quien::after { content: '›'; margin-left: auto; color: var(--ten
   background: var(--superficie-alta); color: var(--texto); border: 1px solid var(--borde);
   font-size: var(--t-cuerpo); box-shadow: 0 6px 24px rgba(0,0,0,.3);
 }
+
+/* El enlace a la página propia de un evento grande (Cabalgata, Lotería…). */
+.evento-mas { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--verde-claro); }

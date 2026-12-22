@@ -40,3 +40,15 @@ test('textos', () => {
   assert.equal(C.textoDistancia(1240), 'a 1,2 km');
   assert.equal(C.textoDistancia(40), 'al lado');
 });
+
+test('la página cuenta los cortes, el Heraldo y las preguntas, y su índice llega', () => {
+  const html = readFileSync(new URL('../cabalgata/index.html', import.meta.url), 'utf8');
+  for (const [, id] of html.matchAll(/href="#([a-z]+)"/g)) assert.ok(html.includes(`id="${id}"`), id);
+  // Las horas que repiten las preguntas son las de la lista de calles.
+  const hora = (calle) => C.horaTexto(C.DATOS.tramos.find((t) => t.n === calle).h);
+  assert.equal(hora('Menéndez y Pelayo'), '16:10');
+  assert.equal(hora('Recaredo'), '16:45');
+  assert.equal(hora('Ronda de Capuchinos'), '17:15');
+  assert.equal(hora('Resolana'), '17:55');
+  assert.equal(hora('San Jacinto'), '19:20');
+});

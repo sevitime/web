@@ -216,14 +216,28 @@ export function datosEstructurados(e, canonical, fecha) {
   return ev;
 }
 
+/// Los eventos que tienen su propia página, mucho más completa que la ficha:
+/// se enlaza arriba, para la gente y para que Google sepa cuál es la buena.
+const PAGINAS_PROPIAS = [
+  [/^cabalgata-de-reyes-2027-01-05$/, '/cabalgata/', 'Mapa y hora de paso por tu calle'],
+  [/^heraldo-real-2027-01-04$/, '/cabalgata/#heraldo', 'Recorrido del Heraldo y la Cabalgata'],
+  [/^nochevieja-en-la-plaza-nueva-2026-12-31$/, '/nochevieja/', 'Uvas, Metro y autobuses en Nochevieja'],
+  [/^loteria-de-navidad-2026-12-22$/, '/loteria/', 'Ver los premios'],
+];
+
+function masCompleta(slug) {
+  const p = PAGINAS_PROPIAS.find(([patron]) => patron.test(slug));
+  return p ? `<p><a class="evento-mas" href="${p[1]}">${escapar(p[2])}</a></p>\n    ` : '';
+}
+
 export function paginaDe(e, molde) {
   const canonical = 'https://sevitime.com/evento/' + e.slug + '/';
   const fecha = fechaLarga(e);
   const titulo = e.nombre + ' — Eventos en Sevilla — SeviTime';
   const descripcion = descripcionCorta(e);
-  const sobre = e.descripcion && e.descripcion.trim()
+  const sobre = masCompleta(e.slug) + (e.descripcion && e.descripcion.trim()
     ? `<section class="evento-sobre">\n      <h2>Sobre el evento</h2>\n      ${parrafos(e.descripcion)}\n    </section>`
-    : '';
+    : '');
   const valores = {
     clave: escapar(e.clave),
     slug: escapar(e.slug),
