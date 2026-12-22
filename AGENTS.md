@@ -14,6 +14,19 @@ La copia completa de esta web está en `/home/selu/Documentos/sevitime-web` y
 se guarda junto a la copia de la app, pero los repositorios Git siguen siendo
 independientes.
 
+## Antes de tocar nada: bajar lo que haya en GitHub
+
+Selu trabaja también desde el móvil y hay tareas automáticas que hacen commits,
+así que esta copia puede estar atrasada. Al empezar, y otra vez justo antes de
+subir:
+
+1. `git status` y `git fetch`. Si hay cambios sin guardar que no son tuyos,
+   puede haber otro agente trabajando: no los toques y pregunta.
+2. `git pull --rebase` si el remoto va por delante.
+3. Si el push se rechaza, mira qué commits faltan (`git log HEAD..origin/main`),
+   ponte encima de ellos y repite las comprobaciones. **Nunca `push --force` en
+   `main`**: borraría el trabajo de otro.
+
 ## La web tiene que comportarse como la app
 
 En lo que comparten, la web y la app funcionan igual, se llaman igual y piden
