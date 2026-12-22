@@ -222,3 +222,11 @@ html:not([data-cielo="noche"]) .luna, [data-nubes] .astro { display: none; }
 @media (min-width: 720px) and (max-width: 940px) {
   .capturas ul { justify-content: flex-start; overflow-x: auto; }
 }
+
+/* Con el móvil tumbado hay muy poco alto: la escena se encoge para que el
+   título y la Giralda se vean a la vez. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .escena { height: 326px; }
+  .escena-dentro { padding-top: 20px; }
+  .escena h1 { font-size: 2.7rem; }
+}
