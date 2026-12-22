@@ -1,0 +1,232 @@
+/* La portada: Sevilla vista desde el río, con el cielo de esta hora.
+   `cielo.js` pone `data-cielo` en <html> (noche, alba, dia, dorada, ocaso) y
+   aquí cada momento es un juego de colores. El verde agua de la marca es el
+   río y la ciudad; lo cálido, solo la piedra y la luz. */
+
+.escena {
+  --c1: #7CC3D3; --c2: #B9E0E2; --c3: #F1F5E6;
+  --tinta: #0E2F2B;
+  --lejos: #A5CCC7; --media: #5FA39B; --cerca: #1F6F66;
+  --piedra: #EBD6A6; --trazo: #B38D50; --hueco: #7D6238; --cupula: #D59A2B;
+  --rio: #4FA39B; --rio2: #1E7C72;
+  --ventana: 0; --estrellas: 0;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--tinta);
+  background: linear-gradient(var(--c1), var(--c2) 48%, var(--c3) 82%);
+  height: 470px;
+}
+[data-cielo="alba"] .escena {
+  --c1: #8FB6D0; --c2: #EBC3BE; --c3: #FBDDAE;
+  --lejos: #C9AFAF; --media: #7F9A97; --cerca: #2D625D;
+  --piedra: #F2CFA0; --rio: #A9AFAE; --rio2: #3E7F79; --ventana: .35;
+}
+[data-cielo="dorada"] .escena {
+  --c1: #8FC0BF; --c2: #F3D28C; --c3: #F5A25D;
+  --lejos: #D9AE78; --media: #8C8A62; --cerca: #2E5B4F;
+  --piedra: #F7CE7C; --trazo: #B9782F; --rio: #C9A56C; --rio2: #38786A;
+}
+[data-cielo="ocaso"] .escena {
+  --c1: #1D2B55; --c2: #8B4270; --c3: #F08350; --tinta: #FFF;
+  --lejos: #7A3F63; --media: #3F3157; --cerca: #1A2440;
+  --piedra: #F0B45E; --trazo: #A8662C; --hueco: #5C3420;
+  --rio: #8F4A62; --rio2: #1F2C4B; --ventana: .9; --estrellas: .35;
+}
+[data-cielo="noche"] .escena {
+  --c1: #061518; --c2: #0C2B2F; --c3: #1B5650; --tinta: #F2F7F6;
+  --lejos: #174541; --media: #0F3431; --cerca: #061F1E;
+  --piedra: #F2B84B; --trazo: #A86E1C; --hueco: #6B3F0E; --cupula: #FFD774;
+  --rio: #12433F; --rio2: #07201F; --ventana: 1; --estrellas: 1;
+}
+/* De día, el cielo cubierto se nota; de noche casi no cambia. */
+[data-nubes][data-cielo="dia"] .escena,
+[data-nubes][data-cielo="dorada"] .escena,
+[data-nubes][data-cielo="alba"] .escena {
+  --c1: #9DB3B7; --c2: #C3D1D1; --c3: #E3E8E2;
+  --lejos: #AFC2C0; --piedra: #DDCDA8; --rio: #7FA5A1;
+}
+
+.escena-dentro {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 26px 24px 0;
+}
+.escena h1 {
+  font-size: clamp(2.7rem, 12.4vw, 5.2rem);
+  font-weight: 800;
+  line-height: .98;
+  letter-spacing: -.045em;
+}
+.escena h1 span, .escena-ahora span { display: block; }
+.escena-ahora {
+  margin-top: 14px;
+  max-width: 30ch;
+  min-height: 3em;
+  font-size: var(--t-item);
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.cielo, .ciudad { position: absolute; display: block; }
+.cielo { inset: 0; width: 100%; height: 100%; }
+.estrella { fill: #fff; opacity: var(--estrellas); }
+.astro { position: absolute; width: 58px; height: 58px; margin: -29px; border-radius: 50%; }
+/* El sol sale por un lado y se pone por el otro. Sube solo por la mitad
+   derecha del cielo: en la izquierda está el título. */
+.sol {
+  left: calc(66% + var(--sol-x, .5) * 27%);
+  top: calc(66% - var(--sol-y, 1) * 48%);
+  background: #FFE9A8;
+  box-shadow: 0 0 0 14px rgba(255, 233, 168, .28), 0 0 70px 34px rgba(255, 226, 150, .35);
+}
+.luna { left: 82%; top: 13%; margin: 0; width: 46px; height: 46px; }
+[data-cielo="noche"] .sol, [data-cielo="ocaso"] .sol,
+html:not([data-cielo="noche"]) .luna, [data-nubes] .astro { display: none; }
+
+/* El dibujo mide siempre lo mismo de alto y se coloca por la Giralda: en el
+   móvil se ve el trozo que va de las Setas a la Torre del Oro. */
+.ciudad {
+  --ancho: max(100vw, 1240px);
+  bottom: -1px;
+  width: var(--ancho);
+  left: calc(50vw - var(--ancho) * .625);
+}
+@media (min-width: 720px) {
+  .escena { height: clamp(500px, 44vw, 700px); }
+  .escena-dentro { padding-top: 52px; }
+  .sol { left: calc(52% + var(--sol-x, .5) * 40%); }
+  .ciudad { left: min(0px, calc(68vw - var(--ancho) * .5625)); }
+}
+@media (min-width: 1240px) { .ciudad { left: 0; } }
+
+.ciudad .lejos { fill: var(--lejos); }
+.ciudad .media { fill: var(--media); }
+.ciudad .cerca { fill: var(--cerca); }
+.ciudad .palma { fill: var(--cerca); }
+.ciudad .piedra { fill: var(--piedra); }
+.ciudad .hueco { fill: var(--hueco); }
+.ciudad .cupula { fill: var(--cupula); }
+.ciudad .claro { fill: var(--lejos); }
+.ciudad .celosia { fill: none; stroke: var(--lejos); stroke-width: .9; }
+.ciudad .bronce { fill: var(--trazo); }
+.ciudad .trazo { fill: none; stroke: var(--trazo); stroke-width: .8; }
+.ciudad .cable { fill: none; stroke: var(--media); stroke-width: 1; }
+.ciudad .arco { fill: none; stroke: var(--cerca); stroke-width: 5; }
+.ciudad .anillo { fill: none; stroke: var(--cerca); stroke-width: 1.8; }
+.ciudad .ventana { fill: #FFD98A; opacity: var(--ventana); }
+.ciudad .reflejo { opacity: .34; }
+[data-cielo="noche"] .reflejo, [data-cielo="ocaso"] .reflejo { opacity: .6; }
+.ciudad .onda { fill: none; stroke: var(--c3); stroke-width: 1.2; opacity: .3; stroke-linecap: round; }
+.rio-1 { stop-color: var(--rio); }
+.rio-2 { stop-color: var(--rio2); }
+
+/* ---------- entrar o llevársela ---------- */
+
+.entrar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: center;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 24px 0;
+}
+.entrar .hero-explorar { grid-column: 1 / -1; min-height: 52px; font-size: var(--t-item); }
+.entrar .hero-iphone { padding: 0 10px; text-align: center; line-height: 1.2; text-wrap: balance; }
+/* El PNG de Google trae su margen dentro: se compensa para que alinee. */
+.entrar .badge img { width: 100%; max-width: 200px; }
+@media (min-width: 720px) {
+  .entrar { display: flex; gap: 14px; padding-top: 26px; }
+  .entrar .hero-explorar { padding: 0 34px; }
+  .entrar .hero-iphone { min-height: 52px; padding: 0 20px; }
+}
+
+/* ---------- fechas y lo útil ---------- */
+
+.hoy {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 34px 24px 30px;
+  display: grid;
+  gap: 34px 56px;
+}
+@media (min-width: 860px) {
+  .hoy { grid-template-columns: 1fr 1fr; }
+  .hoy .a-mano { grid-column: 1 / -1; }
+}
+.hoy h2 {
+  font-size: var(--t-seccion);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  margin-bottom: 6px;
+}
+.hoy section[hidden], .temporada:not(:has(a)) { display: none; }
+.fechas { list-style: none; }
+.fecha {
+  display: grid;
+  grid-template-columns: 6.6rem 1fr;
+  column-gap: 14px;
+  align-items: baseline;
+  padding: 12px 0;
+  color: var(--texto);
+  text-decoration: none;
+  border-bottom: 1px solid var(--borde);
+}
+.fecha-falta { grid-row: span 2; font-weight: 700; color: var(--verde-claro); font-variant-numeric: tabular-nums; }
+.fecha-que { font-weight: 700; line-height: 1.35; }
+.fecha-donde { grid-column: 2; font-size: var(--t-etiqueta); color: var(--apagado); }
+.hoy .mas { display: inline-flex; align-items: center; min-height: 44px; color: var(--verde-claro); font-weight: 600; }
+
+.a-mano ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.a-mano a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  height: 100%;
+  padding: 8px 14px;
+  border-radius: var(--r-sm);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  color: var(--texto);
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.a-mano svg { flex: none; color: var(--verde-claro); }
+@media (min-width: 860px) { .a-mano ul { grid-template-columns: repeat(4, 1fr); } }
+
+.fecha:focus-visible, .a-mano a:focus-visible, .hoy .mas:focus-visible {
+  outline: 3px solid var(--verde-claro); outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fecha:hover .fecha-que, .hoy .mas:hover { text-decoration: underline; }
+  .a-mano a:hover { border-color: var(--verde); }
+}
+
+/* Un solo movimiento al abrir: la ciudad sube del río. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sube { from { transform: translateY(26px); } }
+  .ciudad { animation: sube .9s cubic-bezier(.2, .7, .2, 1) backwards; }
+}
+
+/* En un iPhone no sale lo de Google Play: la otra vía ocupa la fila. */
+.entrar .badge[hidden] + .hero-iphone { grid-column: 1 / -1; min-height: 52px; }
+
+/* En una tableta las cuatro capturas no caben: se deslizan, como en el móvil,
+   en vez de ensanchar la página entera. */
+@media (min-width: 720px) and (max-width: 940px) {
+  .capturas ul { justify-content: flex-start; overflow-x: auto; }
+}
+
+/* Con el móvil tumbado hay muy poco alto: la escena se encoge para que el
+   título y la Giralda se vean a la vez. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .escena { height: 326px; }
+  .escena-dentro { padding-top: 20px; }
+  .escena h1 { font-size: 2.7rem; }
+}

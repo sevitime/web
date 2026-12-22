@@ -34,6 +34,9 @@
 <link rel="preload" as="image" href="/capturas/explorar.webp" type="image/webp">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=b4c02c8a">
+<link rel="stylesheet" href="/portada.css?v=07c4efd3">
+<!-- Sin `defer`: pone el cielo de la hora antes del primer pintado. -->
+<script src="/cielo.js?v=59a46d43"></script>
 <!-- El movimiento de la portada. Va aquí dentro, y no en un fichero aparte,
      por dos motivos: la clase `anim` tiene que estar puesta antes del primer
      pintado (si no, las tarjetas se verían un instante y luego se
@@ -124,50 +127,149 @@
 </nav>
 
 <main id="contenido" tabindex="-1">
-<header class="hero">
-  <img class="logo" src="/icono.png" alt="" width="76" height="76">
-  <h1>Sevilla, a tu ritmo</h1>
-  <p class="claim">Qué ver cerca, dónde tapear, cómo moverte y qué pasa hoy&nbsp;— en Sevilla y su provincia.</p>
-  <div class="hero-acciones">
-    <!-- A /explorar/, no a /mapa/: el botón se llama «Explorar Sevilla» y
-         llevaba al mapa a pantalla completa, que es otra pantalla. La app
-         arranca en Explorar y desde ahí se abre el mapa; el pin para añadir
-         un sitio sigue en «Añadir o corregir sitios» del menú. -->
-    <a class="hero-explorar" href="/explorar/">Explorar Sevilla</a>
-    <a class="badge" href="https://play.google.com/store/apps/details?id=com.selu.sevitime">
-      <img src="/play-badge.png" alt="Disponible en Google Play" width="646" height="250">
-    </a>
-    <!-- La vía del iPhone, **a la vista de todo el mundo** y al lado de la de
-         Google Play (5-nov-2026). Antes solo aparecía dentro de un iPhone, y
-         entonces la mitad de la gente que podía contarlo —quien la abre en
-         Android o en el ordenador— no se enteraba de que existía. Son las
-         dos vías y van juntas.
-
-         Lleva a las instrucciones de abajo, que ya estaban escritas en el
-         HTML y se ven siempre. En un iPhone, `nav.js` esconde el badge de
-         Play (ofrecerle Google Play a un iPhone es un callejón sin salida) y
-         le cambia el texto a este botón por la acción directa. -->
-    <a class="hero-iphone" href="#llevatela">En iPhone, sin App Store</a>
+<header class="escena">
+  <div class="escena-dentro">
+    <h1>Sevilla, <span>a tu ritmo</span></h1>
+    <p class="escena-ahora"><span id="cielo-tiempo"></span><span id="cielo-sol">Qué ver, dónde tapear y cómo moverte.</span></p>
   </div>
-  <!-- Lo que más se busca de Sevilla, a mano y no solo en el pie (16-dic-2026),
-       como las píldoras de la portada de la app. La de temporada lleva
-       `data-hasta` y `nav.js` la quita pasada esa hora. -->
-  <nav class="atajos" aria-label="Lo útil de hoy">
-    <a class="atajo atajo-temporada" href="/loteria/" data-hasta="2026-12-23T00:00:00+01:00">Lotería de Navidad: premios en directo</a>
-    <a class="atajo atajo-temporada" href="/cabalgata/" data-hasta="2027-01-05T22:30:00+01:00">Cabalgata de Reyes: a qué hora pasa</a>
-    <a class="atajo atajo-temporada" href="/nochevieja/" data-hasta="2027-01-01T12:00:00+01:00">Nochevieja: uvas, metro y Tussam</a>
-    <a class="atajo atajo-temporada" href="/loteria-nino/" data-hasta="2027-01-07T12:00:00+01:00">Lotería del Niño: premios en directo</a>
-    <a class="atajo" href="/farmacias-de-guardia/">Farmacias de guardia</a>
-    <a class="atajo" href="/tiendas-festivos/">¿Abren las tiendas?</a>
-    <a class="atajo" href="/gasolineras/">Gasolineras</a>
-  </nav>
-  <ul class="senas">
-    <li>Gratis y sin anuncios</li>
-    <li>Actualizada a diario</li>
-    <li>Hecha en Sevilla, para todos</li>
-  </ul>
+  <!-- La vista desde el río: el Alamillo, las Setas, el puente de Triana, la
+       Giralda con la Catedral, la Torre del Oro y la Plaza de España, de norte
+       a sur. Los colores los pone portada.css según la hora (cielo.js). -->
+  <svg class="cielo" aria-hidden="true"><circle class="estrella" cx="67.3%" cy="21.2%" r="0.7"/><circle class="estrella" cx="69.7%" cy="49.5%" r="0.7"/><circle class="estrella" cx="95.8%" cy="52.4%" r="0.9"/><circle class="estrella" cx="92.3%" cy="50.6%" r="0.7"/><circle class="estrella" cx="79.8%" cy="40.2%" r="0.9"/><circle class="estrella" cx="92.5%" cy="42.7%" r="0.7"/><circle class="estrella" cx="93.5%" cy="7.1%" r="1.2"/><circle class="estrella" cx="92.8%" cy="12.0%" r="0.7"/><circle class="estrella" cx="92.7%" cy="8.2%" r="0.7"/><circle class="estrella" cx="69.5%" cy="31.9%" r="1.2"/><circle class="estrella" cx="94.3%" cy="23.7%" r="0.9"/><circle class="estrella" cx="74.2%" cy="10.3%" r="1.2"/><circle class="estrella" cx="82.5%" cy="3.2%" r="0.9"/><circle class="estrella" cx="72.7%" cy="33.7%" r="0.7"/><circle class="estrella" cx="84.0%" cy="40.8%" r="1.2"/><circle class="estrella" cx="98.9%" cy="7.6%" r="1.2"/><circle class="estrella" cx="76.1%" cy="3.3%" r="0.9"/><circle class="estrella" cx="89.9%" cy="29.2%" r="1.2"/><circle class="estrella" cx="85.7%" cy="5.7%" r="0.9"/><circle class="estrella" cx="66.6%" cy="22.7%" r="1.2"/><circle class="estrella" cx="84.0%" cy="21.5%" r="1.2"/><circle class="estrella" cx="86.3%" cy="2.4%" r="1.2"/><circle class="estrella" cx="87.6%" cy="27.9%" r="1.2"/><circle class="estrella" cx="85.9%" cy="31.6%" r="0.7"/><circle class="estrella" cx="70.1%" cy="52.6%" r="1.2"/><circle class="estrella" cx="80.9%" cy="48.3%" r="0.7"/><circle class="estrella" cx="75.8%" cy="1.6%" r="0.7"/><circle class="estrella" cx="66.6%" cy="43.5%" r="0.9"/><circle class="estrella" cx="76.1%" cy="53.2%" r="0.9"/><circle class="estrella" cx="66.6%" cy="39.0%" r="0.9"/><circle class="estrella" cx="74.7%" cy="44.3%" r="1.2"/><circle class="estrella" cx="82.2%" cy="42.7%" r="1.2"/><circle class="estrella" cx="69.2%" cy="6.4%" r="0.7"/><circle class="estrella" cx="88.4%" cy="9.8%" r="0.7"/><circle class="estrella" cx="90.7%" cy="12.0%" r="0.9"/><circle class="estrella" cx="78.0%" cy="43.0%" r="1"/><circle class="estrella" cx="80.0%" cy="10.1%" r="1"/><circle class="estrella" cx="84.8%" cy="26.4%" r="1.3"/><circle class="estrella" cx="89.6%" cy="49.6%" r="1"/><circle class="estrella" cx="77.5%" cy="21.3%" r="0.6"/><circle class="estrella" cx="99.7%" cy="29.7%" r="1.3"/><circle class="estrella" cx="98.2%" cy="22.0%" r="0.8"/><circle class="estrella" cx="99.8%" cy="6.4%" r="1"/><circle class="estrella" cx="77.4%" cy="21.3%" r="0.8"/><circle class="estrella" cx="99.1%" cy="21.0%" r="0.6"/></svg>
+  <span class="astro sol" aria-hidden="true"></span>
+  <svg class="astro luna" viewBox="-17 -17 34 34" aria-hidden="true"><mask id="m-luna"><circle r="16" fill="#fff"/><circle id="luna-sombra" r="16.500" cx="34" fill="#000"/></mask><circle r="16" fill="#FFF3CF" mask="url(#m-luna)"/></svg>
+  <svg class="ciudad" viewBox="0 0 1600 362" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-rio" x1="0" y1="0" x2="0" y2="1"><stop class="rio-1" offset="0"/><stop class="rio-2" offset="1"/></linearGradient>
+      <linearGradient id="g-ref" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+      <mask id="m-ref" maskUnits="userSpaceOnUse" x="0" y="300" width="1600" height="62"><path d="M0 300h1600v62H0z" fill="url(#g-ref)"/></mask>
+    </defs>
+    <path d="M0 299h1600v63H0z" fill="url(#g-rio)"/>
+    <g mask="url(#m-ref)"><use class="reflejo" href="#g-ciudad" transform="matrix(1 0 0 -.42 0 426)"/></g>
+    <path class="onda" d="M1172 318h37M606 350h46M1315 328h42M1081 321h33M693 333h47M152 325h28M91 333h24M551 350h19M342 352h45M1165 338h41M799 321h16M432 318h16M1249 324h23M810 332h30M1127 311h28M331 350h37M1151 338h49M900 309h21M70 352h23M1001 343h32M1245 316h18M742 313h49M21 327h38M153 313h50M929 332h29M637 332h30M996 333h22M158 315h39M1049 335h42M1456 336h20M1287 320h35M980 335h23M1143 318h39M333 319h25"/>
+    <g id="g-ciudad">
+      <path class="lejos" d="M0 300V258H24V269H54V270h17v-5H88V258H127V256h19v-5H165V271h8v-8q4 -16 8 0v8H189V259H233V271h20v-5H274V267h11v-5H296V262H339V270H371V266h14v-5H400V262H430V262h14v-5H458V266h20v-5H498V271h13v-5H524V258H547V261h10v-8q5 -16 10 0v8H577V264H614V268H649V266H686V270h20v-5H727V264H750V264H773V256H804V270h13v-13l4 -6l4 6v13H838V263H868V259h11v-5H891V267H933V262h17v-13l4 -6l4 6v13H976V264h14v-13l4 -6l4 6v13H1013V271H1035V261h11v-5H1058V272H1091V268H1118V263h14v-8q7 -16 14 0v8H1162V260H1196V256h14v-5H1224V272H1264V270h16v-5H1296V259H1324V259h21v-5H1366V258H1400V266h19v-5H1439V256h22v-5H1483V257h12v-5H1507V269H1546V256h18v-5H1583V269H1607V300z"/>
+      <path class="media" d="M1334 300V205h2v-4h18v4h2V300zM1337 201V184h16v17zM1339 184V172h12v12zM1339 172q6 -14 12 0zM1344.2 163V150h1.6v13z"/>
+      <path class="media" d="M1489 300V205h2v-4h18v4h2V300zM1492 201V184h16v17zM1494 184V172h12v12zM1494 172q6 -14 12 0zM1499.2 163V150h1.6v13z"/>
+      <path class="media" d="M1356 300V262h133v38z"/>
+      <path class="claro" d="M1362 292v-14a4 4 0 0 1 8 0v14zM1375 292v-14a4 4 0 0 1 8 0v14zM1388 292v-14a4 4 0 0 1 8 0v14zM1401 292v-14a4 4 0 0 1 8 0v14zM1414 292v-14a4 4 0 0 1 8 0v14zM1427 292v-14a4 4 0 0 1 8 0v14zM1440 292v-14a4 4 0 0 1 8 0v14zM1453 292v-14a4 4 0 0 1 8 0v14zM1466 292v-14a4 4 0 0 1 8 0v14zM1479 292v-14a4 4 0 0 1 8 0v14z"/>
+      <path class="media" d="M196 298L118 108l8 -3L214 298z"/>
+      <path class="cable" d="M121 116L446 294M126.6 129.6L428.5 294M132.2 143.2L411 294M137.8 156.8L393.5 294M143.4 170.4L376 294M149 184L358.5 294M154.6 197.6L341 294M160.2 211.2L323.5 294M165.8 224.8L306 294M171.4 238.4L288.5 294M177 252L271 294M182.6 265.6L253.5 294M188.2 279.2L236 294"/>
+      <path class="media" d="M60 293H470v6H60z"/>
+      <path class="media" d="M508 236C530 214 566 216 590 228C612 208 652 208 676 226C700 216 730 222 742 240C722 250 706 252 698 262L694 300H676L672 262C660 252 640 250 628 262L624 300H604L600 262C590 252 572 250 562 262L558 300H542L538 262C532 250 518 246 508 236z"/>
+      <path class="celosia" d="M520 239C560 226 590 240 625 232S700 230 732 240M534 246C566 238 600 250 628 244S690 240 716 247M534 226.2l-5 24M549 228.3l-5 24M564 230.8l-5 24M579 228.7l-5 24M594 226.2l-5 24M609 228.3l-5 24M624 230.8l-5 24M639 228.7l5 24M654 226.2l5 24M669 228.3l5 24M684 230.8l5 24M699 228.7l5 24M714 226.2l5 24"/>
+      <path class="media" d="M0 300V282h15v-5H31V276H82V285H124V285h23v-5H171V283H212V286h14v-5H240V282h21v-5H282V282H331V282H373V278h21v-5H416V283h19v-5H454V282H484V281h22v-5H528V275H571V280h15v-8q7 -16 15 0v8H616V282H643V286H686V281h9v-8q4 -16 9 0v8H715V275H746V280H786V280h25v-5H837V281h16v-13l4 -6l4 6v13H878V281H917V277h14v-5H946V278h9v-13l4 -6l4 6v13H972V274h16v-8q8 -16 16 0v8H1022V277h10v-8q5 -16 10 0v8H1052V279H1087V283H1120V285H1161V283h21v-5H1203V285H1235V274h19v-5H1274V282H1313V277H1356V284h21v-5H1399V282H1431V277H1461V286h23v-5H1507V279H1538V277H1570V275h12v-13l4 -6l4 6v13H1602V300z"/>
+      <path class="ventana" d="M930 292h2.200v3h-2.200zM929 294h2.200v3h-2.200zM1206 284h2.200v3h-2.200zM382 294h2.200v3h-2.200zM978 283h2.200v3h-2.200zM196 292h2.200v3h-2.200zM625 282h2.200v3h-2.200zM189 279h2.200v3h-2.200zM1223 290h2.200v3h-2.200zM931 283h2.200v3h-2.200zM1280 278h2.200v3h-2.200zM1086 280h2.200v3h-2.200zM125 279h2.200v3h-2.200zM393 285h2.200v3h-2.200zM1232 278h2.200v3h-2.200zM954 288h2.200v3h-2.200zM906 284h2.200v3h-2.200zM1067 285h2.200v3h-2.200zM1315 287h2.200v3h-2.200zM1027 278h2.200v3h-2.200zM1360 280h2.200v3h-2.200zM940 286h2.200v3h-2.200zM837 280h2.200v3h-2.200zM1453 286h2.200v3h-2.200zM649 285h2.200v3h-2.200zM1054 287h2.200v3h-2.200zM64 280h2.200v3h-2.200zM1157 281h2.200v3h-2.200zM824 281h2.200v3h-2.200zM599 290h2.200v3h-2.200zM140 278h2.200v3h-2.200zM1406 278h2.200v3h-2.200zM441 284h2.200v3h-2.200zM111 293h2.200v3h-2.200zM772 290h2.200v3h-2.200zM863 280h2.200v3h-2.200zM1163 284h2.200v3h-2.200zM1386 286h2.200v3h-2.200zM693 280h2.200v3h-2.200zM641 288h2.200v3h-2.200zM35 291h2.200v3h-2.200zM1556 281h2.200v3h-2.200zM279 285h2.200v3h-2.200zM1451 281h2.200v3h-2.200zM26 279h2.200v3h-2.200zM956 293h2.200v3h-2.200zM367 284h2.200v3h-2.200zM920 294h2.200v3h-2.200zM394 282h2.200v3h-2.200zM862 290h2.200v3h-2.200zM242 290h2.200v3h-2.200zM865 284h2.200v3h-2.200zM4 286h2.200v3h-2.200zM1217 287h2.200v3h-2.200zM44 284h2.200v3h-2.200zM387 290h2.200v3h-2.200zM1236 281h2.200v3h-2.200zM90 282h2.200v3h-2.200zM440 292h2.200v3h-2.200zM532 278h2.200v3h-2.200zM1586 288h2.200v3h-2.200zM610 290h2.200v3h-2.200zM154 280h2.200v3h-2.200zM188 284h2.200v3h-2.200zM1197 285h2.200v3h-2.200zM35 289h2.200v3h-2.200zM765 292h2.200v3h-2.200zM264 293h2.200v3h-2.200zM1180 282h2.200v3h-2.200zM794 283h2.200v3h-2.200zM1288 282h2.200v3h-2.200zM640 285h2.200v3h-2.200zM1254 285h2.200v3h-2.200zM1489 284h2.200v3h-2.200zM328 284h2.200v3h-2.200zM1410 290h2.200v3h-2.200zM992 280h2.200v3h-2.200zM867 279h2.200v3h-2.200zM216 281h2.200v3h-2.200zM83 294h2.200v3h-2.200zM526 285h2.200v3h-2.200zM1519 290h2.200v3h-2.200zM530 291h2.200v3h-2.200zM1225 293h2.200v3h-2.200zM604 294h2.200v3h-2.200zM363 280h2.200v3h-2.200zM262 285h2.200v3h-2.200zM985 280h2.200v3h-2.200zM577 284h2.200v3h-2.200zM421 278h2.200v3h-2.200zM145 286h2.200v3h-2.200zM846 292h2.200v3h-2.200zM514 279h2.200v3h-2.200zM99 283h2.200v3h-2.200zM581 289h2.200v3h-2.200zM1091 282h2.200v3h-2.200zM192 289h2.200v3h-2.200zM287 292h2.200v3h-2.200zM681 294h2.200v3h-2.200zM1200 282h2.200v3h-2.200zM1212 279h2.200v3h-2.200zM40 293h2.200v3h-2.200zM736 287h2.200v3h-2.200zM72 278h2.200v3h-2.200zM1229 280h2.200v3h-2.200zM991 280h2.200v3h-2.200zM1500 287h2.200v3h-2.200zM657 282h2.200v3h-2.200zM152 280h2.200v3h-2.200zM931 289h2.200v3h-2.200zM1513 279h2.200v3h-2.200zM1513 282h2.200v3h-2.200zM703 289h2.200v3h-2.200zM177 293h2.200v3h-2.200zM163 291h2.200v3h-2.200zM65 293h2.200v3h-2.200zM1177 278h2.200v3h-2.200zM1283 290h2.200v3h-2.200zM780 278h2.200v3h-2.200zM1250 280h2.200v3h-2.200z"/>
+      <path class="piedra" d="M916 300V246h20V232h22V219h98V232h24V246h20V300z"/>
+      <path class="piedra" d="M984 219v-9h28v9zM988 210v-3h20v3z"/>
+      <path class="piedra" d="M936 246V237L938 227L940 237V246zM946 232V223L948 213L950 223V232zM958 232V223L960 213L962 223V232zM972 219V210L974 200L976 210V219zM984 210V201L986 191L988 201V210zM1008 210V201L1010 191L1012 201V210zM1020 219V210L1022 200L1024 210V219zM1036 219V210L1038 200L1040 210V219zM1052 219V210L1054 200L1056 210V219zM1064 232V223L1066 213L1068 223V232zM1076 232V223L1078 213L1080 223V232zM1088 246V237L1090 227L1092 237V246zM1096 246V237L1098 227L1100 237V246z"/>
+      <path class="hueco" d="M964 246V236l2.500 -4l2.500 4v10zM978 246V236l2.500 -4l2.500 4v10zM992 246V236l2.500 -4l2.500 4v10zM1006 246V236l2.500 -4l2.500 4v10zM1020 246V236l2.500 -4l2.500 4v10zM1034 246V236l2.500 -4l2.500 4v10zM1048 246V236l2.500 -4l2.500 4v10zM926 276V260l3 -5l3 5v16zM940 276V260l3 -5l3 5v16zM1070 276V260l3 -5l3 5v16zM1084 276V260l3 -5l3 5v16z"/>
+      <path class="hueco" d="M1000 300h-9V282q0 -7 9 -13q9 6 9 13V300zM966 300h-6V286l3 -6l3 6zM1040 300h-6V286l3 -6l3 6z"/>
+      <path class="trazo" d="M916 250H1100M936 232V300M958 232V300M1056 232V300M1080 232V300M982 219V300M1032 219V300"/>
+      <path class="piedra" d="M882 300V142h36V300z"/>
+      <path class="piedra" d="M880 142v-3h40v3zM883 139V116h34v23zM880 116v-3h40v3z"/>
+      <path class="piedra" d="M890 113V97h20v16zM888 97v-2.5h24V97zM893 94.500V84h14v10.500zM892 84q8 -13 16 0z"/>
+      <path class="piedra" d="M881 116v-6l1.500 -4l1.500 4v6zM916 116v-6l1.500 -4l1.500 4v6z"/>
+      <path class="hueco" d="M885.5 136v-11a2.600 2.600 0 0 1 5.200 0v11zM893 136v-11a2.600 2.600 0 0 1 5.200 0v11zM901.8 136v-11a2.600 2.600 0 0 1 5.200 0v11zM909.3 136v-11a2.600 2.600 0 0 1 5.200 0v11zM894 111v-7a2 2 0 0 1 4 0v7zM902 111v-7a2 2 0 0 1 4 0v7z"/>
+      <path class="trazo" d="M884.5 156l4 -4l4 4l-4 4zM884.5 164l4 -4l4 4l-4 4zM884.5 172l4 -4l4 4l-4 4zM884.5 180l4 -4l4 4l-4 4zM884.5 188l4 -4l4 4l-4 4zM884.5 196l4 -4l4 4l-4 4zM884.5 204l4 -4l4 4l-4 4zM884.5 212l4 -4l4 4l-4 4zM884.5 220l4 -4l4 4l-4 4zM884.5 228l4 -4l4 4l-4 4zM907.5 156l4 -4l4 4l-4 4zM907.5 164l4 -4l4 4l-4 4zM907.5 172l4 -4l4 4l-4 4zM907.5 180l4 -4l4 4l-4 4zM907.5 188l4 -4l4 4l-4 4zM907.5 196l4 -4l4 4l-4 4zM907.5 204l4 -4l4 4l-4 4zM907.5 212l4 -4l4 4l-4 4zM907.5 220l4 -4l4 4l-4 4zM907.5 228l4 -4l4 4l-4 4zM883 146H917M883 236H917"/>
+      <path class="hueco" d="M897 166v-9a3 3 0 0 1 6 0v9zM897 188v-9a3 3 0 0 1 6 0v9zM897 210v-9a3 3 0 0 1 6 0v9zM897 232v-9a3 3 0 0 1 6 0v9zM897 262v-9a3 3 0 0 1 6 0v9z"/>
+      <path class="bronce" d="M899.300 78V70h1.400V78zM900 57.500a1.900 1.900 0 1 1 0 3.800a1.900 1.900 0 0 1 0 -3.800zM898 62h4l1.200 9h-6.400zM902 63l4 -3l.6 .9l-4 4zM906 61V54h1v7z"/>
+      <path class="piedra" d="M1146 300V214h50V300z"/>
+      <path class="piedra" d="M1145 215v-6h4.400v6zM1152.7 215v-6h4.400v6zM1160.4 215v-6h4.400v6zM1168.1 215v-6h4.400v6zM1175.8 215v-6h4.400v6zM1183.5 215v-6h4.400v6zM1191.2 215v-6h4.400v6z"/>
+      <path class="piedra" d="M1160 210V184h22v26zM1159.5 185v-4h3.400v4zM1165.9 185v-4h3.400v4zM1172.3 185v-4h3.400v4zM1178.7 185v-4h3.400v4zM1165 182V171h12v11z"/>
+      <path class="cupula" d="M1164 171q7 -13 14 0zM1170.300 164v-7h1.400v7z"/>
+      <path class="hueco" d="M1150 230v-5a2.200 2.200 0 0 1 4.400 0v5zM1159 230v-5a2.200 2.200 0 0 1 4.400 0v5zM1168.8 230v-5a2.200 2.200 0 0 1 4.400 0v5zM1178.6 230v-5a2.200 2.200 0 0 1 4.400 0v5zM1187.6 230v-5a2.200 2.200 0 0 1 4.400 0v5zM1158 262v-6h4v6zM1180 262v-6h4v6zM1168 256v-8a3 3 0 0 1 6 0v8zM1168.500 202v-8a2.500 2.500 0 0 1 5 0v8z"/>
+      <path class="trazo" d="M1159 214V300M1183 214V300M1146 236H1196"/>
+      <path class="palma" d="M1123 300L1123.4 254h1.200L1125 300zM1124 254q-6.5 -3 -13 6q7.8 -3 13 -6zM1124 254q-5.5 -10 -11 -1q6.6 -3 11 1zM1124 254q-2.5 -15 -5 -6q3.0 -3 5 6zM1124 254q2.5 -15 5 -6q-3.0 -3 -5 6zM1124 254q5.5 -10 11 -1q-6.6 -3 -11 1zM1124 254q6.5 -3 13 6q-7.8 -3 -13 -6z"/>
+      <path class="palma" d="M1133 300L1133.4 266h1.200L1135 300zM1134 266q-6.5 -3 -13 6q7.8 -3 13 -6zM1134 266q-5.5 -10 -11 -1q6.6 -3 11 1zM1134 266q-2.5 -15 -5 -6q3.0 -3 5 6zM1134 266q2.5 -15 5 -6q-3.0 -3 -5 6zM1134 266q5.5 -10 11 -1q-6.6 -3 -11 1zM1134 266q6.5 -3 13 6q-7.8 -3 -13 -6z"/>
+      <path class="palma" d="M1213 300L1213.4 248h1.200L1215 300zM1214 248q-6.5 -3 -13 6q7.8 -3 13 -6zM1214 248q-5.5 -10 -11 -1q6.6 -3 11 1zM1214 248q-2.5 -15 -5 -6q3.0 -3 5 6zM1214 248q2.5 -15 5 -6q-3.0 -3 -5 6zM1214 248q5.5 -10 11 -1q-6.6 -3 -11 1zM1214 248q6.5 -3 13 6q-7.8 -3 -13 -6z"/>
+      <path class="palma" d="M1227 300L1227.4 262h1.200L1229 300zM1228 262q-6.5 -3 -13 6q7.8 -3 13 -6zM1228 262q-5.5 -10 -11 -1q6.6 -3 11 1zM1228 262q-2.5 -15 -5 -6q3.0 -3 5 6zM1228 262q2.5 -15 5 -6q-3.0 -3 -5 6zM1228 262q5.5 -10 11 -1q-6.6 -3 -11 1zM1228 262q6.5 -3 13 6q-7.8 -3 -13 -6z"/>
+      <path class="palma" d="M845 300L845.4 270h1.200L847 300zM846 270q-6.5 -3 -13 6q7.8 -3 13 -6zM846 270q-5.5 -10 -11 -1q6.6 -3 11 1zM846 270q-2.5 -15 -5 -6q3.0 -3 5 6zM846 270q2.5 -15 5 -6q-3.0 -3 -5 6zM846 270q5.5 -10 11 -1q-6.6 -3 -11 1zM846 270q6.5 -3 13 6q-7.8 -3 -13 -6z"/>
+      <path class="palma" d="M1261 300L1261.4 266h1.200L1263 300zM1262 266q-6.5 -3 -13 6q7.8 -3 13 -6zM1262 266q-5.5 -10 -11 -1q6.6 -3 11 1zM1262 266q-2.5 -15 -5 -6q3.0 -3 5 6zM1262 266q2.5 -15 5 -6q-3.0 -3 -5 6zM1262 266q5.5 -10 11 -1q-6.6 -3 -11 1zM1262 266q6.5 -3 13 6q-7.8 -3 -13 -6z"/>
+      <path class="cerca" d="M430 286H822v7H430z"/>
+      <path class="cerca" d="M438 293V322h12V293zM558 293v31h14v-31zM680 293v31h14v-31zM802 293v29h12v-29z"/>
+      <path class="arco" d="M450 319Q504.0 275 558 319"/>
+      <circle class="anillo" cx="459" cy="301.5" r="8"/>
+      <circle class="anillo" cx="549" cy="301.5" r="8"/>
+      <circle class="anillo" cx="475" cy="299" r="5.5"/>
+      <circle class="anillo" cx="533" cy="299" r="5.5"/>
+      <circle class="anillo" cx="488" cy="296.7" r="3.2"/>
+      <circle class="anillo" cx="520" cy="296.7" r="3.2"/>
+      <path class="arco" d="M572 319Q626.0 275 680 319"/>
+      <circle class="anillo" cx="581" cy="301.5" r="8"/>
+      <circle class="anillo" cx="671" cy="301.5" r="8"/>
+      <circle class="anillo" cx="597" cy="299" r="5.5"/>
+      <circle class="anillo" cx="655" cy="299" r="5.5"/>
+      <circle class="anillo" cx="610" cy="296.7" r="3.2"/>
+      <circle class="anillo" cx="642" cy="296.7" r="3.2"/>
+      <path class="arco" d="M694 319Q748.0 275 802 319"/>
+      <circle class="anillo" cx="703" cy="301.5" r="8"/>
+      <circle class="anillo" cx="793" cy="301.5" r="8"/>
+      <circle class="anillo" cx="719" cy="299" r="5.5"/>
+      <circle class="anillo" cx="777" cy="299" r="5.5"/>
+      <circle class="anillo" cx="732" cy="296.7" r="3.2"/>
+      <circle class="anillo" cx="764" cy="296.7" r="3.2"/>
+      <path class="cerca" d="M446 286v-13h1.200v13zM444.5 270h4.200v4h-4.200zM492 286v-13h1.200v13zM490.5 270h4.200v4h-4.200zM538 286v-13h1.200v13zM536.5 270h4.200v4h-4.200zM584 286v-13h1.200v13zM582.5 270h4.200v4h-4.200zM630 286v-13h1.200v13zM628.5 270h4.200v4h-4.200zM676 286v-13h1.200v13zM674.5 270h4.200v4h-4.200zM722 286v-13h1.200v13zM720.5 270h4.200v4h-4.200zM768 286v-13h1.200v13zM766.5 270h4.200v4h-4.200zM814 286v-13h1.200v13zM812.5 270h4.200v4h-4.200z"/>
+    </g>
+  </svg>
 </header>
 
+<!-- Las dos vías para llevársela van juntas y las ve todo el mundo
+     (5-nov-2026). En un iPhone, `nav.js` esconde la de Google Play y le cambia
+     el texto a la otra. «Explorar» va a /explorar/ y no a /mapa/: es donde
+     arranca la app. -->
+<div class="entrar">
+  <a class="hero-explorar" href="/explorar/">Explorar Sevilla</a>
+  <a class="badge" href="https://play.google.com/store/apps/details?id=com.selu.sevitime">
+    <img src="/play-badge.png" alt="Disponible en Google Play" width="646" height="250">
+  </a>
+  <a class="hero-iphone" href="#llevatela">En iPhone, sin App Store</a>
+</div>
+
+<div class="hoy">
+  <!-- Lo de temporada, por fechas. Cada enlace lleva `data-hasta` y `nav.js`
+       lo quita pasada esa hora; `portada.js` cambia la fecha por los días que
+       faltan. Sin ninguno, la sección no se ve. -->
+  <section class="temporada">
+    <h2>Estos días</h2>
+    <nav aria-label="Lo de estos días">
+        <a class="fecha" href="/loteria/" data-hasta="2026-12-23T00:00:00+01:00" data-dia="2026-12-22">
+          <span class="fecha-falta">22 dic</span>
+          <span class="fecha-que">Lotería de Navidad</span>
+          <span class="fecha-donde">Comprueba tu décimo</span>
+        </a>
+        <a class="fecha" href="/nochevieja/" data-hasta="2027-01-01T12:00:00+01:00" data-dia="2026-12-31">
+          <span class="fecha-falta">31 dic</span>
+          <span class="fecha-que">Nochevieja</span>
+          <span class="fecha-donde">Las uvas, el metro y Tussam</span>
+        </a>
+        <a class="fecha" href="/cabalgata/" data-hasta="2027-01-05T22:30:00+01:00" data-dia="2027-01-05">
+          <span class="fecha-falta">5 ene</span>
+          <span class="fecha-que">Cabalgata de Reyes</span>
+          <span class="fecha-donde">A qué hora pasa por cada calle</span>
+        </a>
+        <a class="fecha" href="/loteria-nino/" data-hasta="2027-01-07T12:00:00+01:00" data-dia="2027-01-06">
+          <span class="fecha-falta">6 ene</span>
+          <span class="fecha-que">Lotería del Niño</span>
+          <span class="fecha-donde">Los premios, en directo</span>
+        </a>
+    </nav>
+  </section>
+  <section id="agenda-hoy" hidden>
+    <h2>Hoy y mañana en Sevilla</h2>
+    <ul class="fechas" id="proximos"></ul>
+    <a class="mas" href="/eventos/">Ver todos los eventos</a>
+  </section>
+  <section class="a-mano">
+    <h2>A mano</h2>
+    <ul>
+      <li><a class="atajo" href="/farmacias-de-guardia/"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 11h-3v3h-4v-3H7v-4h3V7h4v3h3v4z"/></svg>Farmacias de guardia</a></li>
+      <li><a class="atajo" href="/tiendas-festivos/"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 6h-2a4 4 0 0 0-8 0H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2z"/></svg>¿Abren las tiendas?</a></li>
+      <li><a class="atajo" href="/gasolineras/"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.8 7.2l-3.700-3.700-1.100 1.100 2.100 2.100a2.500 2.500 0 0 0 1.900 4.300v7a1 1 0 0 1-2 0v-4.500a2 2 0 0 0-2-2h-1V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v16h10v-7.500h1.500V18a2.500 2.500 0 0 0 5 0V9c0-.7-.3-1.300-.7-1.800zM12 10H6V5h6v5z"/></svg>Gasolineras</a></li>
+      <li><a class="atajo" href="/gratis-hoy/"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 6h-2.200a3 3 0 0 0-5.800-2 3 3 0 0 0-5.800 2H4a2 2 0 0 0-2 2v3h9V8h2v3h9V8a2 2 0 0 0-2-2zM3 13v7a2 2 0 0 0 2 2h6v-9H3zm10 9h6a2 2 0 0 0 2-2v-7h-8v9z"/></svg>Gratis hoy</a></li>
+    </ul>
+  </section>
+</div>
 
 <section class="capturas" aria-label="Capturas de la aplicación">
   <ul tabindex="0" aria-label="Capturas de la aplicación, desplázate para ver más">
@@ -352,6 +454,8 @@
   <a href="mailto:sevitimeapp@gmail.com">Contacto</a>
 </footer>
 
+<script defer src="/eventos/clave.js?v=5a2d8e32"></script>
+<script defer src="/portada.js?v=3b735bb4"></script>
 <script defer src="/auth.js?v=7805123e"></script>
 <script defer src="/visitas.js?v=9c3325aa"></script>
 </body>
