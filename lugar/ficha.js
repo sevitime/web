@@ -47,12 +47,37 @@
   const ficha = document.getElementById('ficha');
   const aviso = document.getElementById('no-encontrado');
 
-  function noEncontrado() {
+  /// [seguro]: los datos llegaron y el sitio no está. Si lo que pasó es que no
+  /// llegaron, no se sabe, y no se le dice a Google que olvide la página: así
+  /// se quedaron fuera más de cien fichas buenas (Search Console, dic-2026).
+  function noEncontrado(seguro) {
     ficha.hidden = true;
     aviso.hidden = false;
     // Un enlace a un sitio que ya no está (cerró, se ocultó) no tiene nada
-    // que enseñar: que Google no lo guarde como si fuera una página.
-    meta('name', 'robots', 'noindex');
+    // que enseñar: que Google no lo guarde como si fuera una página. Las
+    // generadas no: cuando el sitio cierra, se borra el fichero.
+    if (seguro && !claveFija) meta('name', 'robots', 'noindex');
+  }
+
+  /// La dirección buena de esta ficha, para Google. Una sola etiqueta.
+  function canonica(url) {
+    let enlace = document.head.querySelector('link[rel="canonical"]');
+    if (!enlace) {
+      enlace = document.createElement('link');
+      enlace.rel = 'canonical';
+      document.head.appendChild(enlace);
+    }
+    enlace.href = url;
+  }
+
+  /// Si el sitio tiene página propia, la buena es aquella. Se dice en cuanto
+  /// se sabe, sin esperar a los datos del sitio, que pueden no llegar.
+  function canonicaDePagina() {
+    return leerIndice().then(function (indice) {
+      if (indice && indice[clave]) {
+        canonica('https://sevitime.com/sitio/' + indice[clave] + '/');
+      }
+    }).catch(function () {});
   }
 
   /// Crea o actualiza un <meta> de la cabecera.
@@ -87,17 +112,8 @@
     }
 
     const url = 'https://sevitime.com/lugar/?k=' + clave;
-    const canonical = document.createElement('link');
-    canonical.rel = 'canonical';
-    canonical.href = url;
-    document.head.appendChild(canonical);
-    // Si este sitio tiene página propia, la buena es aquella: se le dice a
-    // Google para que no guarde las dos.
-    leerIndice().then(function (indice) {
-      if (indice && indice[clave]) {
-        canonical.href = 'https://sevitime.com/sitio/' + indice[clave] + '/';
-      }
-    }).catch(function () {});
+    canonica(url);
+    canonicaDePagina();
 
     const tipo = (p.label || 'Sitio').trim();
     const sabe = [
@@ -578,12 +594,12 @@
 
   // Una clave con forma, antes de tocar nada: `37.38910_-5.98450`.
   if (!clave || !/^-?\d+\.\d+_-?\d+\.\d+$/.test(clave)) {
-    noEncontrado();
+    noEncontrado(true);
     return;
   }
   const [lat, lon] = clave.split('_').map(Number);
   if (!isFinite(lat) || !isFinite(lon)) {
-    noEncontrado();
+    noEncontrado(true);
     return;
   }
 
@@ -1228,18 +1244,19 @@
 
   function arrancar() {
     // Los datos empiezan ya, sin esperar a que carguen imágenes y scripts.
-    if (!window.sevitimeLugares) { noEncontrado(); return; }
+    if (!window.sevitimeLugares) { noEncontrado(false); return; }
     const incrustado = sitioIncrustado();
     if (incrustado) {
       pintar(incrustado);
       pedirMapa();
       return;
     }
+    canonicaDePagina();
     cargarDePaginaGenerada().then(function (dePagina) {
       return dePagina || cargarDeLaFoto();
     }).then(function (p) {
-      if (p) { pintar(p); pedirMapa(); } else noEncontrado();
-    }).catch(noEncontrado);
+      if (p) { pintar(p); pedirMapa(); } else noEncontrado(true);
+    }).catch(function () { noEncontrado(false); });
   }
 
   if (document.readyState === 'loading') {
