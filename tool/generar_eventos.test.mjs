@@ -107,3 +107,11 @@ test('sin precio conocido no se inventa una oferta', () => {
   assert.equal(gratis.offers.price, 0);
   assert.equal(gratis.isAccessibleForFree, true);
 });
+
+test('dice que el evento sigue en pie, salvo si el texto habla de cancelarlo o aplazarlo', () => {
+  const estado = (extra) => datosEstructurados(ev(extra), 'https://sevitime.com/evento/x/', 'hoy').eventStatus;
+  assert.equal(estado(), 'https://schema.org/EventScheduled');
+  assert.equal(estado({ descripcion: '' }), 'https://schema.org/EventScheduled');
+  assert.equal(estado({ nombre: 'CANCELADO: Concierto de prueba' }), undefined);
+  assert.equal(estado({ descripcion: 'El concierto se ha aplazado.' }), undefined);
+});

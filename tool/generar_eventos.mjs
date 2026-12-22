@@ -179,6 +179,13 @@ export function precioDe(e) {
   return v;
 }
 
+/// «Programado», salvo que el nombre o la descripción digan que se ha
+/// cancelado o aplazado: ahí se calla en vez de adivinar cuál de los dos es.
+export function estadoDe(e) {
+  const texto = [e.nombre, e.descripcion].join(' ');
+  return /cancelad|aplazad|suspendid|pospuest/i.test(texto) ? null : 'https://schema.org/EventScheduled';
+}
+
 export function datosEstructurados(e, canonical, fecha) {
   const ev = {
     '@context': 'https://schema.org',
@@ -197,6 +204,9 @@ export function datosEstructurados(e, canonical, fecha) {
       },
     },
   };
+  // `organizer` y `validFrom` no se ponen: la agenda no los trae y no se inventan.
+  const estado = estadoDe(e);
+  if (estado) ev.eventStatus = estado;
   if (e.fin) ev.endDate = e.fin;
   if (e.descripcion) ev.description = e.descripcion;
   if (e.imagen || e.imagenCard) ev.image = imagenDe(e);
