@@ -120,7 +120,8 @@ window.SeviLlegada = function (contenedor) {
   if (!menu) return;
   var boton = menu.querySelector('.nav-btn-mapa');
 
-  [['/noticias/', 'Noticias'], ['/transporte/', 'Transporte'],
+  [['/loteria/', 'Loter\u00eda de Navidad', '2026-12-23T00:00:00+01:00'],
+   ['/noticias/', 'Noticias'], ['/transporte/', 'Transporte'],
    ['/cronologia/', 'Qu\u00e9 pasa'], ['/ranking/', 'Cuadro de honor'],
    ['/mapa/', 'Mapa'], ['/guardados/', 'Guardados'],
    ['/amigos/', 'Amigos'],

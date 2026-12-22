@@ -1383,4 +1383,4 @@ Los 13 premios grandes en vivo. No tiene datos propios: lee la fila de
 app), que reescribe la Edge Function `loteria-navidad` del repo de la app solo
 con números que coinciden en RTVE y El Español. `tool/loteria.test.mjs`
 comprueba que la página entiende ese texto. Para otro año: cambiar `CLAVE`,
-`FIN` y los textos. El evento «Lotería de Navidad» de `eventos` enlaza aquí.
+`FIN` y los textos, y los atajos con caducidad de `index.html` y `nav.js`. El evento «Lotería de Navidad» de `eventos` enlaza aquí.
