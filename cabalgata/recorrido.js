@@ -34,6 +34,14 @@
 
   // El punto del recorrido más cercano: la calle en la que cae y a cuántos
   // metros está.
+  // Un PC no tiene GPS: el navegador estima la posición por la conexión y da
+  // la del proveedor, a kilómetros. El navegador dice cuánto puede fallar; con
+  // más de 500 m ya no se sabe la calle. Y a más de 30 km del recorrido, o es
+  // eso mismo o es alguien que está fuera: a los dos les vale tocar el mapa.
+  function ubicacionFiable(precision, distancia) {
+    return precision > 0 && precision <= 500 && distancia <= 30000;
+  }
+
   function masCercano(lat, lon) {
     let mejor = Infinity, mejorM = 0, acum = 0;
     for (let i = 1; i < linea.length; i++) {
@@ -77,7 +85,7 @@
   const CERCA = 2500;
 
   raiz.SeviCabalgata = {
-    DATOS, CERCA, linea, decodificar, metros, masCercano, textoDistancia,
+    DATOS, CERCA, linea, decodificar, metros, masCercano, ubicacionFiable, textoDistancia,
     horaTexto, yaPaso, termina, fechaLarga,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

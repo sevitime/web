@@ -29,6 +29,13 @@ test('la calle más cercana a quien mira', () => {
   assert.ok(C.masCercano(37.2830, -5.9209).distancia > 9000);
 });
 
+test('la posición de un PC, sacada de la conexión, no se da por buena', () => {
+  assert.equal(C.ubicacionFiable(25, 40), true);
+  assert.equal(C.ubicacionFiable(5000, 40), false);
+  assert.equal(C.ubicacionFiable(undefined, 40), false);
+  assert.equal(C.ubicacionFiable(50, 390000), false);
+});
+
 test('ya pasó a las 22:30 del día 5', () => {
   assert.equal(C.yaPaso(new Date('2027-01-05T22:20:00+01:00')), false);
   assert.equal(C.yaPaso(new Date('2027-01-05T22:31:00+01:00')), true);

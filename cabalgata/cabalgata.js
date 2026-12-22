@@ -61,31 +61,28 @@
       'display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px';
     salida.textContent = '▶';
     new maplibregl.Marker({ element: salida }).setLngLat(coords[0]).addTo(map);
+
+    $('cb-mapa-ayuda').hidden = false;
+    map.on('click', (e) => marcar(e.lngLat.lat, e.lngLat.lng));
   }
 
   // --- La calle más cercana ---
   // Si ya se sabe por dónde pasa cerca, el mensaje para compartir lo dice.
   let calleCerca = null;
 
-  function enseñar(lat, lon) {
+  // Lo que comparten la ubicación y el punto tocado en el mapa.
+  function señalar(lat, lon) {
     const { tramo, distancia } = C.masCercano(lat, lon);
     const hora = C.horaTexto(tramo.h);
     const cerca = distancia <= C.CERCA;
     calleCerca = cerca ? { calle: tramo.n, hora } : null;
-    $('cb-cerca-titulo').textContent = cerca
-      ? 'Pasa cerca de ti hacia las ' + hora
-      : 'Estás ' + C.textoDistancia(distancia) + ' del recorrido';
-    $('cb-cerca-texto').textContent = cerca
-      ? 'Por ' + tramo.n + ', ' + C.textoDistancia(distancia) + ' de donde estás.'
-      : 'Lo más cerca es ' + tramo.n + ', hacia las ' + hora + '.';
-    $('cb-cerca').hidden = false;
 
     const i = C.DATOS.tramos.indexOf(tramo);
     document.querySelectorAll('#cb-lista li').forEach((li) => {
       li.classList.toggle('cb-mia', cerca && Number(li.dataset.i) === i);
     });
 
-    if (map && cerca) {
+    if (map) {
       if (!yoMarca) {
         const punto = document.createElement('div');
         punto.setAttribute('aria-hidden', 'true');
@@ -93,24 +90,61 @@
         yoMarca = new maplibregl.Marker({ element: punto });
       }
       yoMarca.setLngLat([lon, lat]).addTo(map);
-      map.fitBounds(limites().extend([lon, lat]), { padding: 28 });
     }
+    return { tramo, distancia, hora, cerca };
+  }
+
+  function enseñar(lat, lon) {
+    const { tramo, distancia, hora, cerca } = señalar(lat, lon);
+    $('cb-cerca-titulo').textContent = cerca
+      ? 'Pasa cerca de ti hacia las ' + hora
+      : 'Estás ' + C.textoDistancia(distancia) + ' del recorrido';
+    $('cb-cerca-texto').textContent = cerca
+      ? 'Por ' + tramo.n + ', ' + C.textoDistancia(distancia) + ' de donde estás.'
+      : 'Lo más cerca es ' + tramo.n + ', hacia las ' + hora + '.';
+    $('cb-cerca').hidden = false;
+    if (map && cerca) map.fitBounds(limites().extend([lon, lat]), { padding: 28 });
+  }
+
+  // El punto tocado en el mapa. Se contesta junto al mapa, que es donde se
+  // está mirando, y se quita la tarjeta de arriba para que no digan dos cosas.
+  function marcar(lat, lon) {
+    const { tramo, distancia, hora, cerca } = señalar(lat, lon);
+    $('cb-mapa-ayuda').textContent = cerca
+      ? 'Pasa hacia las ' + hora + ' por ' + tramo.n + ', ' + C.textoDistancia(distancia) + ' de ese punto.'
+      : 'Ese punto está ' + C.textoDistancia(distancia) + ' del recorrido. Lo más cerca es ' +
+        tramo.n + ', hacia las ' + hora + '.';
+    $('cb-mapa-ayuda').classList.add('cb-respuesta');
+    $('cb-cerca').hidden = true;
+    $('aviso-ubicacion').hidden = true;
+  }
+
+  function sinUbicacion(texto) {
+    boton.disabled = false;
+    boton.textContent = '¿Cuándo pasa cerca de mí?';
+    $('aviso-ubicacion').textContent = texto;
+    $('aviso-ubicacion').hidden = false;
   }
 
   const boton = $('btn-ubicacion');
+  const avisoPermiso = $('aviso-ubicacion').textContent;
   boton.addEventListener('click', () => {
     if (!navigator.geolocation) { $('aviso-ubicacion').hidden = false; return; }
     boton.disabled = true;
     boton.textContent = 'Buscando dónde estás…';
     navigator.geolocation.getCurrentPosition((pos) => {
+      const { latitude, longitude, accuracy } = pos.coords;
+      if (!C.ubicacionFiable(accuracy, C.masCercano(latitude, longitude).distancia)) {
+        sinUbicacion('Tu navegador no sabe bien dónde estás. Es normal en un ordenador, que no tiene GPS. ' +
+          'Toca en el mapa dónde la vas a ver, o busca tu calle en la lista.');
+        return;
+      }
       $('aviso-ubicacion').hidden = true;
       $('caja-ubicacion').hidden = true;
-      enseñar(pos.coords.latitude, pos.coords.longitude);
+      enseñar(latitude, longitude);
     }, () => {
-      boton.disabled = false;
-      boton.textContent = '¿Cuándo pasa cerca de mí?';
-      $('aviso-ubicacion').hidden = false;
-    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+      sinUbicacion(avisoPermiso);
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
   });
 
   // --- Compartir ---

@@ -34,8 +34,8 @@
 <script defer src="/libs/maplibre-gl.js"></script>
 <script defer src="/libs/pmtiles.js"></script>
 <script defer src="/mapa/estilo-mapa.js?v=5ea2d595"></script>
-<script defer src="/cabalgata/recorrido.js?v=395bcbe8"></script>
-<script defer src="/cabalgata/cabalgata.js?v=9f95d00b"></script>
+<script defer src="/cabalgata/recorrido.js?v=e444724f"></script>
+<script defer src="/cabalgata/cabalgata.js?v=66227543"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -69,6 +69,8 @@
   .cb-aviso h2, .cb-cerca h2 { margin: 0; font-size: var(--t-seccion); color: var(--texto); }
   .cb-aviso p, .cb-cerca p { margin: 6px 0 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
   .cb-mapa { height: 360px; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--borde); margin: 0 0 24px; }
+  .cb-mapa-ayuda { margin: 0 0 8px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .cb-mapa-ayuda.cb-respuesta { color: var(--texto); font-weight: 700; }
   .cabalgata h2.cb-titulo { margin: 0 0 4px; font-size: var(--t-seccion); color: var(--texto); }
   .cb-ayuda { margin: 0 0 8px; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
   .cb-lista { list-style: none; margin: 0; padding: 0; font-size: var(--t-cuerpo); color: var(--apagado); }
@@ -172,7 +174,7 @@
     <p>Con tu ubicación te decimos por qué calle pasa más cerca de ti y a qué hora.</p>
     <button class="btn-ubicacion" id="btn-ubicacion" type="button">¿Cuándo pasa cerca de mí?</button>
   </div>
-  <p class="aviso-ubicacion" id="aviso-ubicacion" hidden>No hemos podido saber dónde estás. Puedes permitir la ubicación en el navegador y volver a intentarlo, o buscar tu calle en la lista.</p>
+  <p class="aviso-ubicacion" id="aviso-ubicacion" hidden>No hemos podido saber dónde estás. Puedes permitir la ubicación en el navegador y volver a intentarlo, tocar en el mapa dónde la vas a ver o buscar tu calle en la lista.</p>
 
   <div class="cb-cerca" id="cb-cerca" role="status" hidden>
     <h2 id="cb-cerca-titulo"></h2>
@@ -199,6 +201,7 @@
     </a>
   </section>
 
+  <p class="cb-mapa-ayuda" id="cb-mapa-ayuda" role="status" hidden>Toca en el mapa dónde la vas a ver y te decimos a qué hora pasa.</p>
   <div class="cb-mapa" id="map" role="region" aria-label="Mapa del recorrido de la Cabalgata de Reyes"></div>
 
   <h2 class="cb-titulo" id="horas" style="scroll-margin-top: 80px">Horas de paso</h2>
