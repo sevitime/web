@@ -31,7 +31,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preload" as="image" href="/capturas/explorar.webp" type="image/webp">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=b4c02c8a">
 <link rel="stylesheet" href="/portada.css?v=07c4efd3">
@@ -271,13 +270,15 @@
   </section>
 </div>
 
+<!-- Se hacen con tool/capturas_web.py del repo de la app (la última vez, el
+     22-dic-2026, con la 1.0.65). -->
 <section class="capturas" aria-label="Capturas de la aplicación">
   <ul tabindex="0" aria-label="Capturas de la aplicación, desplázate para ver más">
     <li>
       <figure>
         <picture>
           <source srcset="/capturas/explorar.webp" type="image/webp">
-          <img src="/capturas/explorar.jpg" alt="Pantalla principal con el tiempo, la calidad del aire, la efeméride del día y los sitios cercanos." width="540" height="1128" fetchpriority="high">
+          <img src="/capturas/explorar.jpg" alt="Pantalla principal: buscador, el tiempo, un sitio para conocer y lo que pasa hoy en Sevilla." width="540" height="1170" loading="lazy">
         </picture>
         <figcaption>Cerca de ti</figcaption>
       </figure>
@@ -285,17 +286,8 @@
     <li>
       <figure>
         <picture>
-          <source srcset="/capturas/rutas.webp" type="image/webp">
-          <img src="/capturas/rutas.jpg" alt="Listado de rutas a pie: tapas por el centro, ruta monumental y cafés con encanto." width="540" height="1202" loading="lazy">
-        </picture>
-        <figcaption>Rutas</figcaption>
-      </figure>
-    </li>
-    <li>
-      <figure>
-        <picture>
           <source srcset="/capturas/transporte.webp" type="image/webp">
-          <img src="/capturas/transporte.jpg" alt="Pantalla de transporte con estaciones de Sevici y buscador de rutas en autobús." width="540" height="1153" loading="lazy">
+          <img src="/capturas/transporte.jpg" alt="Las paradas y las bicis más cercanas, con los minutos que faltan para cada autobús." width="540" height="1170" loading="lazy">
         </picture>
         <figcaption>Transporte</figcaption>
       </figure>
@@ -304,9 +296,18 @@
       <figure>
         <picture>
           <source srcset="/capturas/eventos.webp" type="image/webp">
-          <img src="/capturas/eventos.jpg" alt="Agenda de eventos de Sevilla con conciertos y festivales próximos." width="540" height="1202" loading="lazy">
+          <img src="/capturas/eventos.jpg" alt="La agenda de eventos, con filtros para hoy, el fin de semana y planes con niños." width="540" height="1170" loading="lazy">
         </picture>
         <figcaption>Eventos</figcaption>
+      </figure>
+    </li>
+    <li>
+      <figure>
+        <picture>
+          <source srcset="/capturas/gratis.webp" type="image/webp">
+          <img src="/capturas/gratis.jpg" alt="Los monumentos y museos que se pueden ver gratis cada día de la semana." width="540" height="1170" loading="lazy">
+        </picture>
+        <figcaption>Gratis en Sevilla</figcaption>
       </figure>
     </li>
   </ul>
