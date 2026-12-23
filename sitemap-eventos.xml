@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://sevitime.com/evento/feria-del-belen-de-la-catedral-2026-11-07/</loc>
-  </url>
-  <url>
     <loc>https://sevitime.com/evento/ciudad-del-chocolate-2026-11-27/</loc>
   </url>
   <url>
@@ -52,22 +49,10 @@
     <loc>https://sevitime.com/evento/cuento-de-navidad-2026-12-19/</loc>
   </url>
   <url>
-    <loc>https://sevitime.com/evento/concierto-navideno-de-la-ross-2026-12-21/</loc>
-  </url>
-  <url>
-    <loc>https://sevitime.com/evento/real-orquesta-sinfonica-de-sevilla-concierto-de-navidad-2026-12-22/</loc>
-  </url>
-  <url>
-    <loc>https://sevitime.com/evento/alboroto-2026-12-22/</loc>
-  </url>
-  <url>
-    <loc>https://sevitime.com/evento/zambomba-del-real-alcazar-2026-12-22/</loc>
-  </url>
-  <url>
-    <loc>https://sevitime.com/evento/gloria-in-excelsis-deo-2026-12-22/</loc>
-  </url>
-  <url>
     <loc>https://sevitime.com/evento/los-reyes-del-real-alcazar-2026-12-23/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/alboroto-2026-12-23/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/campanilleros-en-el-real-alcazar-2026-12-23/</loc>
@@ -97,7 +82,13 @@
     <loc>https://sevitime.com/evento/neoracle-transfiguracion-el-camino-alquimico-2026-12-26/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/nacho-botonero-5tet-2026-12-26/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/chencho-fernandez-2026-12-27/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/jam-session-2026-12-27/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/circa-2026-12-27/</loc>
@@ -139,19 +130,31 @@
     <loc>https://sevitime.com/evento/heraldo-real-2027-01-04/</loc>
   </url>
   <url>
-    <loc>https://sevitime.com/evento/superthings-live-la-superfiesta-2027-01-05/</loc>
-  </url>
-  <url>
     <loc>https://sevitime.com/evento/cabalgata-de-reyes-2027-01-05/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/loteria-del-nino-2027-01-06/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/pablo-mazuecos-el-pianista-frente-a-la-pantalla-ciclo-cine-y-2027-01-07/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/storm-sweet-hole-2027-01-08/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/wesjazzblues-tributo-a-wes-montgomery-2027-01-08/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/docka-pussel-tooth-unlabeled-society-estasis-2027-01-09/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/ballet-nacional-de-ucrania-2027-01-09/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/mario-pousada-2027-01-09/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/jam-session-2027-01-10/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/un-monstruo-viene-a-verme-2027-01-10/</loc>
@@ -166,13 +169,22 @@
     <loc>https://sevitime.com/evento/simof-2027-2027-01-14/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/jean-toussaint-quartet-ciclo-jazz-clubs-espacio-turina-2027-01-14/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/real-orquesta-sinfonica-de-sevilla-las-cuatro-estaciones-2027-01-14/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/los-gandules-2027-01-15/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/1-edicion-de-las-jornadas-re-movernos-saltar-del-estante-2027-01-15/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/africa-moment-hatched-ensemble-2027-01-15/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/gerry-mulligan-the-concert-jazz-band-is-remembered-for-ivan-2027-01-15/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/carlangas-2027-01-16/</loc>
@@ -184,10 +196,19 @@
     <loc>https://sevitime.com/evento/williams-zimmer-homenaje-2027-01-16/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/spiral-2027-01-16/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/el-tesoro-de-barracuda-2027-01-17/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/jam-swing-2027-01-17/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/dire-straits-homenaje-por-alchemy-project-2027-01-17/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/la-violacion-de-lucrecia-adaptacion-de-alfonso-zurro-2027-01-19/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/tiro-en-la-cabeza-2027-01-19/</loc>
@@ -202,13 +223,13 @@
     <loc>https://sevitime.com/evento/encuentros-alrededor-de-la-escena-2027-01-21/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/pedro-cortejosa-cinescopia-ciclo-jazz-clubs-espacio-turina-2027-01-21/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/real-orquesta-sinfonica-de-sevilla-de-beethoven-a-carretero-2027-01-21/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/el-altar-del-holocausto-2027-01-22/</loc>
-  </url>
-  <url>
-    <loc>https://sevitime.com/evento/concierto-el-ultimo-vecino-en-funclub-sevilla-2027-2027-01-22/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/gaze-2027-01-22/</loc>
@@ -217,13 +238,28 @@
     <loc>https://sevitime.com/evento/dysphoria-2027-01-22/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/federico-lechner-2027-01-22/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/desde-fuera-fest-2027-01-23/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/salvador-sobral-2027-01-23/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/alvaro-gandul-nota-de-partida-piano-solo-2027-01-23/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/abdu-salim-y-sevilla-proyeccion-del-documental-de-antonio-to-2027-01-24/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/jam-session-2027-01-24/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/trio-vibrart-2027-01-24/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/la-decadencia-de-varsovia-de-antonio-rojano-2027-01-25/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/gondola-2027-01-26/</loc>
@@ -233,6 +269,12 @@
   </url>
   <url>
     <loc>https://sevitime.com/evento/anna-netrebko-brian-jagde-y-george-petean-2027-01-27/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/georgios-tsolis-quartet-ciclo-jazz-clubs-espacio-turina-2027-01-28/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/presentacion-el-corral-de-la-monteria-de-sevilla-mercedes-de-2027-01-28/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/zappa-2027-01-29/</loc>
@@ -245,6 +287,9 @@
   </url>
   <url>
     <loc>https://sevitime.com/evento/les-ballets-espagnols-de-la-argentina-2027-01-30/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/jam-session-2027-01-31/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/exposicion-y-nos-fuimos-al-sur-andalucia-y-la-generacion-del-2027-02-01/</loc>
@@ -262,6 +307,9 @@
     <loc>https://sevitime.com/evento/l-orfeo-2027-02-04/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/nacho-loring-quintet-strings-ciclo-jazz-clubs-espacio-turina-2027-02-04/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/un-pinguino-en-mi-ascensor-2027-02-05/</loc>
   </url>
   <url>
@@ -274,13 +322,13 @@
     <loc>https://sevitime.com/evento/extremopuro-2027-02-06/</loc>
   </url>
   <url>
-    <loc>https://sevitime.com/evento/espectaculo-universo-cadiz-en-el-cartuja-center-de-sevilla-2-2027-02-06/</loc>
-  </url>
-  <url>
     <loc>https://sevitime.com/evento/el-selu-sevilla-2027-2027-02-06/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/sonando-el-carnaval-de-los-animales-2027-02-09/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/lola-santiago-quartet-viento-del-sur-ciclo-jazz-clubs-espaci-2027-02-11/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/carnaval-de-sevilla-2027-02-12/</loc>
@@ -307,6 +355,9 @@
     <loc>https://sevitime.com/evento/real-orquesta-sinfonica-de-sevilla-la-quinta-de-beethoven-2027-02-18/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/trio-garum-canta-el-amor-natural-ciclo-jazz-clubs-espacio-tu-2027-02-18/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/gritando-en-silencio-2027-02-19/</loc>
   </url>
   <url>
@@ -329,6 +380,9 @@
   </url>
   <url>
     <loc>https://sevitime.com/evento/sons-of-aguirre-scila-2027-02-27/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/los-planetas-2027-02-27/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/grigory-sokolov-2027-03-07/</loc>
@@ -382,6 +436,9 @@
     <loc>https://sevitime.com/evento/cruces-de-mayo-2027-05-01/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/concierto-claudia-arenas-en-custom-sevilla-2027-2027-05-02/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/violin-piano-y-violonchelo-2027-05-02/</loc>
   </url>
   <url>
@@ -404,6 +461,9 @@
   </url>
   <url>
     <loc>https://sevitime.com/evento/real-orquesta-sinfonica-de-sevilla-titan-2027-05-13/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/festival-interestelar-sevilla-2027-2027-05-15/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/orquestra-de-la-comunitat-valenciana-2027-05-15/</loc>
@@ -481,7 +541,7 @@
     <loc>https://sevitime.com/evento/vela-de-santa-ana-2027-07-25/</loc>
   </url>
   <url>
-    <loc>https://sevitime.com/evento/concierto-ultraligera-en-pop-caac-sevilla-2027-2027-10-01/</loc>
+    <loc>https://sevitime.com/evento/concierto-raphael-en-la-plaza-de-la-maestranza-de-sevilla-20-2027-09-11/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/festival-de-cine-europeo-2027-10-26/</loc>
@@ -500,5 +560,8 @@
   </url>
   <url>
     <loc>https://sevitime.com/evento/la-calma-el-kanka-2027-12-03/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/mocedades-y-los-panchos-60-aniversario-2027-12-22/</loc>
   </url>
 </urlset>
