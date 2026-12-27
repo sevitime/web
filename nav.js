@@ -591,7 +591,9 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     // Los avisos se vuelven a apuntar cada dos semanas (`renovar`, avisos.js).
     try {
       if (localStorage.getItem('sevi-avisos') === '1' && !document.getElementById('hueco-avisos') &&
-          Date.now() - Number(localStorage.getItem('sevi-avisos-dia') || 0) > 14 * 864e5) {
+          (Date.now() - Number(localStorage.getItem('sevi-avisos-dia') || 0) > 14 * 864e5 ||
+           (localStorage.getItem('sevi-avisos-cuenta') === '0' &&
+            Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token/.test(k); })))) {
         var avisos = document.createElement('script');
         avisos.src = '/avisos.js';
         document.head.appendChild(avisos);
@@ -723,7 +725,7 @@ window.SeviIOS = (function () {
     var texto = document.createElement('p');
     texto.innerHTML = instalada
       ? 'Que no se te pase nada: <a href="/ajustes/#avisos">activa los avisos</a> ' +
-        'de planes, cortes de tráfico y amigos.'
+        'de planes del finde y cortes de tráfico.'
       : esChrome
       ? 'Ten SeviTime como una app: toca el menú <strong>⋯</strong> y ' +
         'luego <strong>Añadir a pantalla de inicio</strong>.'

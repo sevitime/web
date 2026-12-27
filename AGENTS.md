@@ -428,7 +428,7 @@ en `/guardados/`, que es el área de la persona.
 
 **Reutiliza entero el envío de la app.** El token que da el navegador se guarda
 en la **misma tabla** con la **misma función** (`fn_registrar_push_token`, con
-`p_plataforma = 'web'` y `p_device_id` = el id de la cuenta), así que todo lo
+`p_plataforma = 'web'` y `p_device_id` = el id del navegador), así que todo lo
 que ya manda avisos —moderación, respuestas a lo tuyo, el aviso semanal de
 `fn_avisos_planes`— llega también a la web **sin tocar `enviar-aviso` ni el
 registro de envíos**. No hay tabla nueva, ni SQL nuevo, ni función nueva.
@@ -455,7 +455,8 @@ probó el 2-nov) y se perdía desde la siguiente visita. No volver a registrar o
 servidor es `data.payload` (`destino_de_aviso.dart` de la app), no
 `data.destino`: `destinoDeAviso` lo traduce y, si la app gana uno, se añade ahí.
 Los interruptores son los de la app menos Cercanías. En Safari sin instalar se
-explica cómo añadirla; ya instalada, `nav.js` ofrece los avisos una vez. Prueba:
+explica cómo añadirla. **Sin cuenta** se activan planes, novedades y avisos de
+Sevilla; amigos y rutas piden entrar. Ya instalada, `nav.js` ofrece los avisos una vez. Prueba:
 `tool/avisos_push.test.mjs`.
 
 ## `/lugar/`: la página de un sitio

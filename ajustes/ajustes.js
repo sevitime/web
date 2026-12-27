@@ -91,7 +91,7 @@
       hueco.appendChild(el('p', 'aj-nota',
         'No has entrado. Con tu cuenta de Google se sincronizan tus ' +
         'guardados y tus reseñas entre el móvil y el ordenador, y puedes ' +
-        'recibir avisos.'));
+        'recibir los avisos de tus amigos.'));
       const b = el('button', 'aj-boton', 'Entrar con Google');
       b.type = 'button';
       b.addEventListener('click', function () {

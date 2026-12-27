@@ -17,11 +17,12 @@
 //
 // Decisiones:
 //
-//  * **Pide cuenta.** Un aviso sin cuenta iría a un navegador y a nadie. La
-//    fila se guarda con el `user_id` de la sesión (lo pone el servidor con
-//    `auth.uid()`), que es lo que usan los envíos para encontrar a la
-//    persona. El `device_id`, en cambio, es de ESTE navegador y nunca el de
-//    la cuenta: ver `idDeAparato` en `auth.js`.
+//  * **No pide cuenta** (27-dic-2026, lo decidió Selu): como en la app, los
+//    planes del finde, las novedades y los avisos de Sevilla van al aparato.
+//    Lo de los amigos y lo que se aporta sí la necesita, y se dice. Al entrar
+//    después, la fila se vuelve a apuntar y el servidor le pone la cuenta
+//    (`auth.uid()`). El `device_id` es de ESTE navegador y nunca el de la
+//    cuenta: ver `idDeAparato` en `auth.js`.
 //  * **Nada de Firebase se descarga hasta que se pulsa.** Los dos scripts de
 //    gstatic.com son el único tercero que entra por esta vía, y solo para
 //    quien enciende los avisos.
@@ -141,15 +142,25 @@
       p_plataforma: 'web',
       p_version: 'web',
     });
-    try { localStorage.setItem('sevi-avisos-dia', String(Date.now())); } catch (_) {}
+    const cuenta = (await token()) ? '1' : '0';
+    try {
+      localStorage.setItem('sevi-avisos-dia', String(Date.now()));
+      localStorage.setItem('sevi-avisos-cuenta', cuenta);
+    } catch (_) {}
   }
 
   // El navegador cambia de token sin avisar (iOS, sobre todo). `nav.js` trae
   // este fichero cada dos semanas a quien los tiene encendidos, y aquí se
-  // vuelve a apuntar. Solo con sesión: sin ella la fila perdería la cuenta.
+  // vuelve a apuntar; también al entrar quien los encendió sin cuenta. Si se
+  // apuntó con cuenta y ahora no hay sesión, no: la fila la perdería.
+  function conCuentaApuntada() {
+    // Lo de antes del 27-dic-2026 no llevaba esta marca, y pedía cuenta.
+    try { return localStorage.getItem('sevi-avisos-cuenta') !== '0'; } catch (_) { return true; }
+  }
+
   async function renovar() {
     if (!soportado() || !recordado() || Notification.permission !== 'granted') return;
-    if (!(await token())) return;
+    if (conCuentaApuntada() && !(await token())) return;
     try {
       config = config || await (await fetch('/avisos-config.json')).json();
       await registrar();
@@ -202,14 +213,14 @@
   }
 
   // Los mismos interruptores que la app (`notifications_settings_section.dart`)
-  // y sus mismas funciones. Falta «Incidencias de Cercanías», que va por las
+  // y sus mismas funciones; `true` es que necesita cuenta. Falta «Incidencias de Cercanías», que va por las
   // paradas con estrella.
   const OPCIONES = [
     ['planes', 'Planes del finde', 'Los jueves, los planes del fin de semana'],
     ['novedades', 'Novedades de la semana', 'Los viernes, lo nuevo en «Qué pasa»'],
     ['ciudad', 'Avisos de Sevilla', 'Cortes de tráfico, huelgas y alertas'],
-    ['amigos', 'Tus amigos', 'Solicitudes, planes, listas y lo que le dicen a tus fotos'],
-    ['rutas', 'Rutas de tu gente', 'Cuando un amigo publica una'],
+    ['amigos', 'Tus amigos', 'Solicitudes, planes, listas y lo que le dicen a tus fotos', true],
+    ['rutas', 'Rutas de tu gente', 'Cuando un amigo publica una', true],
   ];
 
   function opciones() {
@@ -262,17 +273,6 @@
       return;
     }
 
-    if (!usuario) {
-      cuerpo.appendChild(el('p', 'avisos-nota',
-        'Los planes del finde, los cortes y alertas de Sevilla, lo de tus ' +
-        'amigos y lo que aportas.'));
-      const b = el('button', 'avisos-entrar', 'Entrar con Google para recibir avisos');
-      b.type = 'button';
-      b.addEventListener('click', entrar);
-      cuerpo.appendChild(b);
-      return;
-    }
-
     if (Notification.permission === 'denied') {
       cuerpo.appendChild(el('p', 'avisos-nota',
         'Los avisos están bloqueados para esta web en los ajustes de tu ' +
@@ -292,14 +292,16 @@
     });
 
     cuerpo.appendChild(el('p', 'avisos-nota',
-      activo ? 'Encendidos en este aparato. También te avisamos de lo que aportas.'
-        : 'Los planes del finde, los cortes y alertas de Sevilla, lo de tus ' +
-          'amigos y lo que aportas. Luego quitas los que no quieras.'));
+      activo ? 'Encendidos en este aparato.' + (usuario ? ' También te avisamos de lo que aportas.' : '')
+        : 'Los planes del finde y los cortes y alertas de Sevilla' +
+          (usuario ? ', lo de tus amigos y lo que aportas' : '') +
+          '. Luego quitas los que no quieras.'));
     cuerpo.appendChild(boton);
 
     if (activo) {
       const puestas = opciones();
-      OPCIONES.forEach(function ([clave, titulo, detalle]) {
+      OPCIONES.forEach(function ([clave, titulo, detalle, conCuenta]) {
+        if (conCuenta && !usuario) return;
         const fila = el('label', 'avisos-opcion');
         const caja = document.createElement('input');
         caja.type = 'checkbox';
@@ -321,6 +323,14 @@
         fila.append(caja, texto);
         cuerpo.appendChild(fila);
       });
+      if (!usuario) {
+        const nota = el('p', 'avisos-estado', 'Para lo de tus amigos y lo que aportas, ');
+        const b = el('button', 'avisos-texto', 'entra con Google');
+        b.type = 'button';
+        b.addEventListener('click', entrar);
+        nota.append(b, '.');
+        cuerpo.appendChild(nota);
+      }
     }
 
     cuerpo.appendChild(aviso);
@@ -355,6 +365,7 @@
       if (id === ultimoId) return;
       ultimoId = id;
       usuario = user;
+      if (user && activo && !conCuentaApuntada()) renovar();
       pintar();
     }
     window.SEVI.onAuth.push(cambioDeSesion);
@@ -368,9 +379,13 @@
 
   window.SeviAvisos = { iniciar: iniciar };
 
+  function haySesion() {
+    try { return Object.keys(localStorage).some((k) => /^sb-.*-auth-token/.test(k)); } catch (_) { return false; }
+  }
+
   function arrancar() {
     const donde = document.getElementById('hueco-avisos');
-    if (donde) iniciar(donde); else if (window.SEVI) conSupabase(renovar);
+    if (donde) iniciar(donde); else if (window.SEVI) { if (conCuentaApuntada() || haySesion()) conSupabase(renovar); else renovar(); }
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', arrancar);
