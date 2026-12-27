@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 await import('../noticias/secciones.js');
-const { seccionar, temasCon, TEMAS } = globalThis.SeviNoticias;
+const { seccionar, temasCon, fotoPequena, TEMAS } = globalThis.SeviNoticias;
 
 // Sábado 14-nov-2026, 10:00 en Sevilla (09:00 UTC).
 const ahora = new Date('2026-11-14T09:00:00Z');
@@ -69,4 +69,16 @@ test('el lunes del cambio de hora, pasada la medianoche, lo del domingo es «Aye
   // 24 h caía el sábado, porque el domingo tuvo 23 horas.
   const ss = seccionar([n('domingo', '2027-03-28T10:00:00Z')], new Date('2027-03-28T22:30:00Z'));
   assert.deepEqual(resumen(ss), ['Ayer: domingo']);
+});
+
+test('la foto pequeña de cada medio, y la de siempre si no se reconoce', () => {
+  assert.equal(fotoPequena('https://static.grupojoly.com/clip/a53d_source-aspect-ratio_default_0.jpg'),
+    'https://static.grupojoly.com/clip/a53d_source-aspect-ratio_25p_0.jpg');
+  assert.equal(fotoPequena('https://static.eldiario.es/clip/2c4c_16-9-discover-aspect-ratio_default_0_x783y561.jpg'),
+    'https://static.eldiario.es/clip/2c4c_16-9-discover-aspect-ratio_50p_0_x783y561.jpg');
+  assert.equal(fotoPequena('https://imagenes.20minutos.es/files/image_1920_1080/uploads/a.jpeg'),
+    'https://imagenes.20minutos.es/files/image_640_360/uploads/a.jpeg');
+  assert.equal(fotoPequena('https://otro.es/clip/a-aspect-ratio_default_0.jpg'),
+    'https://otro.es/clip/a-aspect-ratio_default_0.jpg');
+  assert.equal(fotoPequena(null), '');
 });

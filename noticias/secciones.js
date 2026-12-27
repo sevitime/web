@@ -60,5 +60,16 @@
     return IDS.filter((id) => hay.has(id));
   }
 
-  raiz.SeviNoticias = { seccionar, temasCon, TEMAS, DIAS };
+  // Los medios mandan la foto entera (hasta 1 MB) y aquí se ve a 104 px. Los
+  // tres sirven la misma en varios tamaños cambiando la dirección: esta es la
+  // que toca, o la de siempre si no se reconoce. Quien la pinta cae a la
+  // original si falla. Gemela de `lib/utils/foto_noticia.dart` en la app.
+  function fotoPequena(url) {
+    return String(url || '')
+      .replace(/^(https:\/\/static\.grupojoly\.com\/clip\/.*-aspect-ratio)_default_/, '$1_25p_')
+      .replace(/^(https:\/\/static\.eldiario\.es\/clip\/.*-aspect-ratio)_default_/, '$1_50p_')
+      .replace(/^(https:\/\/imagenes\.20minutos\.es\/files\/image)_1920_1080\//, '$1_640_360/');
+  }
+
+  raiz.SeviNoticias = { seccionar, temasCon, fotoPequena, TEMAS, DIAS };
 })(typeof window !== 'undefined' ? window : globalThis);

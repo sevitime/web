@@ -105,7 +105,8 @@
       if (/^https?:\/\//i.test(n.imagen_url || '')) {
         const img = document.createElement('img');
         img.className = 'n-foto';
-        img.src = n.imagen_url;
+        const pequena = window.SeviNoticias.fotoPequena(n.imagen_url);
+        img.src = pequena;
         img.alt = '';
         img.loading = 'lazy';
         img.width = 104;
@@ -113,7 +114,12 @@
         // La imagen es del medio: ni se le dice de dónde viene la visita ni
         // se guarda nada de quien mira.
         img.referrerPolicy = 'no-referrer';
-        img.addEventListener('error', function () { img.remove(); });
+        img.addEventListener('error', function () {
+          if (pequena !== n.imagen_url && !img.dataset.entera) {
+            img.dataset.entera = '1';
+            img.src = n.imagen_url;
+          } else img.remove();
+        });
         enlace.appendChild(img);
       }
 
