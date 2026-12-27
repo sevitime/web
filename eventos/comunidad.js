@@ -15,6 +15,16 @@
   const RECORDAR = 'sevi-evento-abierto';
 
   const sb = () => window.SEVI && window.SEVI.sb;
+  // El cliente, bajando antes la librería si aún no está. Quien solo mira la
+  // agenda no se descarga sus 213 KB: se piden al abrir un evento o al entrar.
+  // Rechaza si no llega, y cada lectura ya sabe qué hacer cuando falla.
+  function conSb() {
+    if (sb()) return Promise.resolve(sb());
+    return new Promise((ok, mal) => {
+      const reloj = setTimeout(() => mal(new Error('sin librería')), 15000);
+      window.SEVI.conSupabase(() => { clearTimeout(reloj); ok(sb()); });
+    });
+  }
   let usuario = null;
   let miApodo = null;
 
@@ -53,10 +63,10 @@
   // Entra con Google y, al volver, reabre este evento.
   function entrar(clave) {
     try { if (clave) sessionStorage.setItem(RECORDAR, clave); } catch (_) { /* sin almacenamiento */ }
-    sb().auth.signInWithOAuth({
+    conSb().then((cliente) => cliente.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: window.location.origin + window.location.pathname },
-    });
+    })).catch(() => alertaSuave('No se ha podido entrar. Comprueba la conexión.'));
   }
 
   async function cargarMiApodo() {
@@ -444,8 +454,9 @@
       // Las dos a la vez: quién va y si tengo aviso puesto. El botón se
       // pinta con las dos cosas, así que esperar en serie sería pintar dos
       // veces por nada.
+      const cliente = await conSb();
       const [asistencia] = await Promise.all([
-        sb().rpc('fn_evento_asistencia', { p_clave: claveEvento(e) }),
+        cliente.rpc('fn_evento_asistencia', { p_clave: claveEvento(e) }),
         cargarMisAvisos(),
       ]);
       if (asistencia && !asistencia.error && asistencia.data) a = asistencia.data;
@@ -623,7 +634,7 @@
   async function cargarComentarios(e, titulo, caja) {
     let filas = [];
     try {
-      const { data, error } = await sb().rpc('fn_evento_comentarios', { p_clave: claveEvento(e) });
+      const { data, error } = await (await conSb()).rpc('fn_evento_comentarios', { p_clave: claveEvento(e) });
       if (!error && data) filas = data;
     } catch (_) { /* sin comentarios */ }
     if (abierto !== e) return;

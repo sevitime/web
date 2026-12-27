@@ -16,8 +16,8 @@
 // La librería de Supabase (216 KB) NO se carga si no hace falta. En la
 // portada, donde mucha gente no entra nunca, se descarga solo al pulsar
 // «Entrar con Google», si hay una sesión guardada o si venimos del login.
-// Las páginas que hacen uso directo de Supabase (mapa, rutas, ranking,
-// eventos) siguen incluyendo el <script> ellas mismas, y aquí se detecta y
+// Las páginas que hacen uso directo de Supabase (mapa, perfil,
+// ranking) siguen incluyendo el <script> ellas mismas, y aquí se detecta y
 // se usa sin cargarlo dos veces.
 (function () {
   var SUPABASE_URL = 'https://kdqiwhvtovafugpcrumf.supabase.co';
