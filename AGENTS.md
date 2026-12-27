@@ -687,6 +687,16 @@ sesión espera al cliente. La usan las páginas de evento y el cuadro de honor,
 que así no bajan 216 KB a quien solo mira. Vigilado por
 `tool/sin_libreria_al_mirar.test.mjs`.
 
+## La campana: «Ahora en Sevilla» (`/ahora/`, 27-dic-2026)
+
+Las filas vigentes de `avisos`, como la campana de la app: `ahora/campana.js`
+pinta la lista en `/ahora/` y pone el número en la campana de Explorar (la crea
+`nav.js`, solo ahí). Mismo orden que `avisosParaCampana`; `destino` traduce las
+rutas de la app a las de la web y lo que la web no tiene se queda sin botón.
+Lo visto se guarda en el navegador. Si la app gana una pantalla que se pueda
+enlazar desde un aviso, añadirla a `PAGINAS`. Prueba: `tool/campana.test.mjs`.
+Las visitas a `/ahora/` cuentan como «otra» hasta añadirla a `fn_web_visita`.
+
 ## Noticias (`/noticias/`)
 
 La web **no** puede leer los canales RSS de los medios: ninguno de los tres

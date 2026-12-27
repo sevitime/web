@@ -123,6 +123,7 @@ window.SeviLlegada = function (contenedor) {
   [['/loteria/', 'Loter\u00eda de Navidad', '2026-12-23T00:00:00+01:00'],
    ['/loteria-nino/', 'Loter\u00eda del Ni\u00f1o', '2027-01-07T12:00:00+01:00'],
    ['/noticias/', 'Noticias'], ['/transporte/', 'Transporte'],
+   ['/ahora/', 'Ahora en Sevilla'],
    ['/cronologia/', 'Qu\u00e9 pasa'], ['/ranking/', 'Cuadro de honor'],
    ['/mapa/', 'Mapa'], ['/guardados/', 'Guardados'],
    ['/amigos/', 'Amigos'],
@@ -296,6 +297,7 @@ window.SeviLlegada = function (contenedor) {
   // Las cinco de la barra de abajo, que no se repiten en la hoja.
   var PESTANAS = ['/explorar/', '/transporte/', '/eventos/', '/noticias/', '/rutas/'];
 
+  var ICONO_CAMPANA = 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z';
   var ICONO_BUZON = 'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z';
   var ICONO_VOLVER = 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z';
   var ICONO_PERSONA = 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z';
@@ -466,6 +468,19 @@ window.SeviLlegada = function (contenedor) {
       buzon.setAttribute('aria-label', 'Tu buzón');
       buzon.innerHTML = icono(ICONO_BUZON);
       botones.appendChild(buzon);
+    }
+
+    // La campana, solo en Explorar, como en la app: habla a todo el mundo, y
+    // el buzón solo a ti. El número lo pone `ahora/campana.js`.
+    if (location.pathname === '/explorar/') {
+      var campana = document.createElement('a');
+      campana.id = 'cabecera-campana';
+      campana.className = 'cabecera-icono';
+      campana.href = '/ahora/';
+      campana.title = 'Ahora en Sevilla';
+      campana.setAttribute('aria-label', 'Ahora en Sevilla');
+      campana.innerHTML = icono(ICONO_CAMPANA);
+      botones.appendChild(campana);
     }
 
     var boton = document.createElement('button');
