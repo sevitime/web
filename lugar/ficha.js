@@ -52,6 +52,17 @@
   /// se quedaron fuera más de cien fichas buenas (Search Console, dic-2026).
   function noEncontrado(seguro) {
     ficha.hidden = true;
+    const fuerte = document.createElement('strong');
+    fuerte.textContent = 'No encontramos ese sitio.';
+    const p1 = document.createElement('p');
+    p1.append(fuerte);
+    const enlace = document.createElement('a');
+    enlace.href = '/mapa/';
+    enlace.textContent = 'explorar el mapa de Sevilla';
+    const p2 = document.createElement('p');
+    p2.append('Puede que el enlace esté incompleto, o que el sitio ya no esté en el mapa. Puedes ',
+      enlace, ' para buscarlo.');
+    aviso.replaceChildren(p1, p2);
     aviso.hidden = false;
     // Un enlace a un sitio que ya no está (cerró, se ocultó) no tiene nada
     // que enseñar: que Google no lo guarde como si fuera una página. Las
@@ -586,6 +597,7 @@
       // no se enseña: «todavía no tiene reseñas» sería afirmar algo que no
       // se sabe.
       if (!seLeyeron && !hayNota) return;
+      document.getElementById('opiniones-vacio').textContent = 'Todavía no tiene reseñas.';
       document.getElementById('opiniones-vacio').hidden =
         !seLeyeron || hayNota || resenasPintadas > 0;
       seccion.hidden = false;

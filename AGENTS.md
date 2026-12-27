@@ -335,7 +335,7 @@ Los datos están en `cabalgata/pueblos/datos.json` y la página la escribe
 `tool/generar_cabalgatas_pueblos.mjs` con el molde de `cabalgata/index.html`: si
 se toca ese molde, regenerarla. Solo entra lo que publique el ayuntamiento,
 Turismo de la Provincia o quien la organiza, con su enlace; sin hora oficial se
-dice que no la hay. Sus visitas se suman a `/cabalgata/`. Los textos que solo
+dice que no la hay. Sus visitas se suman a `/cabalgata/`. (También en `/sitio/`: `tool/textos_escondidos.test.mjs`.) Los textos que solo
 valen después (como «ya ha pasado») no se escriben ocultos en el HTML: los
 buscadores los leen.
 
