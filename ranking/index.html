@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-PpcZeP71G/SufNj3JAwDEmxYIcb3DqCYG+SVHgpYlQ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-8gVSnzZ3MRLPw1pe/VZeilfJlP9ox+ZCOr1YSIqxv2o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cuadro de honor — SeviTime</title>
 <meta name="description" content="Los colaboradores que mantienen el mapa de Sevilla al día: reseñas, rutas y avisos, por nivel y experiencia.">
@@ -31,7 +31,6 @@
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=c1a67c33">
 <script defer src="/nav.js?v=e7a1d482"></script>
-<script defer src="/libs/supabase.min.js"></script>
 <style>
   .ranking {
     max-width: 760px;
@@ -275,7 +274,7 @@
   <a href="mailto:sevitimeapp@gmail.com">Contacto</a>
 </footer>
 
-<script defer src="/auth.js?v=5ae41cc3"></script>
+<script defer src="/auth.js?v=b13fd696"></script>
 <script>
 // auth.js va con `defer`, así que no existe `window.SEVI` mientras se parsea
 // este HTML: hay que esperar a que los scripts diferidos terminen, que es
@@ -299,7 +298,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var miFila = document.getElementById('mi-fila');
   var listaTitulo = document.getElementById('lista-titulo');
   var botonVerTodos = document.getElementById('ver-todos');
-  var sb = window.SEVI.sb;
   var filasRanking = [];
   var clasificacionCompleta = false;
 
@@ -469,13 +467,18 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!clasificacionCompleta) listaTitulo.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
+  // Al entrar puede haber dos peticiones en marcha: manda la última.
+  var vez = 0;
   function cargar() {
-    sb.rpc('fn_ranking_contribuidores', { p_limit: 100 })
+    var esta = ++vez;
+    window.SEVI.leer('fn_ranking_contribuidores', { p_limit: 100 })
       .then(function (res) {
+        if (esta !== vez) return;
         if (res.error) throw res.error;
         pintar(res.data || []);
       })
       .catch(function () {
+        if (esta !== vez) return;
         podio.hidden = true;
         podio.removeAttribute('aria-busy');
         lista.removeAttribute('aria-busy');

@@ -16,7 +16,7 @@
 
   const sb = () => window.SEVI && window.SEVI.sb;
   // El cliente, bajando antes la librería si aún no está. Quien solo mira la
-  // agenda no se descarga sus 213 KB: se piden al abrir un evento o al entrar.
+  // agenda o un evento no se descarga sus 213 KB: se piden al entrar.
   // Rechaza si no llega, y cada lectura ya sabe qué hacer cuando falla.
   function conSb() {
     if (sb()) return Promise.resolve(sb());
@@ -454,9 +454,8 @@
       // Las dos a la vez: quién va y si tengo aviso puesto. El botón se
       // pinta con las dos cosas, así que esperar en serie sería pintar dos
       // veces por nada.
-      const cliente = await conSb();
       const [asistencia] = await Promise.all([
-        cliente.rpc('fn_evento_asistencia', { p_clave: claveEvento(e) }),
+        window.SEVI.leer('fn_evento_asistencia', { p_clave: claveEvento(e) }),
         cargarMisAvisos(),
       ]);
       if (asistencia && !asistencia.error && asistencia.data) a = asistencia.data;
@@ -634,7 +633,7 @@
   async function cargarComentarios(e, titulo, caja) {
     let filas = [];
     try {
-      const { data, error } = await (await conSb()).rpc('fn_evento_comentarios', { p_clave: claveEvento(e) });
+      const { data, error } = await window.SEVI.leer('fn_evento_comentarios', { p_clave: claveEvento(e) });
       if (!error && data) filas = data;
     } catch (_) { /* sin comentarios */ }
     if (abierto !== e) return;

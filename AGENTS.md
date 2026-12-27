@@ -679,6 +679,14 @@ Los enlaces antiguos `sevitime.github.io/perfil/` y `sevitime.github.io/ruta/`
 siguen existiendo y no se redirigen: son App Links compartidos por versiones
 publicadas de la app y su dominio conserva `/.well-known/assetlinks.json`.
 
+## Leer sin bajar supabase-js (`SEVI.leer`, 27-dic-2026)
+
+`window.SEVI.leer(fn, parametros)`, en `auth.js`, llama a una función pública y
+devuelve `{ data, error }` como `rpc`. Sin sesión va con un `fetch` pelado; con
+sesión espera al cliente. La usan las páginas de evento y el cuadro de honor,
+que así no bajan 216 KB a quien solo mira. Vigilado por
+`tool/sin_libreria_al_mirar.test.mjs`.
+
 ## Noticias (`/noticias/`)
 
 La web **no** puede leer los canales RSS de los medios: ninguno de los tres

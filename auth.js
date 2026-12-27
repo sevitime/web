@@ -295,6 +295,31 @@
 
   window.SEVI.conSupabase = conSupabase;
 
+  // Llama a una función pública del servidor: `{ data, error }`, como `rpc`.
+  // Sin sesión va con un `fetch` pelado, para no bajar los 216 KB de la
+  // librería a quien solo mira. Con sesión (o volviendo del login) espera al
+  // cliente, porque la respuesta puede depender de quién pregunta.
+  window.SEVI.leer = function (fn, parametros) {
+    if (sb || window.supabase || haySesionGuardada() || vieneDelLogin()) {
+      return new Promise(function (ok, mal) {
+        var reloj = setTimeout(function () { mal(new Error('sin librería')); }, 15000);
+        conSupabase(function () { clearTimeout(reloj); ok(sb.rpc(fn, parametros)); });
+      });
+    }
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(parametros || {}),
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) { return { data: data, error: null }; });
+  };
+
   // Bloquear a alguien desde el perfil, una reseña, un comentario o una foto.
   // La misma función del servidor que usa la app (`fn_bloquear`, en
   // `docs/sql/bloquear_personas.sql`). Devuelve `true` si se ha bloqueado.
