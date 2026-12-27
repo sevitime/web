@@ -918,6 +918,17 @@ la dirección se queda en «provincia de Sevilla, España» porque del sitio se
 sabe el nombre, no la calle. Límite conocido: Google prefiere una página por
 evento y aquí van todos en una, así que puede entenderlos y no destacarlos.
 
+## Eventos por cercanía (`eventos/secciones.js`, 27-dic-2026)
+
+La lista va en las mismas secciones que la app («Ahora y hoy», «Este finde»,
+«Próximos días», «Este mes», «Más adelante») con los mismos chips. Es la gemela
+de `lib/utils/secciones_eventos.dart`, con sus mismos casos de prueba en
+`tool/secciones_eventos.test.mjs`: si cambia una, cambia la otra. Todo va en
+hora de Sevilla, no en la del visitante. Solo se quita lo **terminado**: antes
+se quitaba lo empezado hacía más de una hora y no salía nada de lo que dura
+varios días (el alumbrado, la pista de hielo). Falta «Cerca de mí», que la app
+tiene y la web no.
+
 ## «Hoy en Sevilla» en la portada (`diario.js`)
 
 El plan del día según el tiempo, la curiosidad del día y el sitio del día,

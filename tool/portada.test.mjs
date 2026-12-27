@@ -71,6 +71,9 @@ test('hoy y mañana: ni lo empezado, ni lo que no trae hora, ni repetidos', () =
   assert.deepEqual(r.map((x) => [x.evento.nombre, x.cuando, x.hora]),
     [['Tarde', 'Hoy', '20:00'], ['Mañana', 'Mañana', '11:00']]);
   assert.deepEqual(P.proximos(null, 0, 4), []);
+  // El domingo del cambio de hora dura 25 horas.
+  assert.equal(P.proximos([e('Lunes', '2026-10-26T11:00:00+01:00')],
+    t('2026-10-25T00:30:00+02:00'), 4)[0].cuando, 'Mañana');
 });
 
 test('el cielo se pone antes de pintar, y lo de temporada lleva su fecha', () => {

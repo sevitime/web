@@ -70,7 +70,10 @@
   // lleva semanas abierto (saldría siempre lo mismo) y lo que no trae hora:
   // varias fuentes ponen medianoche cuando no la saben.
   function proximos(eventos, ms, cuantos) {
-    var hoy = dia(ms), manana = dia(ms + 86400000), vistos = {};
+    // Mañana, por el calendario: el domingo de octubre tiene 25 horas y a las
+    // 0:30 sumar 24 daba otra vez hoy.
+    var hoy = dia(ms), vistos = {};
+    var manana = new Date(Date.parse(hoy) + 86400000).toISOString().slice(0, 10);
     return (eventos || []).filter(function (e) {
       var t = Date.parse(e && e.inicio);
       if (!e || !e.nombre || !(t > ms)) return false;

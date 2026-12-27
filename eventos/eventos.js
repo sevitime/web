@@ -12,10 +12,12 @@
 
   const CUANDO = [
     { id: 'todo', etiqueta: 'Todo' },
-    { id: '7', etiqueta: 'Próximos 7 días' },
-    { id: '30', etiqueta: 'Este mes' },
-    { id: '90', etiqueta: 'Próximos 3 meses' },
+    { id: 'hoy', etiqueta: 'Hoy' },
+    { id: 'finde', etiqueta: 'Este finde' },
+    { id: 'semana', etiqueta: '7 días' },
   ];
+
+  const S = window.SeviSecciones;
 
   const estado = { eventos: [], cuando: 'todo', categoria: 'todas', ninos: false };
 
@@ -24,97 +26,105 @@
   const cuenta = document.getElementById('cuenta');
   const lista = document.getElementById('lista');
 
-  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
-  function mismoDia(a, b) {
-    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  }
-
-  // "12 oct" o "12–15 oct" o "28 oct – 3 nov", con la hora si el evento es de
-  // un solo día con hora.
-  function rango(e) {
-    const inicio = new Date(e.inicio);
-    const fin = e.fin ? new Date(e.fin) : null;
-    const hora = inicio.getHours() || inicio.getMinutes()
-      ? inicio.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
-      : '';
-    if (!fin || mismoDia(inicio, fin)) {
-      return inicio.getDate() + ' ' + MESES_CORTOS[inicio.getMonth()] + (hora ? ' · ' + hora : '');
+  // «12 oct», «12–15 oct» o «28 oct – 3 nov», con la hora si es de un solo
+  // día. Lo de hoy enseña solo la hora, que es lo que importa. Siempre en
+  // hora de Sevilla, como la ficha (`fechaLarga`).
+  function rango(e, ahora) {
+    const inicio = S.enSevilla(e.inicio);
+    const fin = e.fin ? S.enSevilla(e.fin) : null;
+    const dia = (d) => d.toISOString().slice(0, 10);
+    const hora = inicio.getUTCHours() || inicio.getUTCMinutes()
+      ? inicio.toISOString().slice(11, 16) : '';
+    const diaMes = (d) => d.getUTCDate() + ' ' + MESES_CORTOS[d.getUTCMonth()];
+    if (!fin || dia(inicio) === dia(fin)) {
+      if (hora && dia(inicio) === dia(S.enSevilla(ahora))) return 'Hoy · ' + hora;
+      return diaMes(inicio) + (hora ? ' · ' + hora : '');
     }
-    if (inicio.getMonth() === fin.getMonth()) {
-      return inicio.getDate() + '–' + fin.getDate() + ' ' + MESES_CORTOS[inicio.getMonth()];
+    if (inicio.getUTCMonth() === fin.getUTCMonth()) {
+      return inicio.getUTCDate() + '–' + diaMes(fin);
     }
-    return inicio.getDate() + ' ' + MESES_CORTOS[inicio.getMonth()] + ' – ' + fin.getDate() + ' ' + MESES_CORTOS[fin.getMonth()];
-  }
-
-  function claveMes(e) {
-    const d = new Date(e.inicio);
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-  }
-
-  function tituloMes(clave) {
-    const [anio, mes] = clave.split('-').map(Number);
-    const nombre = MESES[mes - 1];
-    return nombre.charAt(0).toUpperCase() + nombre.slice(1) + ' ' + anio;
-  }
-
-  function enRango(e, dias) {
-    const inicio = new Date(e.inicio);
-    const limite = new Date();
-    limite.setHours(23, 59, 59, 999);
-    limite.setDate(limite.getDate() + dias);
-    return inicio <= limite;
-  }
-
-  function filtrar() {
-    let r = estado.eventos;
-    if (estado.cuando !== 'todo') r = r.filter((e) => enRango(e, Number(estado.cuando)));
-    if (estado.categoria !== 'todas') r = r.filter((e) => (e.categoria || 'Otros') === estado.categoria);
-    // «Con niños» (8-dic-2026), la misma regla que la app (para_ninos.js).
-    if (estado.ninos) r = r.filter((e) => window.SeviNinos.esParaNinos(e));
-    return r;
+    return diaMes(inicio) + ' – ' + diaMes(fin);
   }
 
   function pintar() {
-    const r = filtrar();
-    cuenta.textContent = r.length === 0
+    const ahora = Date.now();
+    const secciones = S.seccionar(estado.eventos, {
+      ahora,
+      filtro: estado.cuando,
+      categoria: estado.categoria === 'todas' ? null : estado.categoria,
+      ninos: estado.ninos,
+    });
+    const total = secciones.reduce((n, s) => n + s.total, 0);
+    cuenta.textContent = total === 0
       ? 'No hay eventos con esos filtros.'
-      : r.length.toLocaleString('es-ES') + (r.length === 1 ? ' evento' : ' eventos');
+      : total.toLocaleString('es-ES') + (total === 1 ? ' evento' : ' eventos');
 
     lista.textContent = '';
-    if (!r.length) {
-      const vacio = document.createElement('p');
-      vacio.className = 'vacio';
-      vacio.textContent = 'Prueba con otro filtro.';
-      lista.appendChild(vacio);
+    if (!total) {
+      lista.appendChild(parrafo('Prueba con otro filtro.'));
       return;
     }
 
-    let mesActual = null;
-    let rejilla = null;
     // La primera foto es lo que más tarda en verse: se pide ya y con
     // prioridad. Las demás, conforme se baja.
     let faltaPrimera = true;
-    for (const e of r) {
-      const clave = claveMes(e);
-      if (clave !== mesActual) {
-        mesActual = clave;
-        const h = document.createElement('h2');
-        h.className = 'mes';
-        h.textContent = tituloMes(clave);
-        lista.appendChild(h);
-        rejilla = document.createElement('div');
-        rejilla.className = 'rejilla';
-        lista.appendChild(rejilla);
+    for (const s of secciones) {
+      const h = document.createElement('h2');
+      h.className = 'mes';
+      h.textContent = s.titulo;
+      const n = document.createElement('span');
+      n.className = 'mes-cuantos';
+      n.textContent = ' · ' + s.total;
+      h.appendChild(n);
+      lista.appendChild(h);
+      if (!s.total) {
+        lista.appendChild(parrafo('Hoy no hay planes en el catálogo.'));
+        continue;
       }
-      const primera = faltaPrimera && Boolean(e.imagenCard || e.imagen);
-      if (primera) faltaPrimera = false;
-      rejilla.appendChild(ficha(e, primera));
+      const rejilla = document.createElement('div');
+      rejilla.className = 'rejilla';
+      for (const x of s.elementos) {
+        if (!x.evento) { rejilla.appendChild(sala(x, ahora)); continue; }
+        const e = x.evento;
+        const primera = faltaPrimera && Boolean(e.imagenCard || e.imagen);
+        if (primera) faltaPrimera = false;
+        rejilla.appendChild(ficha(e, primera, ahora));
+      }
+      lista.appendChild(rejilla);
     }
   }
 
-  function ficha(e, primera) {
+  function parrafo(texto) {
+    const p = document.createElement('p');
+    p.className = 'vacio';
+    p.textContent = texto;
+    return p;
+  }
+
+  // Una sala con tres o más eventos, plegada: las funciones de la Maestranza
+  // enterraban todo lo demás. Sus tarjetas se hacen al abrirla.
+  function sala(grupo, ahora) {
+    const caja = document.createElement('details');
+    caja.className = 'sala';
+    const cabecera = document.createElement('summary');
+    const nombre = document.createElement('strong');
+    nombre.textContent = grupo.lugar;
+    const resumen = document.createElement('span');
+    resumen.textContent = grupo.eventos.length + ' eventos · el primero, ' + rango(grupo.eventos[0], ahora);
+    cabecera.append(nombre, resumen);
+    caja.appendChild(cabecera);
+    caja.addEventListener('toggle', () => {
+      const dentro = document.createElement('div');
+      dentro.className = 'rejilla';
+      grupo.eventos.forEach((e) => dentro.appendChild(ficha(e, false, ahora)));
+      caja.appendChild(dentro);
+    }, { once: true });
+    return caja;
+  }
+
+  function ficha(e, primera, ahora) {
     const art = document.createElement('article');
     art.className = 'evento';
 
@@ -161,7 +171,13 @@
 
     const fecha = document.createElement('div');
     fecha.className = 'evento-fecha';
-    fecha.textContent = rango(e);
+    fecha.textContent = rango(e, ahora);
+    if (S.enCurso(e, ahora) && new Date(e.inicio).getTime() <= ahora) {
+      const ya = document.createElement('span');
+      ya.className = 'evento-ya';
+      ya.textContent = 'En curso';
+      fecha.append(' ', ya);
+    }
 
     const nombre = document.createElement('h3');
     nombre.className = 'evento-nombre';
@@ -273,9 +289,12 @@
         lista.removeAttribute('aria-busy');
         return;
       }
+      // Fuera solo lo que ya ha terminado. Hasta el 27-dic-2026 se quitaba
+      // todo lo empezado hacía más de una hora, y con ello lo de varios días:
+      // en plena Navidad no salían ni el alumbrado ni la pista de hielo.
       const ahora = Date.now();
       estado.eventos = d.events
-        .filter((e) => e.inicio && new Date(e.inicio).getTime() > ahora - 3600 * 1000)
+        .filter((e) => e.inicio && !S.terminado(e, ahora))
         .sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
       montarFiltros();
       pintar();

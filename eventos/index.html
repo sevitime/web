@@ -55,6 +55,13 @@
   .cuenta { padding: 4px 0 8px; font-size: var(--t-etiqueta); color: var(--tenue); }
 
   .mes { margin: 26px 0 6px; font-size: var(--t-seccion); color: var(--texto); font-weight: 700; }
+  .mes-cuantos { color: var(--apagado); font-weight: 600; }
+  .sala { grid-column: 1 / -1; background: var(--superficie); border: 1px solid var(--borde); border-radius: 16px; }
+  .sala summary { min-height: 44px; padding: 12px 14px; cursor: pointer; }
+  .sala summary strong { color: var(--texto); }
+  .sala summary span { display: block; margin-top: 2px; font-size: var(--t-etiqueta); color: var(--apagado); }
+  .sala .rejilla { padding: 2px 14px 14px; }
+  .evento-ya { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--verde-claro) 16%, transparent); letter-spacing: 0; text-transform: none; }
   .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
 
   .evento {
@@ -330,9 +337,9 @@
        la agenda se sustituyen. -->
   <div id="chips-cuando" class="filtros" role="group" aria-label="Filtrar por cuándo">
     <button type="button" class="chip seleccionado" data-id="todo">Todo</button>
-    <button type="button" class="chip" data-id="7">Próximos 7 días</button>
-    <button type="button" class="chip" data-id="30">Este mes</button>
-    <button type="button" class="chip" data-id="90">Próximos 3 meses</button>
+    <button type="button" class="chip" data-id="hoy">Hoy</button>
+    <button type="button" class="chip" data-id="finde">Este finde</button>
+    <button type="button" class="chip" data-id="semana">7 días</button>
     <span class="sep" aria-hidden="true"></span>
     <button type="button" class="chip">Con niños</button>
   </div>
@@ -403,9 +410,10 @@
 </dialog>
 
 <script defer src="/eventos/clave.js?v=5a2d8e32"></script>
-<script defer src="/eventos/comunidad.js?v=9be228a7"></script>
+<script defer src="/eventos/comunidad.js?v=14c5a330"></script>
 <script defer src="/eventos/para_ninos.js?v=ce423ec7"></script>
-<script defer src="/eventos/eventos.js?v=bad90b9e"></script>
+<script defer src="/eventos/secciones.js?v=6a219076"></script>
+<script defer src="/eventos/eventos.js?v=b3726397"></script>
 <script defer src="/visitas.js?v=9c3325aa"></script>
 </body>
 </html>

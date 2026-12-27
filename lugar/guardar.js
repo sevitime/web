@@ -61,6 +61,7 @@
   let usuario = null;
   let seccion = null;
   const puesto = {};   // id de acción -> si está guardado
+  const enviando = {};
   let listas = null;   // fn_mis_listas, o null si no se ha podido leer
 
   function el(tag, clase, texto) {
@@ -181,6 +182,10 @@
   // --- Guardar y quitar ----------------------------------------------------
 
   async function alternar(accion, boton, aviso) {
+    // Un toque cada vez: con dos seguidos y mala red, el «quitar» podía llegar
+    // antes que el «guardar» y quedarse al revés de lo que se ve.
+    if (enviando[accion.id]) return;
+    enviando[accion.id] = true;
     const estaba = puesto[accion.id];
     // Se pinta antes de que conteste el servidor y se deshace si falla, que
     // es lo que hace la app con el corazón.
@@ -216,6 +221,8 @@
       pintarBoton(accion, boton);
       aviso.textContent = 'No se ha podido guardar. Inténtalo más tarde.';
       return;
+    } finally {
+      enviando[accion.id] = false;
     }
     // El enlace a la lista sale en cuanto hay algo guardado y se va cuando no
     // queda nada, así que la sección se repinta entera al terminar.

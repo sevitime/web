@@ -50,7 +50,7 @@
     if (hora !== '00:00') s += ' · ' + hora;
     if (e.fin) {
       const fin = new Date(e.fin);
-      if (fin.toDateString() !== inicio.toDateString()) s += ' – ' + fin.toLocaleDateString('es-ES', opciones);
+      if (window.SeviClave.diaEnMadrid(fin) !== window.SeviClave.diaEnMadrid(inicio)) s += ' – ' + fin.toLocaleDateString('es-ES', opciones);
     }
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
