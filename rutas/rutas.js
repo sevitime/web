@@ -370,7 +370,7 @@
 
     // La propia no se puede marcar (lo impide la base de datos), así que ni
     // se ofrece.
-    if (!r.es_mia) caja.appendChild(botonMeSirvio(r, caja));
+    if (!r.es_mia && window.SeviEscondidas.meHaServido) caja.appendChild(botonMeSirvio(r, caja));
 
     const compartir = document.createElement('button');
     compartir.type = 'button';

@@ -353,6 +353,13 @@ motivo por página (`MOTIVOS`) y `utm_campaign=<página>`, que se ve en Play
 Console. No sale en iPhone ni con la web instalada. Si la app deja de hacer lo
 que promete un motivo, cambiarlo. Prueba: `tool/en_la_app.test.mjs`.
 
+## Funciones escondidas (`SeviEscondidas`, 27-dic-2026)
+
+Listas, «Hoy me apunto», «Quedar aquí», comentarios de eventos, «Me ha servido»
+y subir fotos sueltas: nadie las usaba y Selu decidió esconderlas, aquí
+(`nav.js`) y en la app (`lib/utils/escondidas.dart`). Lo que este documento
+cuenta de ellas sigue en el código. Cambiar las dos a la vez.
+
 ## Aplicación instalable (`manifest.webmanifest`)
 
 Desde el **1 de noviembre de 2026** todas las páginas declaran un manifest, y

@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=e1879f87">
-<script defer src="/nav.js?v=d5b4bb06"></script>
+<script defer src="/nav.js?v=847ff9f5"></script>
 <script defer src="/lugares.js?v=19ee5462"></script>
 <script defer src="/libs/qrcode.js"></script>
 <script defer src="/auth.js?v=afa5a271"></script>
@@ -29,7 +29,7 @@
 <script defer src="/fotos/aceptacion.js?v=beaa7486"></script>
 <script defer src="/fotos/galeria.js?v=1f681ef5"></script>
 <script defer src="/perfil/apodo.js?v=d0badefe"></script>
-<script defer src="/amigos/amigos.js?v=4922fc48"></script>
+<script defer src="/amigos/amigos.js?v=43dadaef"></script>
 <style>
   .amigos { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .a-titulo {
@@ -49,6 +49,7 @@
   }
   .a-entrar-titulo { margin: 0 0 6px; font-size: var(--t-item); font-weight: 700; color: var(--texto); }
   .a-entrar-texto { margin: 0 0 16px; font-size: var(--t-cuerpo); color: var(--tenue); text-wrap: pretty; }
+  .a-boton[hidden] { display: none; }
   .a-boton {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     min-height: 44px; padding: 0 16px;
@@ -112,6 +113,7 @@
   .a-normas input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--verde); }
   .a-pie { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--borde); font-size: var(--t-cuerpo); color: var(--apagado); }
   .a-pie a { color: var(--verde-claro); }
+  .a-acciones-fila[hidden] { display: none; }
   .a-acciones-fila { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; }
   .a-qr { margin: 14px 0 0; display: flex; justify-content: center; }
   .a-qr-caja {
@@ -193,7 +195,7 @@
 <header class="cabecera-app">
   <div>
     <h1>Amigos</h1>
-    <p>Tu gente, sus fotos y vuestros planes</p>
+    <p>Tu gente y vuestros planes</p>
   </div>
 </header>
 
@@ -220,8 +222,8 @@
     </section>
 
     <section id="sec-acciones" class="a-acciones-fila" hidden>
-      <button id="btn-subir-foto" class="a-boton a-boton-pequeno" type="button">Subir foto</button>
-      <a class="a-boton a-boton-suave a-boton-pequeno" href="/plan/crear/">Hacer un plan</a>
+      <button id="btn-subir-foto" class="a-boton a-boton-pequeno" type="button" hidden>Subir foto</button>
+      <a class="a-boton a-boton-pequeno" href="/plan/crear/">Hacer un plan</a>
     </section>
 
     <section id="sec-hoy" hidden>

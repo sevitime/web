@@ -317,7 +317,8 @@
     if (!sec || !ul) return;
     const conAmigos = misAmigos.length > 0;
     const listas = misListas.listas || [];
-    sec.hidden = !(listas.length || conAmigos);
+    const crearlas = conAmigos && window.SeviEscondidas.listas;
+    sec.hidden = !(listas.length || crearlas);
     ul.textContent = '';
     listas.forEach(function (l) {
       const li = el('li');
@@ -335,8 +336,8 @@
       li.appendChild(a);
       ul.appendChild(li);
     });
-    vacio.hidden = listas.length > 0 || !conAmigos;
-    crear.hidden = !conAmigos;
+    vacio.hidden = listas.length > 0 || !crearlas;
+    crear.hidden = !crearlas;
   }
 
   function abrirCrearLista() {
@@ -416,7 +417,7 @@
     const sec = $('sec-hoy');
     const caja = $('hoy');
     if (!sec || !caja) return;
-    if (!apuntados || !misAmigos.length) { sec.hidden = true; return; }
+    if (!window.SeviEscondidas.hoyMeApunto || !apuntados || !misAmigos.length) { sec.hidden = true; return; }
     sec.hidden = false;
     caja.textContent = '';
     const amigos = apuntados.amigos || [];
@@ -992,9 +993,9 @@
         rpc('fn_por_apodo'),
         rpc('fn_normas_aceptadas'),
         rpc('fn_mis_listas').catch(function () { return null; }),
-        rpc('fn_apuntados_hoy').catch(function () { return null; }),
+        window.SeviEscondidas.hoyMeApunto ? rpc('fn_apuntados_hoy').catch(function () { return null; }) : null,
         rpc('fn_coincidencias').catch(function () { return null; }),
-        rpc('fn_fotos_de_mi_gente').catch(function () { return null; }),
+        window.SeviEscondidas.fotosAmigos ? rpc('fn_fotos_de_mi_gente').catch(function () { return null; }) : null,
       ]);
       lista = Array.isArray(res[0]) ? res[0] : [];
       codigo = res[1] || null;
@@ -1016,7 +1017,8 @@
       $('sec-buscar').hidden = false;
       $('sec-enlace').hidden = false;
       $('sec-acciones').hidden = false;
-      $('sec-lo-ultimo').hidden = false;
+      $('sec-lo-ultimo').hidden = !window.SeviEscondidas.fotosAmigos;
+      $('btn-subir-foto').hidden = !window.SeviEscondidas.fotosAmigos;
       $('sin-amigos').textContent =
         'Aún no tienes amigos. Busca a alguien por su apodo o mándale tu enlace.';
       $('sin-amigos').hidden = true;

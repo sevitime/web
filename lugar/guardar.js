@@ -300,7 +300,7 @@
         cajaListas.appendChild(b);
       });
       cuerpo.appendChild(cajaListas);
-    } else if (listas) {
+    } else if (listas && window.SeviEscondidas.listas) {
       const hacer = el('a', 'guardar-ver', 'Hacer una lista con amigos');
       hacer.href = '/amigos/#sec-listas';
       cuerpo.appendChild(hacer);

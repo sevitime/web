@@ -264,6 +264,7 @@
       cuerpo.appendChild(sobre);
     }
 
+    if (!window.SeviEscondidas.comentariosEvento) return;
     const com = el('section', 'ficha-seccion');
     const tit = el('h3', null, 'Comentarios');
     com.appendChild(tit);
@@ -291,7 +292,8 @@
     const titulo = document.getElementById('evento-comentarios-titulo');
     const lista = document.getElementById('evento-comentarios-lista');
     const form = document.getElementById('evento-comentarios-form');
-    if (titulo && lista && form) {
+    if (titulo && lista && form && window.SeviEscondidas.comentariosEvento) {
+      titulo.parentNode.hidden = false;
       titulo.textContent = 'Comentarios';
       lista.textContent = '';
       form.textContent = '';

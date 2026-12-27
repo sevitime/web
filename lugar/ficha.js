@@ -1074,7 +1074,7 @@
     }
 
     // «Quedar aquí»: manda un enlace con ESTE sitio, no con tu ubicación.
-    if (window.SeviQuedar) {
+    if (window.SeviQuedar && window.SeviEscondidas.quedarAqui) {
       window.SeviQuedar.iniciar({
         clave: clave,
         nombre: p.nombre,
@@ -1097,7 +1097,8 @@
       ir.textContent = 'Ir con amigos';
       accionesSitio.insertBefore(ir, document.getElementById('corregir'));
     }
-    if (accionesSitio && !sinPlan.has(p.tipo) && !document.getElementById('subir-foto-sitio')) {
+    if (window.SeviEscondidas.fotosAmigos && accionesSitio && !sinPlan.has(p.tipo) &&
+        !document.getElementById('subir-foto-sitio')) {
       const foto = document.createElement('a');
       foto.id = 'subir-foto-sitio';
       foto.className = 'sitio-corregir';

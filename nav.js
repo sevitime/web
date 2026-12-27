@@ -1,3 +1,15 @@
+// Funciones escondidas el 27-dic-2026 por falta de uso (decisión de Selu), igual
+// que `lib/utils/escondidas.dart` en la app. Se quitó la entrada, no el código:
+// lo que ya exista se ve y los enlaces antiguos abren. `true` la recupera.
+window.SeviEscondidas = {
+  listas: false,
+  hoyMeApunto: false,
+  quedarAqui: false,
+  comentariosEvento: false,
+  meHaServido: false,
+  fotosAmigos: false
+};
+
 // Navegación compartida: en móvil conserva solo marca, acceso y un botón de
 // menú; en escritorio los enlaces se muestran siempre desde CSS.
 (function () {

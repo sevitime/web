@@ -227,6 +227,11 @@
       seccion.hidden = true;
       return;
     }
+    // Sin poder subir fotos sueltas, un álbum vacío no dice nada.
+    if (!fotos.length && !window.SeviEscondidas.fotosAmigos) {
+      seccion.hidden = true;
+      return;
+    }
     titulo.textContent = fotos.length ? 'Fotos · ' + fotos.length : 'Fotos';
     if (!fotos.length) {
       aviso.textContent = perfil.es_mio
@@ -263,7 +268,7 @@
       });
       caja.appendChild(b);
     });
-    subir.hidden = !perfil.es_mio;
+    subir.hidden = !perfil.es_mio || !window.SeviEscondidas.fotosAmigos;
     if (perfil.es_mio) {
       subir.onclick = function () {
         if (!window.SeviGaleria) return;

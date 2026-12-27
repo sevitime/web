@@ -219,7 +219,7 @@
     ['planes', 'Planes del finde', 'Los jueves, los planes del fin de semana'],
     ['novedades', 'Novedades de la semana', 'Los viernes, lo nuevo en «Qué pasa»'],
     ['ciudad', 'Avisos de Sevilla', 'Cortes de tráfico, huelgas y alertas'],
-    ['amigos', 'Tus amigos', 'Solicitudes, planes, listas y lo que le dicen a tus fotos', true],
+    ['amigos', 'Tus amigos', 'Solicitudes, planes y lo que le dicen a tus fotos', true],
     ['rutas', 'Rutas de tu gente', 'Cuando un amigo publica una', true],
   ];
 
