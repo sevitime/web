@@ -26,7 +26,7 @@ test('lleva a la página de la web que toca, y a nada raro', () => {
     assert.equal(destino(malo), null, String(malo));
   }
   for (const r of ['/transporte', '/eventos', '/noticias', '/rutas', '/cabalgata', '/cronologia',
-    '/farmacias-guardia', '/gasolineras', '/gratis', '/tiendas-festivos', '/especial/nino-2027']) {
+    '/farmacias-guardia', '/gasolineras', '/en-vivo', '/gratis', '/tiendas-festivos', '/especial/nino-2027']) {
     assert.ok(existsSync(new URL('..' + destino(r) + 'index.html', import.meta.url)), r);
   }
 });

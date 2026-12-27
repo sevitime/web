@@ -18,6 +18,7 @@
     '/transporte': '/transporte/', '/eventos': '/eventos/', '/noticias': '/noticias/',
     '/rutas': '/rutas/', '/cabalgata': '/cabalgata/', '/cronologia': '/cronologia/',
     '/farmacias-guardia': '/farmacias-de-guardia/', '/gasolineras': '/gasolineras/',
+    '/en-vivo': '/mapa/?vivo=1',
     '/gratis': '/gratis-hoy/', '/tiendas-festivos': '/tiendas-festivos/',
     '/especial/nino-2027': '/loteria-nino/',
   };
