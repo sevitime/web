@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 
 const leer = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
-test('ni el molde de evento ni el cuadro de honor traen la librería', () => {
-  for (const f of ['evento/_plantilla.html', 'ranking/index.html', 'eventos/index.html']) {
+test('ni el molde de evento, ni el cuadro de honor, ni un perfil traen la librería', () => {
+  for (const f of ['evento/_plantilla.html', 'ranking/index.html', 'eventos/index.html', 'perfil/index.html']) {
     assert.ok(!leer(f).includes('supabase.min.js'), f);
   }
 });

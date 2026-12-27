@@ -683,7 +683,7 @@ publicadas de la app y su dominio conserva `/.well-known/assetlinks.json`.
 
 `window.SEVI.leer(fn, parametros)`, en `auth.js`, llama a una función pública y
 devuelve `{ data, error }` como `rpc`. Sin sesión va con un `fetch` pelado; con
-sesión espera al cliente. La usan las páginas de evento y el cuadro de honor,
+sesión espera al cliente. La usan las páginas de evento, el cuadro de honor y los perfiles,
 que así no bajan 216 KB a quien solo mira. Vigilado por
 `tool/sin_libreria_al_mirar.test.mjs`.
 

@@ -116,7 +116,10 @@
 
   function entrar() {
     const cliente = sb();
-    if (!cliente) return;
+    if (!cliente) {
+      if (window.SEVI && window.SEVI.conSupabase) window.SEVI.conSupabase(entrar);
+      return;
+    }
     cliente.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: window.location.href },
@@ -161,7 +164,9 @@
       if (window.SEVI) {
         window.SEVI.onAuth.push(cambioDeSesion);
         const cliente = sb();
-        if (cliente) {
+        // Sin librería no hay sesión: el botón se enseña y al pulsarlo se entra.
+        if (!cliente) donde.hidden = false;
+        else {
           cliente.auth.getSession()
             .then((r) => cambioDeSesion(r && r.data && r.data.session ? r.data.session.user : null))
             .catch(() => {});

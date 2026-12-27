@@ -3,8 +3,6 @@
 
   const PAQUETE = 'com.selu.sevitime';
   const PLAY = 'https://play.google.com/store/apps/details?id=' + PAQUETE;
-  const SUPABASE_URL = 'https://kdqiwhvtovafugpcrumf.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_sBgKboeZMNaMLZWDekEW6A_1kG8JH8l';
   const nombreSolicitado = (new URLSearchParams(window.location.search).get('n') || '').trim();
 
   const estado = document.getElementById('estado');
@@ -284,7 +282,7 @@
 
   async function recargarAlbum(nombre, perfil, rutas) {
     try {
-      const { data, error } = await sb.rpc('fn_fotos_de_perfil', { p_nombre: nombre });
+      const { data, error } = await window.SEVI.sb.rpc('fn_fotos_de_perfil', { p_nombre: nombre });
       if (error) throw error;
       pintarAlbum(perfil, data || { veo: false, fotos: [] });
     } catch (_) { /* se queda lo que ya había */ }
@@ -295,14 +293,16 @@
     return;
   }
 
-  // El cliente es el de `auth.js` (`window.SEVI.sb`), no uno propio: dos
-  // clientes en la misma página comparten el almacén de la sesión y se pelean
-  // por él. Si por lo que sea no estuviera, se crea uno solo para leer.
-  const sb = (window.SEVI && window.SEVI.sb) ||
-    window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // `SEVI.leer` no baja supabase-js a quien solo mira; con sesión usa el
+  // cliente de `auth.js`, porque la respuesta depende de quién pregunta.
+  const leer = window.SEVI.leer;
+  const perfilPedido = leer('fn_perfil_publico', { p_nombre: nombreSolicitado });
   async function leerAlbum() {
     // Las fotos solo las ve quien ha entrado (el servidor contesta 401 si no).
     try {
+      await perfilPedido;   // con sesión, aquí ya está el cliente
+      const sb = window.SEVI.sb;
+      if (!sb) return { data: null };
       const { data } = await sb.auth.getSession();
       if (!data || !data.session) return { data: null };
       return await sb.rpc('fn_fotos_de_perfil', { p_nombre: nombreSolicitado });
@@ -310,8 +310,8 @@
     catch (_) { return { data: null }; }
   }
   Promise.all([
-    sb.rpc('fn_perfil_publico', { p_nombre: nombreSolicitado }),
-    sb.rpc('fn_rutas_de_usuario', { p_nombre: nombreSolicitado }),
+    perfilPedido,
+    leer('fn_rutas_de_usuario', { p_nombre: nombreSolicitado }),
     leerAlbum(),
   ]).then(([perfilRes, rutasRes, albumRes]) => {
     if (perfilRes.error) throw perfilRes.error;
