@@ -322,6 +322,13 @@ convención (`lib/utils/foto_miniatura.dart` y `FotoMiniatura`).
 `tool/fotos_miniaturas.test.mjs` vigila que ningún subidor se quede sin
 miniatura y que el visor siga con la foto grande.
 
+## Tiendas en festivos: el bloque de Navidad (`/tiendas-festivos/`)
+
+«¿Abren en Nochevieja, Año Nuevo y Reyes?» lo escribe `tool/generar_tiendas.mjs`
+con los datos de `calendario.js` y `centros.js`: no tocarlo a mano. Tras cambiar
+un horario, volver a generarlo. Desaparece solo el 10-ene-2027 a las 22:00;
+entonces, quitar también esas fechas de la `description` de la página.
+
 ## Aplicación instalable (`manifest.webmanifest`)
 
 Desde el **1 de noviembre de 2026** todas las páginas declaran un manifest, y

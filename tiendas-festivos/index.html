@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>¿Abren las tiendas hoy en Sevilla? Domingos, festivos y fiestas locales de cada pueblo 2026 y 2027 — SeviTime</title>
-<meta name="description" content="Si hoy pueden abrir los centros comerciales y las tiendas grandes en tu pueblo de la provincia de Sevilla, y el calendario de domingos y festivos de apertura y fiestas locales de 2026 y 2027.">
+<meta name="description" content="Si hoy abren los centros comerciales y las tiendas grandes en tu pueblo de Sevilla, qué pasa el 31 de diciembre y el 1, 3, 5 y 6 de enero, y todos los domingos y festivos de apertura de 2026 y 2027.">
 <link rel="canonical" href="https://sevitime.com/tiendas-festivos/">
 <meta property="og:title" content="¿Abren las tiendas hoy en Sevilla?">
 <meta property="og:description" content="Domingos y festivos de apertura comercial y fiestas locales de los 106 pueblos de la provincia de Sevilla, 2026 y 2027.">
@@ -28,7 +28,7 @@
 <script defer src="/auth.js?v=afa5a271"></script>
 <script defer src="/tiendas-festivos/calendario.js?v=7f84f0a7"></script>
 <script defer src="/tiendas-festivos/centros.js?v=6cdc3678"></script>
-<script defer src="/tiendas-festivos/tiendas.js?v=cca47dcd"></script>
+<script defer src="/tiendas-festivos/tiendas.js?v=fa834dc8"></script>
 <style>
   .tiendas { max-width: 760px; margin: 0 auto; padding: 16px 16px 60px; }
   .tf-pueblo { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
@@ -153,6 +153,13 @@
   .tf-tabla tbody th { color: var(--texto); font-weight: 600; }
   .tf-tabla tr.tf-mio { background: var(--superficie); }
   .tf-tabla tr.tf-mio th { color: var(--verde-claro); }
+  .tf-fiestas h2 { margin: 0; font-size: var(--t-item); font-weight: 700; color: var(--texto); text-wrap: balance; }
+  .tf-fiestas ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  .tf-fiestas li { padding: 10px 0; border-top: 1px solid var(--borde); }
+  .tf-fiestas li:first-child { border-top: 0; }
+  .tf-fiestas li.tf-pasado { display: none; }
+  .tf-fiestas h3 { margin: 0; font-size: var(--t-cuerpo); font-weight: 600; color: var(--texto); }
+  .tf-fiestas li p { margin: 2px 0 0; font-size: var(--t-cuerpo); line-height: 1.45; color: var(--apagado); text-wrap: pretty; }
   .tf-pie { margin: 20px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
   .tf-pie a { color: var(--verde-claro); }
 </style>
@@ -254,6 +261,21 @@
     <div class="tf-elegido" id="tf-elegido" aria-live="polite"></div>
   </section>
   </div>
+
+<!-- fiestas -->
+  <section class="tf-caja tf-fiestas" id="tf-fiestas" data-hasta="2027-01-10T22:00:00+01:00" aria-labelledby="tf-fiestas-titulo">
+    <h2 id="tf-fiestas-titulo">¿Abren en Nochevieja, Año Nuevo y Reyes?</h2>
+    <ul>
+    <li data-fecha="2026-12-31"><h3>Jueves 31 de diciembre, Nochevieja: abren</h3><p>El Corte Inglés, de 9:30 a 20:00. Nervión Plaza, de 10:00 a 18:00. IKEA, de 10:00 a 15:00. Sin horario publicado para ese día: Lagoh, Los Arcos, AireSur, Almazara Plaza y Metromar.</p></li>
+    <li data-fecha="2027-01-01"><h3>Viernes 1 de enero, Año Nuevo: cierran</h3><p>Cierran los centros comerciales y las tiendas grandes.</p></li>
+    <li data-fecha="2027-01-03"><h3>Domingo 3 de enero: abren</h3><p>El Corte Inglés, Lagoh, Los Arcos, Nervión Plaza y Metromar, de 10:00 a 22:00. IKEA, de 11:00 a 20:00.</p></li>
+    <li data-fecha="2027-01-05"><h3>Martes 5 de enero, víspera de Reyes: abren</h3><p>El Corte Inglés, de 10:00 a 22:00. IKEA, de 10:00 a 18:00. Sin horario publicado para ese día: Lagoh, Los Arcos, Nervión Plaza y Metromar. En La Puebla de Cazalla es distinto: elige tu municipio arriba.</p></li>
+    <li data-fecha="2027-01-06"><h3>Miércoles 6 de enero, Reyes: cierran</h3><p>Cierran los centros comerciales y las tiendas grandes. Restaurantes y cine, en Lagoh, Los Arcos, Nervión Plaza y Metromar.</p></li>
+    <li data-fecha="2027-01-10"><h3>Domingo 10 de enero: abren</h3><p>El Corte Inglés, Lagoh, Los Arcos, Nervión Plaza y Metromar, de 10:00 a 22:00. IKEA, de 11:00 a 20:00.</p></li>
+    </ul>
+    <p class="tf-nota">Horarios de la web de cada centro, mirados el 20 de diciembre.</p>
+  </section>
+<!-- /fiestas -->
 
 <!-- calendario -->
   <details class="tf-anio">

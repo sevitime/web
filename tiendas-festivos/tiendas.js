@@ -170,7 +170,7 @@
     }
     pintarRespuesta();
     pintarMes();
-    document.querySelectorAll('.tf-lista li').forEach(function (li) {
+    document.querySelectorAll('.tf-lista li, .tf-fiestas li').forEach(function (li) {
       const f = li.dataset.fecha;
       li.classList.toggle('tf-pasado', f < ahora);
       li.classList.toggle('tf-es-hoy', f === ahora);

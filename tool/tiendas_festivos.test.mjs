@@ -245,3 +245,13 @@ test('el calendario de Supabase se usa si es más nuevo, y no si es más viejo o
   assert.equal(C.usarRemoto(JSON.stringify(copia)), true);
   assert.equal(C.diaComercial('2027-02-10'), null);
 });
+
+test('Nochevieja y Reyes: dice lo mismo que el calendario y se va al pasar', async () => {
+  const { fiestas } = await import('./generar_tiendas.mjs');
+  const t = fiestas();
+  assert.match(t, /Jueves 31 de diciembre, Nochevieja: abren/);
+  assert.match(t, /Viernes 1 de enero, Año Nuevo: cierran/);
+  assert.match(t, /Miércoles 6 de enero, Reyes: cierran/);
+  assert.match(t, /IKEA, de 10:00 a 15:00/);
+  assert.match(t, /data-hasta="2027-01-10T22:00:00\+01:00"/);
+});
