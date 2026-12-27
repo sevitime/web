@@ -695,7 +695,7 @@ pinta la lista en `/ahora/` y pone el número en la campana de Explorar (la crea
 rutas de la app a las de la web y lo que la web no tiene se queda sin botón.
 Lo visto se guarda en el navegador. Si la app gana una pantalla que se pueda
 enlazar desde un aviso, añadirla a `PAGINAS`. Prueba: `tool/campana.test.mjs`.
-Las visitas a `/ahora/` cuentan como «otra» hasta añadirla a `fn_web_visita`.
+Sus visitas se cuentan aparte (`docs/sql/web_visitas_ahora.sql` en la app).
 
 ## Noticias (`/noticias/`)
 
