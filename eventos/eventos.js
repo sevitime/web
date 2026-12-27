@@ -19,7 +19,7 @@
 
   const S = window.SeviSecciones;
 
-  const estado = { eventos: [], cuando: 'todo', categoria: 'todas', ninos: false };
+  const estado = { eventos: [], cuando: 'todo', categoria: 'todas', ninos: false, cerca: null };
 
   const chipsCuando = document.getElementById('chips-cuando');
   const chipsCat = document.getElementById('chips-cat');
@@ -55,6 +55,7 @@
       filtro: estado.cuando,
       categoria: estado.categoria === 'todas' ? null : estado.categoria,
       ninos: estado.ninos,
+      cercaDe: estado.cerca,
     });
     const total = secciones.reduce((n, s) => n + s.total, 0);
     cuenta.textContent = total === 0
@@ -257,6 +258,48 @@
       .map(([c, n]) => ({ id: c, etiqueta: c }));
   }
 
+  // Metros de error a partir de los cuales la posición no sirve: un PC sin GPS
+  // da la del proveedor, a kilómetros.
+  const ERROR_MAXIMO = 1000;
+
+  // «Cerca de mí», a 5 km como en la app. La ubicación solo se pide al pulsar
+  // y no sale del navegador.
+  function chipCerca() {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = 'Cerca de mí';
+    const marcar = () => {
+      b.classList.toggle('seleccionado', Boolean(estado.cerca));
+      b.setAttribute('aria-pressed', String(Boolean(estado.cerca)));
+    };
+    marcar();
+    b.addEventListener('click', () => {
+      if (estado.cerca) { estado.cerca = null; marcar(); pintar(); return; }
+      if (!navigator.geolocation) { cuenta.textContent = 'Este navegador no sabe decir dónde estás.'; return; }
+      b.disabled = true;
+      cuenta.textContent = 'Mirando dónde estás…';
+      const acabar = (aviso) => {
+        b.disabled = false;
+        marcar();
+        pintar();
+        if (aviso) cuenta.textContent = aviso;
+      };
+      navigator.geolocation.getCurrentPosition((pos) => {
+        if (!(pos.coords.accuracy <= ERROR_MAXIMO)) {
+          acabar('Tu navegador no sabe bien dónde estás. Prueba con un móvil con GPS.');
+          return;
+        }
+        estado.cerca = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+        acabar();
+      }, (err) => acabar(err && err.code === 1
+        ? 'Sin tu ubicación no se puede saber qué tienes cerca. Puedes activarla en los ajustes del navegador.'
+        : 'No se ha podido saber dónde estás. Prueba otra vez en un momento.'),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    });
+    return b;
+  }
+
   function montarFiltros() {
     pintarChips(chipsCuando, CUANDO, estado.cuando, (id) => { estado.cuando = id; pintar(); });
     // «Con niños» va aparte de los de cuándo: se suma a ellos, no los cambia.
@@ -274,7 +317,7 @@
       ninos.setAttribute('aria-pressed', String(estado.ninos));
       pintar();
     });
-    chipsCuando.append(sep, ninos);
+    chipsCuando.append(sep, ninos, chipCerca());
     const cats = [{ id: 'todas', etiqueta: 'Todas' }, ...categorias()];
     pintarChips(chipsCat, cats, estado.categoria, (id) => { estado.categoria = id; pintar(); });
   }

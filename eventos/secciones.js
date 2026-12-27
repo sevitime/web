@@ -13,6 +13,15 @@
   const DIA = 86400000;
   const HORA = 3600000;
   const MINIMO_PARA_AGRUPAR = 3;
+  // Distancia máxima de «Cerca de mí», la de la app.
+  const KM_CERCA = 5;
+
+  function km(a, b) {
+    const p = Math.PI / 180;
+    const x = 0.5 - Math.cos((b.lat - a.lat) * p) / 2 +
+      Math.cos(a.lat * p) * Math.cos(b.lat * p) * (1 - Math.cos((b.lon - a.lon) * p)) / 2;
+    return 12742 * Math.asin(Math.sqrt(x));
+  }
 
   const partes = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Europe/Madrid', hourCycle: 'h23',
@@ -71,7 +80,7 @@
 
   // [{ clave, titulo, elementos: [{evento} | {lugar, eventos}], total }]
   function seccionar(eventos, opciones) {
-    const { ahora, filtro = 'todo', categoria = null, ninos = false } = opciones;
+    const { ahora, filtro = 'todo', categoria = null, ninos = false, cercaDe = null } = opciones;
     const reloj = enSevilla(ahora);
     const hoy = medianoche(reloj);
     const dia = (n, hora) => hoy + n * DIA + (hora || 0) * HORA;
@@ -92,6 +101,7 @@
       if (terminado(e, ahora)) continue;
       if (categoria && (e.categoria || 'Otros') !== categoria) continue;
       if (ninos && !raiz.SeviNinos.esParaNinos(e)) continue;
+      if (cercaDe && (e.lat == null || e.lon == null || km(cercaDe, e) > KM_CERCA)) continue;
       const i = enSevilla(e.inicio).getTime();
       const clave = i < manana ? 'hoy'
         : i >= inicioFinde && i < finFinde ? 'finde'

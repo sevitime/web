@@ -926,8 +926,8 @@ de `lib/utils/secciones_eventos.dart`, con sus mismos casos de prueba en
 `tool/secciones_eventos.test.mjs`: si cambia una, cambia la otra. Todo va en
 hora de Sevilla, no en la del visitante. Solo se quita lo **terminado**: antes
 se quitaba lo empezado hacía más de una hora y no salía nada de lo que dura
-varios días (el alumbrado, la pista de hielo). Falta «Cerca de mí», que la app
-tiene y la web no.
+varios días (el alumbrado, la pista de hielo). «Cerca de mí» son 5 km, como en
+la app; la ubicación se pide solo al pulsarlo y no sale del navegador.
 
 ## «Hoy en Sevilla» en la portada (`diario.js`)
 

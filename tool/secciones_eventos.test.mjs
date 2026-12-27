@@ -109,6 +109,15 @@ test('la categoría filtra, y «Con niños» deja solo lo de niños', () => {
   assert.deepEqual(nombres(de(secc(evs, { ninos: true }), 'hoy')), ['Setalandia', 'Teatro infantil']);
 });
 
+test('cerca de mí: a 5 km o menos, y fuera los que no tienen coordenadas', () => {
+  const s = secc([
+    ev('al lado', d(2026, 11, 17, 21), { lat: 37.39, lon: -5.995 }),
+    ev('a 6 km', d(2026, 11, 17, 22), { lat: 37.39 + 0.054, lon: -5.995 }),
+    ev('sin sitio', d(2026, 11, 17, 23)),
+  ], { cercaDe: { lat: 37.389, lon: -5.995 } });
+  assert.deepEqual(nombres(de(s, 'hoy')), ['al lado']);
+});
+
 test('cambio de hora (25-oct-2026): lo de las 23:30 del domingo es del finde, y ese día, de hoy', () => {
   const evs = [ev('noche', d(2026, 10, 25, 23, 30))];
   assert.deepEqual(nombres(de(secc(evs, { ahora: d(2026, 10, 19, 10) }), 'finde')), ['noche']);
