@@ -736,6 +736,61 @@ window.SeviIOS = (function () {
   window.addEventListener('load', function () { setTimeout(mostrar, 2000); });
 }());
 
+// La app, al final de las páginas que trae el buscador (27-dic-2026). Solo la
+// portada, la Cabalgata y las fichas la nombraban, y en Play entraban menos de
+// una visita al día. No flota ni tapa nada: va detrás del contenido. En iPhone
+// no sale, que allí no hay app. Cada página da su motivo, y todos son ciertos:
+// si la app deja de hacer algo de esto, quitarlo de aquí.
+(function () {
+  var GENERAL = 'Qué hacer hoy, el transporte y las farmacias de guardia de Sevilla, a un toque.';
+  var MOTIVOS = {
+    'tiendas-festivos': 'Qué abre cada festivo, las farmacias de guardia y las gasolineras, a un toque.',
+    'farmacias-de-guardia': 'Las farmacias de guardia que tienes cerca, a un toque.',
+    eventos: 'Guarda un evento y te avisamos antes de que empiece.',
+    evento: 'Guarda este evento y te avisamos antes de que empiece.',
+    transporte: 'Marca tu parada y verás sus próximas salidas nada más abrir la app.',
+    cabalgata: 'En la de Sevilla, te avisamos media hora antes de que pase por tu calle.',
+    nochevieja: GENERAL,
+    'loteria-nino': GENERAL,
+    noticias: GENERAL
+  };
+  var trozos = window.location.pathname.split('/').filter(Boolean);
+  var pagina = trozos[0];
+  if (!Object.prototype.hasOwnProperty.call(MOTIVOS, pagina)) return;
+  if (pagina === 'cabalgata' && !trozos[1]) return;      // ya lleva el suyo
+  if (window.SeviIOS && window.SeviIOS.es) return;
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+
+  function poner() {
+    var main = document.querySelector('main');
+    if (!main || document.querySelector('.en-la-app')) return;
+    var caja = document.createElement('aside');
+    caja.className = 'en-la-app';
+    caja.setAttribute('aria-label', 'SeviTime para Android');
+    var texto = document.createElement('div');
+    var titulo = document.createElement('p');
+    titulo.className = 'en-la-app-titulo';
+    titulo.textContent = 'SeviTime, en tu Android';
+    var motivo = document.createElement('p');
+    motivo.textContent = MOTIVOS[pagina] + ' Gratis.';
+    texto.append(titulo, motivo);
+    var enlace = document.createElement('a');
+    enlace.href = 'https://play.google.com/store/apps/details?id=com.selu.sevitime&referrer=' +
+      encodeURIComponent('utm_source=sevitime.com&utm_campaign=' + pagina);
+    var logo = document.createElement('img');
+    logo.src = '/play-badge.png';
+    logo.alt = 'Disponible en Google Play';
+    logo.width = 646;
+    logo.height = 250;
+    logo.loading = 'lazy';
+    enlace.appendChild(logo);
+    caja.append(texto, enlace);
+    main.insertAdjacentElement('afterend', caja);
+  }
+  // Después de cargar: lo primero es lo que se ha venido a mirar.
+  window.addEventListener('load', function () { setTimeout(poner, 1500); });
+}());
+
 // Lo de temporada que va escrito en el HTML (la píldora de la Cabalgata en
 // la portada) lleva `data-hasta`: pasada esa hora, fuera.
 (function () {

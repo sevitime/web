@@ -1069,6 +1069,25 @@ footer span { margin: 0 8px; }
 }
 .instalar-ios-cerrar:hover { color: var(--texto); }
 
+.en-la-app {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  max-width: 728px;
+  width: calc(100% - 32px);
+  margin: 24px auto;
+  padding: 16px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+}
+.en-la-app > div { flex: 1 1 240px; }
+.en-la-app p { margin: 0; color: var(--apagado); }
+.en-la-app .en-la-app-titulo { margin-bottom: 4px; color: var(--texto); font-weight: 700; }
+.en-la-app img { display: block; width: 168px; height: auto; }
+
 @media (prefers-reduced-motion: no-preference) {
   @keyframes asomar-instalar {
     from { opacity: 0; transform: translate(-50%, 12px); }

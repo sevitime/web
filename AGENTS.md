@@ -346,6 +346,13 @@ En `/farmacias-de-guardia/<pueblo>/`, horarios, lista y pie salen cuando
 la lista (CLS 0,44 → 0). Tras tocar el molde, `node tool/generar_farmacias.mjs`:
 las 51 páginas llevaban semanas sin un arreglo suyo.
 
+## «SeviTime, en tu Android» al final de las páginas (27-dic-2026)
+
+Lo pone `nav.js` detrás de `<main>` en las páginas que trae el buscador, con un
+motivo por página (`MOTIVOS`) y `utm_campaign=<página>`, que se ve en Play
+Console. No sale en iPhone ni con la web instalada. Si la app deja de hacer lo
+que promete un motivo, cambiarlo. Prueba: `tool/en_la_app.test.mjs`.
+
 ## Aplicación instalable (`manifest.webmanifest`)
 
 Desde el **1 de noviembre de 2026** todas las páginas declaran un manifest, y
