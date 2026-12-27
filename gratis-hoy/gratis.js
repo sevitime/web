@@ -64,13 +64,21 @@
     const hoy = raiz.SeviComercio.hoyEnSevilla(ahora);
     const hhmm = ahora.toLocaleTimeString('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hour12: false });
     const m = minutos(hhmm);
-    const quedan = franjasDe(hoy, datos).filter((f) => minutos(f.hasta) > m);
+    const quedan = franjasDe(hoy, datos).filter((f) =>
+      // La visita a una hora fija sigue siendo de hoy en el minuto en que
+      // empieza; la que va de una hora a otra acaba en `hasta`.
+      minutos(f.hasta) > m || (f.horaTexto && minutos(f.hasta) === m));
     if (quedan.length) return { fecha: hoy, esHoy: true, minuto: m, franjas: quedan };
     const manana = sumarDias(hoy, 1);
     return { fecha: manana, esHoy: false, minuto: m, franjas: franjasDe(manana, datos) };
   }
 
-  function enCurso(f, minuto) { return minutos(f.desde) <= minuto && minuto < minutos(f.hasta); }
+  function enCurso(f, minuto) {
+    // «A las 16:00 y a las 17:00» son dos visitas, no una puerta abierta una
+    // hora. Igual que en la app (`gratis_sevilla.dart`).
+    if (f.horaTexto) return minuto === minutos(f.desde) || minuto === minutos(f.hasta);
+    return minutos(f.desde) <= minuto && minuto < minutos(f.hasta);
+  }
 
   // «miércoles 16 de diciembre»
   function nombreDia(fecha) {

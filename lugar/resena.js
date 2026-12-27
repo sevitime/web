@@ -364,8 +364,11 @@
     boton.disabled = true;
     aviso.textContent = 'Borrando…';
     try {
+      // Solo la del negocio de ahora, como la app: la que se escribió cuando
+      // el local era otro comparte clave, pero no es la que se está viendo.
       const { error } = await sb().from('resenas').delete()
-        .eq('user_id', usuario.id).eq('place_key', clave);
+        .eq('user_id', usuario.id).eq('place_key', clave)
+        .eq('epoca_anterior', false);
       if (error) throw error;
       await sb().from('user_votes').delete()
         .eq('user_id', usuario.id).eq('place_key', clave);

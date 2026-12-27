@@ -85,3 +85,17 @@ test('la página no enseña huecos sin rellenar', async () => {
   const { bloque } = await import('./generar_gratis.mjs');
   assert.doesNotMatch(bloque(), /undefined|null|NaN/);
 });
+
+test('visitas a una hora fija: en marcha solo en su minuto, y en la lista hasta entonces', () => {
+  const duenas = G.franjasDe('2026-12-21', DATOS).find((f) => f.id === 'duenas');
+  assert.deepEqual([960, 990, 1020, 1021].map((m) => G.enCurso(duenas, m)), [true, false, true, false]);
+  const lista = (hora) => G.delDia(new Date('2026-12-18T' + hora + ':00+01:00'), DATOS).franjas.map((f) => f.id);
+  assert.ok(lista('10:00').includes('lebrija'));
+  assert.ok(!lista('10:01').includes('lebrija'));
+  assert.equal(G.delDia(new Date('2026-12-19T20:00:00+01:00'), DATOS).esHoy, false);
+});
+
+test('borrar tu reseña no toca la del negocio anterior', () => {
+  const js = readFileSync(new URL('../lugar/resena.js', import.meta.url), 'utf8');
+  assert.match(js, /from\('resenas'\)\.delete\(\)[\s\S]{0,120}\.eq\('epoca_anterior', false\)/);
+});
