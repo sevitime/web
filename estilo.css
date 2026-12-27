@@ -525,6 +525,9 @@ footer span { margin: 0 8px; }
   align-items: center;
   gap: 16px;
 }
+/* La hamburguesa (44) deja sitio al avatar (40): sin esto la barra encogía y
+   movía la página entera (CLS 0,08 en la portada). */
+@media (max-width: 719px) { .nav-acciones { min-height: 44px; } }
 .nav-enlaces { display: flex; align-items: center; gap: 16px; }
 .nav-menu-toggle { display: none; }
 
