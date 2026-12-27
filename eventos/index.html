@@ -232,6 +232,8 @@
   .accion-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
   .accion-botones.uno { grid-template-columns: 1fr; }
   .accion-botones > * { min-height: 48px; width: 100%; box-sizing: border-box; }
+  /* Con un número impar, el último ocupa la fila entera. */
+  .accion-botones > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .boton-tonal {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     min-height: 44px; padding: 0 18px; border-radius: var(--r-sm); cursor: pointer;
@@ -411,7 +413,7 @@
 </dialog>
 
 <script defer src="/eventos/clave.js?v=5a2d8e32"></script>
-<script defer src="/eventos/comunidad.js?v=8c49b015"></script>
+<script defer src="/eventos/comunidad.js?v=a36754bd"></script>
 <script defer src="/eventos/para_ninos.js?v=ce423ec7"></script>
 <script defer src="/eventos/secciones.js?v=617b4cc2"></script>
 <script defer src="/eventos/eventos.js?v=f33a0dc6"></script>

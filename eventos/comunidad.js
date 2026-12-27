@@ -416,6 +416,23 @@
       });
       botones.appendChild(avisar);
     }
+    if (puedeIr && misGuardados) {
+      const nombre = e.nombre.trim();
+      const esta = misGuardados.has(nombre);
+      const guardar = el('button', 'boton-tonal' + (esta ? ' marcado' : ''), esta ? '✓ Guardado' : 'Guardar');
+      guardar.type = 'button';
+      guardar.setAttribute('aria-pressed', String(esta));
+      guardar.disabled = !a;
+      guardar.addEventListener('click', async () => {
+        if (!usuario) { entrar(clave); return; }
+        guardar.disabled = true;
+        if (await guardarEvento(nombre, !esta)) {
+          alertaSuave(esta ? 'Quitado de tus guardados.' : 'Guardado. Lo tienes en Guardados → Eventos.');
+        } else alertaSuave('No se ha podido guardar. Comprueba la conexión.');
+        if (abierto === e) pintarAccion(e, caja, a);
+      });
+      botones.appendChild(guardar);
+    }
     if (hayUrl) {
       const link = el('a', 'boton-primario',
         etiquetaDelEnlace(e.url, e.lugar, puedeIr));
@@ -457,6 +474,7 @@
       const [asistencia] = await Promise.all([
         window.SEVI.leer('fn_evento_asistencia', { p_clave: claveEvento(e) }),
         cargarMisAvisos(),
+        cargarMisGuardados(),
       ]);
       if (asistencia && !asistencia.error && asistencia.data) a = asistencia.data;
     } catch (_) { /* se queda en cero */ }
@@ -464,6 +482,35 @@
     pintarAccion(e, caja, a);
   }
 
+
+  // --- Guardar (27-dic-2026) --------------------------------------------------
+  //
+  // `user_eventos` guarda solo el nombre, como la app (`evento_interes`), y
+  // cada cuenta ve únicamente lo suyo. La lista sale en `/guardados/?t=eventos`.
+  // `null` = no se ha podido leer: entonces no hay botón, que sin saber si está
+  // guardado diría una cosa por otra.
+  let misGuardados = new Set();
+
+  async function cargarMisGuardados() {
+    if (!usuario || !sb()) { misGuardados = new Set(); return; }
+    try {
+      const { data, error } = await sb().from('user_eventos').select('nombre');
+      if (error) throw error;
+      misGuardados = new Set((data || []).map((f) => f.nombre));
+    } catch (_) { misGuardados = null; }
+  }
+
+  async function guardarEvento(nombre, si) {
+    try {
+      const tabla = sb().from('user_eventos');
+      const { error } = si ? await tabla.insert({ nombre })
+        : await tabla.delete().eq('user_id', usuario.id).eq('nombre', nombre);
+      // 23505: ya estaba (guardado en otra pestaña). Es lo que se quería.
+      if (error && error.code !== '23505') throw error;
+      if (si) misGuardados.add(nombre); else misGuardados.delete(nombre);
+      return true;
+    } catch (_) { return false; }
+  }
 
   // --- «Avísame antes» ------------------------------------------------------
   //

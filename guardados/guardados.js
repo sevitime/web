@@ -47,6 +47,15 @@
       vacioTitulo: 'Aún no has visitado ningún sitio',
       vacioTexto: 'Pulsa «Ya he ido» en la ficha de cualquier lugar.',
     },
+    {
+      id: 'eventos',
+      tabla: 'user_eventos',
+      etiqueta: 'Eventos',
+      emoji: '📅',
+      vacioTitulo: 'No tienes eventos próximos guardados',
+      vacioTexto: 'Pulsa «Guardar» en un evento para tenerlo aquí. Cuando termina, se quita solo.',
+      ir: ['Ver los eventos', '/eventos/'],
+    },
   ];
 
   const $ = (id) => document.getElementById(id);
@@ -97,11 +106,55 @@
     }
   }
 
+  // Los eventos se guardan por nombre, como en la app; el resto sale de la
+  // agenda de hoy (22 KB), que se pide solo si hay alguno. Así, si cambian la
+  // fecha se ve la nueva, y una obra con varias funciones enseña la próxima.
+  const AGENDA = 'https://kdqiwhvtovafugpcrumf.supabase.co/storage/v1/object/public/snapshots/eventos-sevilla.json';
+
+  // La gemela de `eventosGuardados` (eventos_guardados_provider.dart).
+  function eventosGuardados(agenda, nombres, ahora) {
+    const vistos = new Set();
+    return agenda
+      .filter(function (e) {
+        return nombres.has(e.nombre.trim()) && !window.SeviSecciones.terminado(e, ahora);
+      })
+      .sort(function (a, b) { return new Date(a.inicio) - new Date(b.inicio); })
+      .filter(function (e) {
+        const n = e.nombre.trim();
+        return !vistos.has(n) && vistos.add(n);
+      });
+  }
+
+  async function cargarEventos() {
+    if (!usuario) return [];
+    try {
+      const { data, error } = await sb().from('user_eventos').select('nombre');
+      if (error) throw error;
+      if (!data || !data.length) return [];
+      const pedir = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+      const [agenda, indice] = await Promise.all([
+        pedir(AGENDA), pedir('/evento/indice.json').catch(function () { return {}; }),
+      ]);
+      const nombres = new Set(data.map(function (f) { return f.nombre; }));
+      return eventosGuardados(agenda.events || [], nombres, Date.now()).map(function (e) {
+        const clave = window.SeviClave.claveEvento(e);
+        return {
+          place_key: e.nombre.trim(), evento: e,
+          enlace: indice[clave] ? '/evento/' + indice[clave] + '/' : '/eventos/?e=' + encodeURIComponent(clave),
+        };
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function quitar(p, fila, tarjeta) {
     try {
-      const { error } = await sb().from(p.tabla).delete()
-        .eq('device_id', usuario.id)
-        .eq('place_key', fila.place_key);
+      const { error } = p.id === 'eventos'
+        ? await sb().from(p.tabla).delete().eq('user_id', usuario.id).eq('nombre', fila.place_key)
+        : await sb().from(p.tabla).delete()
+          .eq('device_id', usuario.id)
+          .eq('place_key', fila.place_key);
       if (error) throw error;
       listas[p.id] = (listas[p.id] || []).filter(function (f) {
         return f.place_key !== fila.place_key;
@@ -384,6 +437,40 @@
     return li;
   }
 
+  function tarjetaEvento(p, fila) {
+    const e = fila.evento;
+    const li = el('li', 'g-sitio');
+    const a = el('a', 'g-enlace');
+    a.href = fila.enlace;
+    // La fecha en el hueco del icono: es lo que se busca en esta lista.
+    const zona = { timeZone: 'Europe/Madrid' };
+    const inicio = new Date(e.inicio);
+    const enCurso = window.SeviSecciones.enCurso(e, Date.now());
+    const ico = el('span', 'g-ico g-fecha');
+    ico.setAttribute('aria-hidden', 'true');
+    ico.appendChild(el('b', null, inicio.toLocaleDateString('es-ES', { day: 'numeric', ...zona })));
+    ico.appendChild(el('small', null, inicio.toLocaleDateString('es-ES', { month: 'short', ...zona })));
+    a.appendChild(ico);
+    const txt = el('span', 'g-txt');
+    txt.appendChild(el('span', 'g-nombre', e.nombre));
+    const hora = inicio.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', ...zona });
+    const dia = inicio.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', ...zona });
+    txt.appendChild(el('span', 'g-meta', enCurso && e.fin
+      ? 'Hasta el ' + new Date(e.fin).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', ...zona })
+      : dia.charAt(0).toUpperCase() + dia.slice(1) + (hora === '00:00' ? '' : ' · ' + hora)));
+    if (e.lugar) txt.appendChild(el('span', 'g-dir', e.lugar));
+    a.appendChild(txt);
+    li.appendChild(a);
+    const x = el('button', 'g-quitar', '×');
+    x.type = 'button';
+    x.title = 'Quitar de la lista';
+    x.setAttribute('aria-label', 'Quitar ' + e.nombre + ' de ' + p.etiqueta);
+    x.addEventListener('click', function () { quitar(p, fila, li); });
+    li.appendChild(x);
+    li.appendChild(el('span', 'g-aviso', ''));
+    return li;
+  }
+
   function pintarPestanas() {
     const caja = $('pestanas');
     caja.textContent = '';
@@ -408,7 +495,11 @@
     lista.textContent = '';
     lista.removeAttribute('aria-busy');
     $('aviso').textContent = '';
-    pintarHerramientas(listas[activa]);
+    // Los eventos van por fecha y no tienen ni otro orden ni mapa.
+    pintarHerramientas(activa === 'eventos' ? [] : listas[activa]);
+    $('pie-lista').textContent = activa === 'eventos'
+      ? 'Los eventos que guardas aquí van con tu cuenta. Los que guardas en la app, por ahora, se quedan en el móvil.'
+      : 'Es la misma lista que la de la app: lo que guardes en una sale en la otra.';
 
     if (!usuario) {
       $('resumen').textContent = '';
@@ -437,23 +528,27 @@
     }
 
     const total = PESTANAS.reduce(function (n, x) {
-      return n + ((listas[x.id] && listas[x.id].length) || 0);
+      return n + ((x.id !== 'eventos' && listas[x.id] && listas[x.id].length) || 0);
     }, 0);
-    $('resumen').textContent = total === 1 ? '1 sitio guardado'
-      : total.toLocaleString('es-ES') + ' sitios guardados';
+    const eventos = (listas.eventos || []).length;
+    const partes = [];
+    if (total || !eventos) partes.push(total === 1 ? '1 sitio' : total.toLocaleString('es-ES') + ' sitios');
+    if (eventos) partes.push(eventos === 1 ? '1 evento' : eventos + ' eventos');
+    $('resumen').textContent = partes.join(' y ') + (total + eventos === 1 ? ' guardado' : ' guardados');
 
     if (!filas.length) {
       const caja = el('li', 'g-vacio');
       caja.appendChild(el('p', 'g-vacio-titulo', p.vacioTitulo));
       caja.appendChild(el('p', 'g-vacio-texto', p.vacioTexto));
-      const ir = el('a', 'g-entrar', 'Buscar sitios cerca');
-      ir.href = '/explorar/';
+      const ir = el('a', 'g-entrar', p.ir ? p.ir[0] : 'Buscar sitios cerca');
+      ir.href = p.ir ? p.ir[1] : '/explorar/';
       caja.appendChild(ir);
       lista.appendChild(caja);
       return;
     }
 
-    ordenadas(filas).forEach(function (fila) { lista.appendChild(tarjeta(p, fila)); });
+    if (p.id === 'eventos') filas.forEach(function (fila) { lista.appendChild(tarjetaEvento(p, fila)); });
+    else ordenadas(filas).forEach(function (fila) { lista.appendChild(tarjeta(p, fila)); });
   }
 
   // --- Arranque ------------------------------------------------------------
@@ -474,7 +569,9 @@
       pintar();
       return;
     }
-    const resultados = await Promise.all(PESTANAS.map(cargar));
+    const resultados = await Promise.all(PESTANAS.map(function (p) {
+      return p.id === 'eventos' ? cargarEventos() : cargar(p);
+    }));
     PESTANAS.forEach(function (p, i) { listas[p.id] = resultados[i]; });
     pintar();
     // Quien ya dio permiso en Explorar los ve por cercanía sin pulsar nada,

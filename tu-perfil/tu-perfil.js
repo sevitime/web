@@ -62,6 +62,7 @@
       fila('/guardados/?t=favoritos', '♥', 'Favoritos', 'Los sitios que te han gustado'),
       fila('/guardados/?t=pendientes', '🔖', 'Quiero ir', 'Lo que tienes pendiente de visitar'),
       fila('/guardados/?t=visitas', '✓', 'Ya he ido', 'Donde ya has estado'),
+      fila('/guardados/?t=eventos', '📅', 'Eventos', 'Los que has guardado'),
     ]);
   }
 

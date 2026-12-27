@@ -639,6 +639,16 @@ pin de `modo=sugerir` se deja arrastrable, igual que el que sale al tocar el
 mapa. El mapa conserva esos parámetros durante el
 acceso con Google; no debe obligar a buscar de nuevo el lugar compartido.
 
+## Guardar eventos (27-dic-2026)
+
+«Guardar» en la ficha del evento (`eventos/comunidad.js`) y la pestaña
+«Eventos» de `/guardados/`. Va en `user_eventos` (`docs/sql/user_eventos.sql` en
+la app): solo el **nombre**, como `evento_interes` en la app; la cuenta y la
+fecha las pone el servidor y nadie ve lo de otro. Lo demás sale de la agenda del
+día, así que lo terminado deja de salir solo. La app todavía guarda los suyos
+en el móvil: cuando los suba a esta tabla, cambiar el pie de la pestaña y la
+política de privacidad. Prueba: `tool/eventos_guardados.test.mjs`.
+
 ## «¿Está abierto?» (`lugar/abierto.js`)
 
 En la ficha, lo mismo que la app enseña en `fila_estado_lugar.dart`, y
