@@ -158,7 +158,7 @@
       // «Panel», solo para los administradores, como en la app. Lo decide
       // el servidor (`fn_es_admin`); el panel también lo comprueba al
       // entrar, así que esto es solo el acceso, no la seguridad.
-      sb.rpc('fn_es_admin')
+      preguntar('fn_es_admin', user.id)
         .then(function (res) {
           // El contador de visitas espera esta respuesta para no sumar las
           // nuestras (ver `visitas.js`). Se le avisa siempre, admin o no, y
@@ -180,7 +180,7 @@
         });
 
       // El XP real, con sesión. Sin sesión esto no devolvería nada.
-      sb.rpc('fn_mis_puntos')
+      preguntar('fn_mis_puntos', user.id)
         .then(function (res) {
           var fila = res.data && res.data[0];
           if (fila && typeof fila.xp === 'number') {
@@ -212,6 +212,21 @@
       });
       seccion.appendChild(boton);
     }
+  }
+
+  // supabase-js avisa de la misma sesión varias veces al abrir la página y la
+  // cuenta se repinta en cada una: la respuesta se reaprovecha un minuto en
+  // vez de volver a preguntar. Si falla, la siguiente vez pregunta de nuevo.
+  var respuestas = {};
+  function preguntar(fn, id) {
+    var clave = fn + ' ' + id;
+    var r = respuestas[clave];
+    if (!r || Date.now() - r.cuando > 60000) {
+      r = respuestas[clave] = { cuando: Date.now(), promesa: Promise.resolve(sb.rpc(fn)) };
+      r.promesa.then(function (res) { if (res.error) delete respuestas[clave]; },
+        function () { delete respuestas[clave]; });
+    }
+    return r.promesa;
   }
 
   function avisar(user) {

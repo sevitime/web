@@ -33,3 +33,13 @@ test('sin sesión se pregunta directamente, sin bajar nada', async () => {
   assert.equal(pedidas[0][1], '{"p":1}');
   assert.deepEqual(scripts, []);
 });
+
+test('la cuenta no pregunta lo mismo en cada repintado', () => {
+  const auth = leer('auth.js');
+  assert.ok(!/sb\.rpc\('fn_(es_admin|mis_puntos)'/.test(auth));
+  const cuerpo = auth.match(/var respuestas = \{\};\n  function preguntar[\s\S]*?\n  \}/)[0];
+  let n = 0;
+  const preguntar = new Function('sb', cuerpo + '; return preguntar;')({ rpc: async () => { n++; return { data: true, error: null }; } });
+  preguntar('a', '1'); preguntar('a', '1'); assert.equal(n, 1);
+  preguntar('a', '2'); preguntar('b', '1'); assert.equal(n, 3);
+});
