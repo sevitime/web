@@ -444,15 +444,19 @@ se dé la tarjeta no se pinta (`avisos-config.json` vacío → no existe):
    propósito; la privada se queda en Google).
 4. `node tool/versionar.mjs`, commit y publicar.
 
-Lo demás ya está: `firebase-messaging-sw.js` (tiene que llamarse así y vivir en
-la raíz, lo busca FCM), el permiso, el alta, la baja y el interruptor del aviso
-semanal. Los dos scripts de Firebase se descargan de `gstatic.com` **solo al
-activar los avisos**, y eso está escrito en la política de privacidad (repo
+Los dos scripts de Firebase se descargan de `gstatic.com` **solo al activar los
+avisos**, y eso está escrito en la política de privacidad (repo
 `sevitime/privacidad`, apartado de terceros).
 
-Al tocar un aviso, `notificationclick` reutiliza la ventana abierta si la hay
-—abrir una segunda pestaña de la misma web es lo que hace parecer que el aviso
-no ha hecho nada— y va a `data.destino`, el mismo campo que usa la app.
+**Los recibe `sw.js`, sin worker de Firebase (27-dic-2026).** Había un
+`firebase-messaging-sw.js` en el mismo ámbito (`/`) y solo cabe uno: `nav.js`
+ponía `sw.js` en la página siguiente y los avisos se perdían, así que hasta ese
+día no llegó ninguno. No volver a registrar otro worker en `/`. Lo que manda el
+servidor es `data.payload` (`destino_de_aviso.dart` de la app), no
+`data.destino`: `destinoDeAviso` lo traduce y, si la app gana uno, se añade ahí.
+Los interruptores son los de la app menos Cercanías. En Safari sin instalar se
+explica cómo añadirla; ya instalada, `nav.js` ofrece los avisos una vez. Prueba:
+`tool/avisos_push.test.mjs`.
 
 ## `/lugar/`: la página de un sitio
 

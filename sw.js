@@ -132,3 +132,63 @@ self.addEventListener('fetch', function (evento) {
   // Todo lo demás —las fotos de los sitios, el sitemap, lo que sea— va a la
   // red tal cual: no se guarda nada que no sepamos que es inmutable.
 });
+
+// ── Avisos push (27-dic-2026) ──────────────────────────────────────────────
+//
+// Los recibe este worker y no uno de Firebase aparte. Solo puede haber UNO por
+// ámbito: el `firebase-messaging-sw.js` que había se registraba también en `/`,
+// y en la página siguiente `nav.js` volvía a poner este, que no sabía de
+// avisos. Resultado: ningún aviso de la web llegó a enseñarse nunca.
+//
+// En iPhone cada push **tiene que** enseñar algo: si no, iOS retira el permiso.
+// Por eso hay texto de reserva para lo que no se entienda.
+self.addEventListener('push', function (evento) {
+  var m = {};
+  try { m = (evento.data && evento.data.json()) || {}; } catch (e) { /* reserva */ }
+  var n = m.notification || {};
+  evento.waitUntil(self.registration.showNotification(n.title || 'SeviTime', {
+    body: n.body || 'Hay algo nuevo en Sevilla.',
+    icon: '/favicon-192.png',
+    lang: 'es-ES',
+    data: { payload: String((m.data && m.data.payload) || '') }
+  }));
+});
+
+// Adónde lleva cada aviso: los `payload` de `destino_de_aviso.dart` en la app.
+// Lista cerrada: lo que no se conoce abre Explorar.
+var PANTALLAS = {
+  buzon: '/buzon/', admin: '/admin/', admin_altas: '/admin/',
+  planes_finde: '/eventos/', eventos: '/eventos/', novedades_semana: '/cronologia/',
+  transporte: '/transporte/', cabalgata: '/cabalgata/', amigos: '/amigos/',
+  tiendas: '/tiendas-festivos/'
+};
+var CON_DATO = {
+  evento: '/eventos/?nombre=', ruta: '/rutas/?id=', plan: '/plan/?p=',
+  lista: '/lista/?id='
+};
+function destinoDeAviso(payload) {
+  var p = String(payload || '');
+  if (Object.prototype.hasOwnProperty.call(PANTALLAS, p)) return PANTALLAS[p];
+  var corte = p.indexOf(':');
+  var tipo = p.slice(0, corte);
+  if (tipo === 'foto') return '/amigos/';
+  if (corte > 0 && Object.prototype.hasOwnProperty.call(CON_DATO, tipo)) {
+    return CON_DATO[tipo] + encodeURIComponent(p.slice(corte + 1));
+  }
+  return '/explorar/';
+}
+
+self.addEventListener('notificationclick', function (evento) {
+  evento.notification.close();
+  var destino = destinoDeAviso((evento.notification.data || {}).payload);
+  evento.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (ventanas) {
+      // Se reutiliza la ventana abierta: una segunda parece que «no ha hecho
+      // nada». `navigate` falla si esa ventana no es nuestra: entonces, nueva.
+      var v = ventanas.filter(function (w) { return 'navigate' in w && w.url.indexOf('/admin/') < 0; })[0];
+      if (!v) return self.clients.openWindow(destino);
+      return v.navigate(destino).then(function (w) { return (w || v).focus(); })
+        .catch(function () { return self.clients.openWindow(destino); });
+    })
+  );
+});

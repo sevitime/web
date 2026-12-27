@@ -993,8 +993,11 @@
     enlaceAtendido = true;
     let clave = null;
     try { clave = new URLSearchParams(location.search).get('e'); } catch (_) { /* nada */ }
-    if (!clave) return;
-    const e = eventos.find((x) => claveEvento(x) === clave);
+    // `?nombre=`: lo manda el aviso de un evento, que solo sabe cómo se llama.
+    let nombre = null;
+    try { nombre = new URLSearchParams(location.search).get('nombre'); } catch (_) { /* nada */ }
+    if (!clave && !nombre) return;
+    const e = eventos.find((x) => (clave ? claveEvento(x) === clave : x.nombre === nombre));
     if (e) { abrir(e); return; }
     // Ya pasó o se retiró: la lista solo trae lo que está por venir. Decirlo
     // en vez de dejar la lista como si el enlace no hubiera hecho nada.

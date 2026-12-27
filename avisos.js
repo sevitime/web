@@ -123,13 +123,37 @@
       messagingSenderId: config.messagingSenderId,
       appId: config.appId,
     });
-    // El worker de los avisos es el de Firebase y no el nuestro: el suyo
-    // tiene que llamarse así y vivir en la raíz.
-    const registro = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+    // El worker es el nuestro, que también recibe los avisos: ver `sw.js`.
+    await navigator.serviceWorker.register('/sw.js');
+    const registro = await navigator.serviceWorker.ready;
     return getToken(getMessaging(app), {
       vapidKey: config.vapidKey,
       serviceWorkerRegistration: registro,
     });
+  }
+
+  async function registrar() {
+    const tk = await pedirToken();
+    if (!tk) throw new Error('sin token');
+    await rpc('fn_registrar_push_token', {
+      p_device_id: aparato(),
+      p_token: tk,
+      p_plataforma: 'web',
+      p_version: 'web',
+    });
+    try { localStorage.setItem('sevi-avisos-dia', String(Date.now())); } catch (_) {}
+  }
+
+  // El navegador cambia de token sin avisar (iOS, sobre todo). `nav.js` trae
+  // este fichero cada dos semanas a quien los tiene encendidos, y aquí se
+  // vuelve a apuntar. Solo con sesión: sin ella la fila perdería la cuenta.
+  async function renovar() {
+    if (!soportado() || !recordado() || Notification.permission !== 'granted') return;
+    if (!(await token())) return;
+    try {
+      config = config || await (await fetch('/avisos-config.json')).json();
+      await registrar();
+    } catch (_) { /* a la próxima */ }
   }
 
   // --- Encender y apagar ---------------------------------------------------
@@ -148,16 +172,12 @@
         pintar(aviso.textContent);
         return;
       }
-      const tk = await pedirToken();
-      if (!tk) throw new Error('sin token');
-      await rpc('fn_registrar_push_token', {
-        p_device_id: aparato(),
-        p_token: tk,
-        p_plataforma: 'web',
-        p_version: 'web',
-      });
+      await registrar();
       activo = true;
       recordar(true);
+      // Lo que dice la tarjeta antes de pulsar: van encendidos y se quitan de
+      // uno en uno. «Novedades» no se nombra, así que nace apagado.
+      await guardarOpciones({ planes: true, ciudad: true, rutas: true, amigos: true, novedades: false });
       pintar('Avisos activados.');
     } catch (_) {
       pintar('No se han podido activar. Inténtalo más tarde.');
@@ -181,18 +201,35 @@
     }
   }
 
-  // El interruptor del aviso semanal, el mismo que la app sube con
-  // `fn_avisos_planes`: en la base nace apagado a propósito.
-  async function planes(valor, aviso) {
-    try {
-      await rpc('fn_avisos_planes', { p_device_id: aparato(), p_activo: valor });
-      try { localStorage.setItem('sevi-avisos-planes', valor ? '1' : '0'); } catch (_) {}
-      aviso.textContent = valor
-        ? 'Te avisaremos los jueves de los planes del fin de semana.'
-        : 'No te avisaremos de los planes del fin de semana.';
-    } catch (_) {
-      aviso.textContent = 'No se ha podido guardar. Inténtalo más tarde.';
+  // Los mismos interruptores que la app (`notifications_settings_section.dart`)
+  // y sus mismas funciones. Falta «Incidencias de Cercanías», que va por las
+  // paradas con estrella.
+  const OPCIONES = [
+    ['planes', 'Planes del finde', 'Los jueves, los planes del fin de semana'],
+    ['novedades', 'Novedades de la semana', 'Los viernes, lo nuevo en «Qué pasa»'],
+    ['ciudad', 'Avisos de Sevilla', 'Cortes de tráfico, huelgas y alertas'],
+    ['amigos', 'Tus amigos', 'Solicitudes, planes, listas y lo que le dicen a tus fotos'],
+    ['rutas', 'Rutas de tu gente', 'Cuando un amigo publica una'],
+  ];
+
+  function opciones() {
+    // Quien los encendió antes del 27-dic-2026 tiene los del servidor de serie.
+    const serie = { planes: planesRecordado(), ciudad: true, rutas: true, amigos: true, novedades: false };
+    try { return Object.assign(serie, JSON.parse(localStorage.getItem('sevi-avisos-opciones') || '{}')); } catch (_) { return serie; }
+  }
+
+  async function guardarOpciones(cambios) {
+    const todas = Object.assign(opciones(), cambios);
+    const id = aparato();
+    const envios = [];
+    if ('planes' in cambios) envios.push(rpc('fn_avisos_planes', { p_device_id: id, p_activo: todas.planes }));
+    if ('novedades' in cambios) envios.push(rpc('fn_avisos_novedades', { p_device_id: id, p_activo: todas.novedades }));
+    if ('amigos' in cambios) envios.push(rpc('fn_avisos_amigos', { p_device_id: id, p_activo: todas.amigos }));
+    if ('ciudad' in cambios || 'rutas' in cambios) {
+      envios.push(rpc('fn_avisos_categorias', { p_device_id: id, p_ciudad: todas.ciudad, p_rutas: todas.rutas }));
     }
+    await Promise.all(envios);
+    try { localStorage.setItem('sevi-avisos-opciones', JSON.stringify(todas)); } catch (_) {}
   }
 
   // Lo que el navegador no sabe decir: si ESTE usuario tiene el token dado de
@@ -227,8 +264,8 @@
 
     if (!usuario) {
       cuerpo.appendChild(el('p', 'avisos-nota',
-        'Con tu cuenta te avisamos cuando se aprueba lo que aportas y cuando ' +
-        'hay planes el fin de semana.'));
+        'Los planes del finde, los cortes y alertas de Sevilla, lo de tus ' +
+        'amigos y lo que aportas.'));
       const b = el('button', 'avisos-entrar', 'Entrar con Google para recibir avisos');
       b.type = 'button';
       b.addEventListener('click', entrar);
@@ -255,19 +292,35 @@
     });
 
     cuerpo.appendChild(el('p', 'avisos-nota',
-      'Te avisamos cuando se aprueba lo que aportas, cuando alguien responde ' +
-      'a lo tuyo y, si lo pides, de los planes del fin de semana.'));
+      activo ? 'Encendidos en este aparato. También te avisamos de lo que aportas.'
+        : 'Los planes del finde, los cortes y alertas de Sevilla, lo de tus ' +
+          'amigos y lo que aportas. Luego quitas los que no quieras.'));
     cuerpo.appendChild(boton);
 
     if (activo) {
-      const fila = el('label', 'avisos-opcion');
-      const caja = document.createElement('input');
-      caja.type = 'checkbox';
-      caja.checked = planesRecordado();
-      caja.addEventListener('change', function () { planes(caja.checked, aviso); });
-      fila.appendChild(caja);
-      fila.appendChild(el('span', null, 'Planes del fin de semana, los jueves'));
-      cuerpo.appendChild(fila);
+      const puestas = opciones();
+      OPCIONES.forEach(function ([clave, titulo, detalle]) {
+        const fila = el('label', 'avisos-opcion');
+        const caja = document.createElement('input');
+        caja.type = 'checkbox';
+        caja.checked = puestas[clave];
+        caja.addEventListener('change', async function () {
+          const valor = caja.checked;
+          caja.disabled = true;
+          try {
+            await guardarOpciones({ [clave]: valor });
+            aviso.textContent = titulo + (valor ? ': activado.' : ': desactivado.');
+          } catch (_) {
+            caja.checked = !valor;
+            aviso.textContent = 'No se ha podido guardar. Inténtalo más tarde.';
+          }
+          caja.disabled = false;
+        });
+        const texto = el('span', null, titulo);
+        texto.appendChild(el('small', null, detalle));
+        fila.append(caja, texto);
+        cuerpo.appendChild(fila);
+      });
     }
 
     cuerpo.appendChild(aviso);
@@ -276,7 +329,9 @@
   // --- Arranque ------------------------------------------------------------
 
   async function iniciar(donde) {
-    if (!donde || !soportado()) return;
+    // En Safari de iPhone, sin instalar, `PushManager` ni existe: ahí no se
+    // ofrece el botón, pero sí se cuenta cómo tenerlos.
+    if (!donde || (!soportado() && !esIOSsinInstalar())) return;
     try {
       const r = await fetch('/avisos-config.json');
       config = await r.json();
@@ -284,7 +339,7 @@
     // Sin app web creada en Firebase no hay avisos que ofrecer.
     if (!config.apiKey || !config.appId || !config.vapidKey) return;
 
-    activo = recordado() && Notification.permission === 'granted';
+    activo = soportado() && recordado() && Notification.permission === 'granted';
     if (!activo) recordar(false);
 
     seccion = el('section', 'avisos');
@@ -315,7 +370,7 @@
 
   function arrancar() {
     const donde = document.getElementById('hueco-avisos');
-    if (donde) iniciar(donde);
+    if (donde) iniciar(donde); else if (window.SEVI) conSupabase(renovar);
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', arrancar);

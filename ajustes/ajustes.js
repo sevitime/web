@@ -158,4 +158,11 @@
     } catch (e) {}
     if (!haySesion) pintar(null);
   }
+
+  // En un iPhone no hay app de Android, y a quien ya la tiene en su pantalla
+  // de inicio no se le explica cómo ponerla.
+  const io = window.SeviIOS || {};
+  const quitar = function (id) { const n = document.getElementById(id); if (n) n.remove(); };
+  if (io.es) quitar('aj-android');
+  if (io.instalada) quitar('aj-anadir');
 }());

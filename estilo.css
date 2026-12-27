@@ -1011,7 +1011,8 @@ footer span { margin: 0 8px; }
   display: flex; align-items: center; gap: 10px;
   margin-top: 14px; font-size: var(--t-cuerpo); color: var(--texto);
 }
-.avisos-opcion input { width: 20px; height: 20px; accent-color: var(--verde-solido); }
+.avisos-opcion small { display: block; margin-top: 2px; font-size: var(--t-etiqueta); color: var(--apagado); }
+.avisos-opcion input { flex: 0 0 auto; width: 20px; height: 20px; accent-color: var(--verde-solido); }
 .avisos-estado { margin: 10px 0 0; font-size: var(--t-cuerpo); color: var(--apagado); }
 .avisos-boton:focus-visible, .avisos-entrar:focus-visible, .avisos-enlace:focus-visible {
   outline: 3px solid var(--verde-claro); outline-offset: 2px;
@@ -1052,6 +1053,7 @@ footer span { margin: 0 8px; }
   line-height: 1.4;
 }
 .instalar-ios p { margin: 0; }
+.instalar-ios a { color: var(--verde-claro); font-weight: 700; }
 .instalar-ios strong { color: var(--verde-claro); font-weight: 600; }
 .instalar-ios-cerrar {
   flex: 0 0 auto;

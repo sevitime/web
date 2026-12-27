@@ -588,6 +588,15 @@ window.SeviLlegada = function (contenedor) {
 if ('serviceWorker' in navigator && window.isSecureContext) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('/sw.js').catch(function () {});
+    // Los avisos se vuelven a apuntar cada dos semanas (`renovar`, avisos.js).
+    try {
+      if (localStorage.getItem('sevi-avisos') === '1' && !document.getElementById('hueco-avisos') &&
+          Date.now() - Number(localStorage.getItem('sevi-avisos-dia') || 0) > 14 * 864e5) {
+        var avisos = document.createElement('script');
+        avisos.src = '/avisos.js';
+        document.head.appendChild(avisos);
+      }
+    } catch (e) { /* sin almacén no hay avisos */ }
   });
 }
 
@@ -686,13 +695,18 @@ window.SeviIOS = (function () {
   if (!window.SeviIOS.es) return;
   var esChrome = window.SeviIOS.chrome;
   var esSafari = window.SeviIOS.safari;
-  // En Firefox y Edge de iPhone no existe «Añadir a pantalla de inicio»:
-  // contarlo ahí sería mandar a alguien a buscar un botón que no tiene.
-  if (!esChrome && !esSafari) return;
-
-  var instalada = navigator.standalone === true ||
-    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-  if (instalada) return;
+  // Ya instalada: lo que falta son los avisos, y nadie los busca en Ajustes.
+  // Se ofrece una vez, y solo si todavía no se ha contestado al permiso.
+  var instalada = window.SeviIOS.instalada;
+  if (instalada) {
+    if (!('Notification' in window) || Notification.permission !== 'default') return;
+    if (window.location.pathname.indexOf('/ajustes/') === 0) return;
+    CLAVE_CERRADO = 'sevitime-avisos-cerrado';
+  } else if (!esChrome && !esSafari) {
+    // En Firefox y Edge de iPhone no existe «Añadir a pantalla de inicio»:
+    // contarlo ahí sería mandar a alguien a buscar un botón que no tiene.
+    return;
+  }
 
   if (recordado(CLAVE_CERRADO)) return;
 
@@ -707,7 +721,10 @@ window.SeviIOS = (function () {
     aviso.setAttribute('role', 'status');
 
     var texto = document.createElement('p');
-    texto.innerHTML = esChrome
+    texto.innerHTML = instalada
+      ? 'Que no se te pase nada: <a href="/ajustes/#avisos">activa los avisos</a> ' +
+        'de planes, cortes de tráfico y amigos.'
+      : esChrome
       ? 'Ten SeviTime como una app: toca el menú <strong>⋯</strong> y ' +
         'luego <strong>Añadir a pantalla de inicio</strong>.'
       : 'Ten SeviTime como una app: toca <strong>Compartir</strong> y luego ' +
