@@ -44,3 +44,38 @@ test('cada script quita su esqueleto al pintar y también si falla la red', () =
   assert.match(tira, /quitarEsqueleto\(\);\s*if \(sec\) sec\.replaceWith\(nueva\); else hueco\.appendChild\(nueva\);/);
   assert.match(tira, /if \(!sec\) quitarEsqueleto\(\);/);
 });
+
+// La tarjeta del atardecer solo sale unas horas: su silueta la pone un script
+// en línea que calcula la puesta de sol sin red (27-dic-2026).
+function puestaCalculada(ahora) {
+  const codigo = /<div id="hueco-atardecer"><\/div>[\s\S]*?<script>([\s\S]*?)<\/script>/.exec(html)[1];
+  const hueco = { innerHTML: '' };
+  const ventana = {};
+  const Fecha = { now: () => ahora };
+  new Function('window', 'document', 'Date', codigo)(ventana, { getElementById: () => hueco }, Fecha);
+  return { puesta: ventana.__puestaCalculada, silueta: hueco.innerHTML.includes('atardecer-hueso') };
+}
+
+test('la puesta de sol calculada se queda a menos de 3 minutos de la real', () => {
+  // Las de Open-Meteo para el centro de Sevilla.
+  for (const real of ['2026-02-11T18:58:00+01:00', '2026-03-20T19:35:00+01:00', '2026-06-21T21:48:00+02:00',
+    '2026-11-03T18:23:00+01:00', '2026-12-27T18:12:00+01:00']) {
+    const ms = Date.parse(real);
+    const { puesta } = puestaCalculada(ms);
+    assert.ok(Math.abs(puesta - ms) < 3 * 60e3, `${real}: ${new Date(puesta).toISOString()}`);
+  }
+});
+
+test('la silueta del atardecer solo sale cuando va a salir la tarjeta', () => {
+  assert.equal(puestaCalculada(Date.parse('2026-12-27T17:00:00+01:00')).silueta, true);
+  assert.equal(puestaCalculada(Date.parse('2026-12-27T12:00:00+01:00')).silueta, false);
+  assert.equal(puestaCalculada(Date.parse('2026-12-27T19:00:00+01:00')).silueta, false);
+  assert.match(html, /\.atardecer-hueso \{ --hueso-alto: 106px; margin-top: 10px; \}/);
+});
+
+test('atardecer.js quita la silueta en todas sus salidas', () => {
+  const js = readFileSync('explorar/atardecer.js', 'utf8');
+  const iniciar = js.slice(js.indexOf('async function iniciar(donde)'), js.indexOf('function arrancar()'));
+  assert.equal((iniciar.match(/donde\.textContent = ''/g) || []).length, 7);
+  assert.match(iniciar, /donde\.textContent = '';\s*donde\.appendChild\(boton\);/);
+});

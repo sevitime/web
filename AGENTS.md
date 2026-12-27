@@ -962,6 +962,9 @@ reglas que conviene no romper:
   bloque o de una tarjeta, cambia su silueta o vuelve el salto:
   `tool/explorar_esqueletos.test.mjs` vigila los de Explorar.
 
+- **La silueta del atardecer (27-dic-2026)** la pone un script en línea de
+  `explorar/index.html` que calcula la puesta de sol sin red, solo en sus horas.
+  `versionar.mjs` renueva su huella en la política de seguridad.
 - **Ni el pie ni la barra de arriba mueven la página (27-dic-2026).**
   `main#contenido` mide como poco la pantalla, y en móvil la barra que
   `nav.js` esconde nace ya plegada (`barra-de-reserva` en `estilo.css`: si

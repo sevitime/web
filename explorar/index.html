@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-8J1c91Iy/VNyEqCLLTOGRIv9nNC2BG7pjb5wpmDV3PY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sitios cerca de ti en Sevilla — SeviTime</title>
 <meta name="description" content="Los bares, restaurantes, monumentos, museos y parques que tienes cerca en Sevilla y su provincia, con su distancia y lo que dice la gente. Desde el navegador, sin instalar nada.">
@@ -35,7 +35,7 @@
 <script defer src="/pasaporte/sellos.js?v=7614df0c"></script>
 <script defer src="/explorar/ficha-destacado.js?v=4b47e76a"></script>
 <script defer src="/explorar/tiempo.js?v=82847648"></script>
-<script defer src="/explorar/atardecer.js?v=b075f2d6"></script>
+<script defer src="/explorar/atardecer.js?v=8b00d879"></script>
 <script defer src="/explorar/explorar.js?v=ad9cf370"></script>
 <script defer src="/diferir.js?v=d2877d0f"></script>
 <script type="text/plain" data-diferir src="/sugerir.js?v=49404a54"></script>
@@ -85,6 +85,7 @@
     border: 1px solid rgba(255, 112, 67, 0.4); border-radius: var(--r-lg);
     background: var(--superficie); color: var(--texto); font: inherit;
   }
+  .atardecer-hueso { --hueso-alto: 106px; margin-top: 10px; }
   .atardecer:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
   .atardecer-azulejo {
     flex: 0 0 auto; width: 40px; height: 40px; border-radius: var(--r-sm);
@@ -459,6 +460,28 @@
        minutos después; el resto del día el hueco se queda vacío. Va con el
        tiempo porque sale de las nubes. Lo pinta `explorar/atardecer.js`. -->
   <div id="hueco-atardecer"></div>
+  <!-- Su silueta, solo a las horas en que la tarjeta va a salir (27-dic-2026):
+       la puesta de sol en Sevilla se calcula aquí, sin red, con unos dos
+       minutos de error. Va en línea porque un script diferido llega después
+       del primer pintado y ya movería la página. `atardecer.js` la quita al
+       pintar, si falla la red o si al final no toca. -->
+  <script>
+  (function () {
+    var rad = Math.PI / 180, ahora = Date.now();
+    var n = Math.floor(ahora / 864e5) - 10957;              // días desde el 1-ene-2000
+    var m = (357.529 + 0.98560028 * n) * rad;               // anomalía media del sol
+    var l = (280.459 + 0.98564736 * n + 1.915 * Math.sin(m) + 0.02 * Math.sin(2 * m)) * rad;
+    var dec = Math.asin(Math.sin(23.439 * rad) * Math.sin(l));
+    var lat = 37.3891 * rad;
+    var h = Math.acos((Math.sin(-0.833 * rad) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) / rad;
+    var ecuacion = -7.659 * Math.sin(m) + 9.863 * Math.sin(2 * m + 3.5932);   // minutos
+    var puesta = (n + 10957) * 864e5 + (720 + 4 * 5.9845 - ecuacion + 4 * h) * 6e4;
+    window.__puestaCalculada = puesta;
+    if (ahora > puesta - 177 * 6e4 && ahora < puesta + 17 * 6e4) {
+      document.getElementById('hueco-atardecer').innerHTML = '<div class="hueso atardecer-hueso" aria-hidden="true"></div>';
+    }
+  })();
+  </script>
 
   <!-- Farmacias de guardia, a un toque desde la pantalla principal. Antes
        solo estaba en el pie de la portada y casi nadie la encontraba. -->

@@ -374,28 +374,31 @@
     if (ms > 0 && ms < 12 * 3600e3) temporizador = setTimeout(function () { iniciar(donde); }, ms + 5000);
   }
 
+  // El hueco puede traer su silueta desde el HTML: se vacía al pintar y en
+  // cada salida, nunca antes, o la página saltaría dos veces.
   async function iniciar(donde) {
-    donde.textContent = '';
     const ahora = Date.now();
     // En Sevilla el sol no se pone antes de las 18:00 ni en diciembre: antes
     // de las 14:00 no hay nada que pedir.
     if (horaEnMadrid(ahora) < 14) {
+      donde.textContent = '';
       const falta = (14 - horaEnMadrid(ahora)) * 3600e3 - (ahora % 3600e3);
       volverEn(falta, donde);
       return;
     }
     const punto = (await dondeEstas()) || { lat: L.SEVILLA.lat, lon: L.SEVILLA.lon };
     let d = null;
-    try { d = await pedir(punto); } catch (_) { return; }
-    if (!d) return;
-    if (Date.now() < d.puesta - ANTES_MS) { volverEn(d.puesta - ANTES_MS - Date.now(), donde); return; }
-    if (!aLaVista(d.puesta, Date.now())) return;
+    try { d = await pedir(punto); } catch (_) { donde.textContent = ''; return; }
+    if (!d) { donde.textContent = ''; return; }
+    if (Date.now() < d.puesta - ANTES_MS) { donde.textContent = ''; volverEn(d.puesta - ANTES_MS - Date.now(), donde); return; }
+    if (!aLaVista(d.puesta, Date.now())) { donde.textContent = ''; return; }
 
     const boton = el('button', 'atardecer');
     boton.type = 'button';
     boton.setAttribute('aria-haspopup', 'dialog');
     pintarTarjeta(boton, d);
     boton.addEventListener('click', function () { abrirHoja(d, punto, boton); });
+    donde.textContent = '';
     donde.appendChild(boton);
 
     // «en 25 min» se pone al día cada minuto; al acabar la ventana, se va.
