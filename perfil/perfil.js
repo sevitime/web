@@ -301,7 +301,12 @@
   const sb = (window.SEVI && window.SEVI.sb) ||
     window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   async function leerAlbum() {
-    try { return await sb.rpc('fn_fotos_de_perfil', { p_nombre: nombreSolicitado }); }
+    // Las fotos solo las ve quien ha entrado (el servidor contesta 401 si no).
+    try {
+      const { data } = await sb.auth.getSession();
+      if (!data || !data.session) return { data: null };
+      return await sb.rpc('fn_fotos_de_perfil', { p_nombre: nombreSolicitado });
+    }
     catch (_) { return { data: null }; }
   }
   Promise.all([

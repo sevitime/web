@@ -1513,6 +1513,23 @@ html.con-barra .tostada {
  * Solo en móvil: en escritorio la navegación de arriba sigue siendo la forma
  * de moverse, porque allí no hay barra abajo.
  */
+/* En las páginas con cabecera verde `nav.js` esconde la barra de arriba, pero
+   llega después de la primera pintada: se veía un instante y toda la página
+   subía 63 px (CLS 0,08). Aquí nace ya plegada. Si `nav.js` no llegara a
+   cargar, se despliega sola a los 5 s; sin JavaScript no se pliega. */
+@media (max-width: 719px) and (scripting: enabled) {
+  html:not(.como-app) body:has(> .cabecera-app) > .top-nav {
+    height: 0;
+    padding-block: 0;
+    border: 0;
+    overflow: hidden;
+    animation: barra-de-reserva 0s 5s forwards;
+  }
+}
+@keyframes barra-de-reserva {
+  to { height: auto; padding-block: 10px; overflow: visible; }
+}
+
 @media (max-width: 719px) {
   html.como-app .cabecera-app-fila {
     display: flex;
@@ -1807,6 +1824,12 @@ html.con-barra .tostada {
 .hoja-enviar:disabled { opacity: 0.6; cursor: default; }
 
 /* ---------- La cronología ---------- */
+/* El pie no se ve hasta que se baja: mientras llegan los datos las páginas
+   son cortas, y al llegar el pie saltaba de media pantalla al final (CLS de
+   hasta 0,87 en «Qué pasa», medido el 27-dic-2026). `flow-root` es para que
+   el margen del «Cargando…» no mueva la página al quitarlo. */
+main#contenido { display: flow-root; min-height: calc(100vh - 110px); min-height: calc(100svh - 110px); }
+
 .cronologia { max-width: 760px; margin: 0 auto; padding: 0 16px 60px; }
 .crono-estado { margin: 22px 0; color: var(--apagado); font-size: var(--t-cuerpo); line-height: 1.5; }
 .crono-lista { list-style: none; margin: 0; padding: 0; }

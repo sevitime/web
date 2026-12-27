@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="SeviTime">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css?v=b4c02c8a">
+<link rel="stylesheet" href="/estilo.css?v=c1a67c33">
 <script defer src="/nav.js?v=e7a1d482"></script>
 <script defer src="/lugares.js?v=19ee5462"></script>
 <script defer src="/auth.js?v=5ae41cc3"></script>
@@ -96,6 +96,12 @@
   @media (min-width: 720px) {
     .guardados { padding-left: 24px; padding-right: 24px; }
   }
+  #hueco-avisos { min-height: 197px; }
+  #aj-cuenta { min-height: 114px; }
+  @media (min-width: 720px) {
+    #hueco-avisos { min-height: 152px; }
+    #aj-cuenta { min-height: 96px; }
+  }
   .aj-bloqueado {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 10px 0; border-bottom: 1px solid var(--borde); flex-wrap: wrap;
@@ -156,6 +162,8 @@
   <!-- Los avisos vivían sueltos dentro de Guardados, que es la pantalla
        donde menos lógico resulta buscarlos. Aquí están donde los pone la
        app: en Ajustes. Lo pinta `avisos.js`, el mismo de siempre. -->
+  <!-- El hueco mide lo que la tarjeta sin sesión, para que no empuje lo de
+       abajo al llegar. -->
   <div id="hueco-avisos"></div>
 
   <section class="aj-bloque">

@@ -6,7 +6,7 @@
 // (`LineaCronologia`).
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
@@ -313,7 +313,8 @@ test('la cocina dice cuál es, como en la app', () => {
   assert.equal(cocina('spanish;tapas'), 'Cocina: española y tapas');
   assert.equal(cocina('spanish;italian'), 'Cocina: española e italiana');
   assert.equal(cocina('local'), 'Cocina: local');
-  assert.equal(cocina('basque'), 'Cocina: basque');
+  assert.equal(cocina('fusion;spanish;venezuelan'), 'Cocina: fusión, española y venezolana');
+  assert.equal(cocina('klingon'), 'Cocina: klingon');
   assert.equal(cocina('Calle Feria', 'direccion,cocina'), 'En Calle Feria');
 });
 
@@ -323,4 +324,16 @@ test('una aportación con foto lo dice, como en la app', () => {
   assert.equal(C.frase(aporte(null)), 'ha añadido una foto de');
   assert.equal(C.frase(aporte('teléfono')), 'ha añadido el teléfono y una foto de');
   assert.equal(C.frase({ tipo: 'dato', texto: 'teléfono' }), 'ha añadido el teléfono de');
+});
+
+const COCINAS_APP = new URL('../../sevitime/lib/models/place_types.dart', import.meta.url);
+test('las cocinas se llaman igual que en la app', {
+  skip: !existsSync(COCINAS_APP) && 'sin el repo de la app al lado',
+}, () => {
+  const tabla = (texto, desde) => [...texto.split(desde)[1].split('};')[0]
+    .matchAll(/^\s*'?([\w-]+)'?: '([^']+)',/gm)].map((m) => m[1] + '=' + m[2]).sort();
+  const web = tabla(readFileSync(new URL('../cronologia/comun.js', import.meta.url), 'utf8'), 'const COCINAS = {');
+  const app = tabla(readFileSync(COCINAS_APP, 'utf8'), '_cocinas = {');
+  // La app publicada puede ir por detrás: lo que tenga, igual que aquí.
+  assert.deepEqual(app.filter((c) => !web.includes(c)), []);
 });

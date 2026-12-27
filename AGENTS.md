@@ -910,6 +910,13 @@ reglas que conviene no romper:
   bloque o de una tarjeta, cambia su silueta o vuelve el salto:
   `tool/explorar_esqueletos.test.mjs` vigila los de Explorar.
 
+- **Ni el pie ni la barra de arriba mueven la página (27-dic-2026).**
+  `main#contenido` mide como poco la pantalla, y en móvil la barra que
+  `nav.js` esconde nace ya plegada (`barra-de-reserva` en `estilo.css`: si
+  `nav.js` no llega, vuelve a los 5 s). «Qué pasa» pasó de CLS 0,87 a 0 y
+  Ajustes, de 0,27 a 0,01. Una página nueva tiene que llevar
+  `<main id="contenido">`.
+
 ## Eventos para buscadores
 
 `eventos/eventos.js` describe los eventos de la agenda en `schema.org/Event`

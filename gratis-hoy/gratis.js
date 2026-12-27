@@ -151,5 +151,5 @@
       });
       caja.hidden = false;
     })
-    .catch(() => { /* sin datos, queda la lista de la semana */ });
+    .catch(() => { caja.hidden = true; /* sin datos, queda la lista de la semana */ });
 })(typeof window !== 'undefined' ? window : globalThis);
