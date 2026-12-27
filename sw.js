@@ -138,7 +138,7 @@ self.addEventListener('fetch', function (evento) {
 // Los recibe este worker y no uno de Firebase aparte. Solo puede haber UNO por
 // ámbito: el `firebase-messaging-sw.js` que había se registraba también en `/`,
 // y en la página siguiente `nav.js` volvía a poner este, que no sabía de
-// avisos. Resultado: ningún aviso de la web llegó a enseñarse nunca.
+// avisos: llegaban recién activados y se perdían desde la siguiente visita.
 //
 // En iPhone cada push **tiene que** enseñar algo: si no, iOS retira el permiso.
 // Por eso hay texto de reserva para lo que no se entienda.

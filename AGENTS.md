@@ -450,8 +450,8 @@ avisos**, y eso está escrito en la política de privacidad (repo
 
 **Los recibe `sw.js`, sin worker de Firebase (27-dic-2026).** Había un
 `firebase-messaging-sw.js` en el mismo ámbito (`/`) y solo cabe uno: `nav.js`
-ponía `sw.js` en la página siguiente y los avisos se perdían, así que hasta ese
-día no llegó ninguno. No volver a registrar otro worker en `/`. Lo que manda el
+ponía `sw.js` en la página siguiente: el aviso llegaba recién activado (así se
+probó el 2-nov) y se perdía desde la siguiente visita. No volver a registrar otro worker en `/`. Lo que manda el
 servidor es `data.payload` (`destino_de_aviso.dart` de la app), no
 `data.destino`: `destinoDeAviso` lo traduce y, si la app gana uno, se añade ahí.
 Los interruptores son los de la app menos Cercanías. En Safari sin instalar se
