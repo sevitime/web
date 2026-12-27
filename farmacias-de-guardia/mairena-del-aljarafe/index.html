@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Farmacia de guardia en Mairena del Aljarafe hoy, abierta ahora — SeviTime</title>
-<meta name="description" content="Qué farmacia de guardia hay abierta ahora mismo en Mairena del Aljarafe, de día, de noche y en domingo, con su teléfono y cómo llegar. Y las 5 farmacias de Mairena del Aljarafe que se turnan las guardias, según el calendario del Colegio de Farmacéuticos de Sevilla.">
+<meta name="description" content="Qué farmacia de guardia hay abierta ahora mismo en Mairena del Aljarafe, de día, de noche y en domingo, con su teléfono y cómo llegar. Y las 7 farmacias de Mairena del Aljarafe que se turnan las guardias, según el calendario del Colegio de Farmacéuticos de Sevilla.">
 <link rel="canonical" href="https://sevitime.com/farmacias-de-guardia/mairena-del-aljarafe/">
 <meta property="og:title" content="Farmacia de guardia en Mairena del Aljarafe, abierta ahora">
 <meta property="og:description" content="La de guardia ahora mismo en Mairena del Aljarafe, con teléfono y cómo llegar.">
@@ -28,11 +28,17 @@
 <script defer src="/nav.js?v=894a0f92"></script>
 <script defer src="/auth.js?v=afa5a271"></script>
 <script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
-<script defer src="/farmacias-de-guardia/farmacias.js?v=758d790c"></script>
+<script defer src="/farmacias-de-guardia/farmacias.js?v=ae19e7d5"></script>
 <style>
   .farmacias { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .farmacias .intro { margin: 0 0 4px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
   .fg-estado { margin: 16px 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  /* En la página de un pueblo, lo de abajo espera a que lleguen las de ahora:
+     si no, al pintarlas lo empujan todo (CLS 0,44 en Dos Hermanas). */
+  main[data-pueblo] #caja-pueblo { display: none; }
+  @media (scripting: enabled) {
+    main[data-pueblo]:not(.cargada) :is(.fg-franjas, .fg-todas, .fg-otros, .fg-pie) { display: none; }
+  }
   .fg-lista { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
   .fg-item {
     border: 1px solid var(--borde); border-radius: var(--r-lg);
@@ -130,7 +136,10 @@
 
   <p class="intro">La farmacia de guardia de Mairena del Aljarafe que está abierta en este momento, con su teléfono y cómo llegar.</p>
 
-  <div class="fg-pueblo" id="caja-pueblo" hidden>
+  <!-- Visible desde el primer pintado: `farmacias.js` la enseña al cargar y,
+       si nace oculta, al aparecer empuja 60 px la caja de ubicación y la lista
+       (CLS 0,06 medido en móvil). Las opciones se rellenan cuando llegan. -->
+  <div class="fg-pueblo" id="caja-pueblo">
     <label for="pueblo">Tu municipio</label>
     <select id="pueblo">
       <option value="">Elige tu municipio</option>
@@ -159,18 +168,20 @@
 
   <!-- pueblos -->
   <section class="fg-todas" aria-labelledby="fg-todas-titulo">
-    <h2 id="fg-todas-titulo">Las 5 farmacias que hacen guardia en Mairena del Aljarafe</h2>
+    <h2 id="fg-todas-titulo">Las 7 farmacias que hacen guardia en Mairena del Aljarafe</h2>
     <p>Se turnan según el calendario del Colegio. Arriba sale la que está de guardia ahora.</p>
     <ul>
+      <li>Avda. de la Filosofía, 4 · <a href="tel:629554393">629 554 393</a></li>
       <li>Avda. de la Sabiduria, 19 · <a href="tel:955609817">955 609 817</a></li>
       <li>Ciudad Expo · <a href="tel:954184228">954 184 228</a></li>
       <li>Edif. Comercial Aljarafe Center. Plza.Naciones, l · <a href="tel:955417944">955 417 944</a></li>
       <li>Nueva, 25 · <a href="tel:955609609">955 609 609</a></li>
       <li>San Isidro Labrador,lc.71 · <a href="tel:954183473">954 183 473</a></li>
+      <li>Urb. Pinar de Simón Verde, 63 · <a href="tel:955600274">955 600 274</a></li>
     </ul>
   </section>
   <nav class="fg-otros" aria-label="Farmacias de guardia de otros pueblos">
-    <p>Cerca de Mairena del Aljarafe: <a href="/farmacias-de-guardia/gelves/">Gelves</a>, <a href="/farmacias-de-guardia/san-juan-de-aznalfarache/">San Juan de Aznalfarache</a>, <a href="/farmacias-de-guardia/tomares/">Tomares</a>, <a href="/farmacias-de-guardia/bormujos/">Bormujos</a>, <a href="/farmacias-de-guardia/castilleja-de-la-cuesta/">Castilleja de la Cuesta</a>, <a href="/farmacias-de-guardia/gines/">Gines</a>. O <a href="/farmacias-de-guardia/">toda la provincia</a>.</p>
+    <p>Cerca de Mairena del Aljarafe: <a href="/farmacias-de-guardia/gelves/">Gelves</a>, <a href="/farmacias-de-guardia/san-juan-de-aznalfarache/">San Juan de Aznalfarache</a>, <a href="/farmacias-de-guardia/bormujos/">Bormujos</a>, <a href="/farmacias-de-guardia/tomares/">Tomares</a>, <a href="/farmacias-de-guardia/castilleja-de-la-cuesta/">Castilleja de la Cuesta</a>, <a href="/farmacias-de-guardia/gines/">Gines</a>. O <a href="/farmacias-de-guardia/">toda la provincia</a>.</p>
   </nav>
   <!-- /pueblos -->
 

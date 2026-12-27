@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Farmacia de guardia en Dos Hermanas hoy, abierta ahora — SeviTime</title>
-<meta name="description" content="Qué farmacia de guardia hay abierta ahora mismo en Dos Hermanas, de día, de noche y en domingo, con su teléfono y cómo llegar. Y las 26 farmacias de Dos Hermanas que se turnan las guardias, según el calendario del Colegio de Farmacéuticos de Sevilla.">
+<meta name="description" content="Qué farmacia de guardia hay abierta ahora mismo en Dos Hermanas, de día, de noche y en domingo, con su teléfono y cómo llegar. Y las 29 farmacias de Dos Hermanas que se turnan las guardias, según el calendario del Colegio de Farmacéuticos de Sevilla.">
 <link rel="canonical" href="https://sevitime.com/farmacias-de-guardia/dos-hermanas/">
 <meta property="og:title" content="Farmacia de guardia en Dos Hermanas, abierta ahora">
 <meta property="og:description" content="La de guardia ahora mismo en Dos Hermanas, con teléfono y cómo llegar.">
@@ -28,11 +28,17 @@
 <script defer src="/nav.js?v=894a0f92"></script>
 <script defer src="/auth.js?v=afa5a271"></script>
 <script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
-<script defer src="/farmacias-de-guardia/farmacias.js?v=758d790c"></script>
+<script defer src="/farmacias-de-guardia/farmacias.js?v=ae19e7d5"></script>
 <style>
   .farmacias { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .farmacias .intro { margin: 0 0 4px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
   .fg-estado { margin: 16px 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  /* En la página de un pueblo, lo de abajo espera a que lleguen las de ahora:
+     si no, al pintarlas lo empujan todo (CLS 0,44 en Dos Hermanas). */
+  main[data-pueblo] #caja-pueblo { display: none; }
+  @media (scripting: enabled) {
+    main[data-pueblo]:not(.cargada) :is(.fg-franjas, .fg-todas, .fg-otros, .fg-pie) { display: none; }
+  }
   .fg-lista { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
   .fg-item {
     border: 1px solid var(--borde); border-radius: var(--r-lg);
@@ -130,7 +136,10 @@
 
   <p class="intro">La farmacia de guardia de Dos Hermanas que está abierta en este momento, con su teléfono y cómo llegar.</p>
 
-  <div class="fg-pueblo" id="caja-pueblo" hidden>
+  <!-- Visible desde el primer pintado: `farmacias.js` la enseña al cargar y,
+       si nace oculta, al aparecer empuja 60 px la caja de ubicación y la lista
+       (CLS 0,06 medido en móvil). Las opciones se rellenan cuando llegan. -->
+  <div class="fg-pueblo" id="caja-pueblo">
     <label for="pueblo">Tu municipio</label>
     <select id="pueblo">
       <option value="">Elige tu municipio</option>
@@ -159,11 +168,12 @@
 
   <!-- pueblos -->
   <section class="fg-todas" aria-labelledby="fg-todas-titulo">
-    <h2 id="fg-todas-titulo">Las 26 farmacias que hacen guardia en Dos Hermanas</h2>
+    <h2 id="fg-todas-titulo">Las 29 farmacias que hacen guardia en Dos Hermanas</h2>
     <p>Se turnan según el calendario del Colegio. Arriba sale la que está de guardia ahora.</p>
     <ul>
       <li>Antonia Díaz, 30 · <a href="tel:954722069">954 722 069</a></li>
       <li>Antonio Machado, 44 · <a href="tel:955674085">955 674 085</a></li>
+      <li>Av.Guadalquivir, 81.Bda.La Fábrica · <a href="tel:954721565">954 721 565</a></li>
       <li>Avd. de Andalucía, 226 · <a href="tel:955666945">955 666 945</a></li>
       <li>Avd. de Los Pirralos, 100 · <a href="tel:954103014">954 103 014</a></li>
       <li>Avd. Las Portadas, 10 · <a href="tel:954721922">954 721 922</a></li>
@@ -179,10 +189,12 @@
       <li>Esperanza,103 · <a href="tel:954720522">954 720 522</a></li>
       <li>Guadalmellato, 8 · <a href="tel:955675268">955 675 268</a></li>
       <li>Isaac Peral, 45, loc.3 y 4 · <a href="tel:955670660">955 670 660</a></li>
+      <li>Laguna de Maestre,24.Frente B.Ciudad Blanca · <a href="tel:954721924">954 721 924</a></li>
       <li>Mariana de Pineda, 1 · <a href="tel:955666264">955 666 264</a></li>
       <li>Ntra.Sra.del Carmen, 22 · <a href="tel:955668535">955 668 535</a></li>
       <li>Pablo VI, 9 · <a href="tel:955666689">955 666 689</a></li>
       <li>Plaza de las Rosas, 54 La Motilla · <a href="tel:954728704">954 728 704</a></li>
+      <li>Plz.del Emigrante num. 8 · <a href="tel:955675400">955 675 400</a></li>
       <li>Plz.Federico García Lorca,3.Bda.Las Infantas · <a href="tel:955664202">955 664 202</a></li>
       <li>Pz.Menéndez Pelayo,3.Pz.Virgen Valme · <a href="tel:954720357">954 720 357</a></li>
       <li>Real de Utrera, 290 · <a href="tel:954721471">954 721 471</a></li>

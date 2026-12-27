@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Farmacia de guardia en San Juan de Aznalfarache hoy, abierta ahora — SeviTime</title>
-<meta name="description" content="Qué farmacia de guardia hay abierta ahora mismo en San Juan de Aznalfarache, de día, de noche y en domingo, con su teléfono y cómo llegar. Y las 8 farmacias de San Juan de Aznalfarache que se turnan las guardias, según el calendario del Colegio de Farmacéuticos de Sevilla.">
+<meta name="description" content="Qué farmacia de guardia hay abierta ahora mismo en San Juan de Aznalfarache, de día, de noche y en domingo, con su teléfono y cómo llegar. Y las 10 farmacias de San Juan de Aznalfarache que se turnan las guardias, según el calendario del Colegio de Farmacéuticos de Sevilla.">
 <link rel="canonical" href="https://sevitime.com/farmacias-de-guardia/san-juan-de-aznalfarache/">
 <meta property="og:title" content="Farmacia de guardia en San Juan de Aznalfarache, abierta ahora">
 <meta property="og:description" content="La de guardia ahora mismo en San Juan de Aznalfarache, con teléfono y cómo llegar.">
@@ -28,11 +28,17 @@
 <script defer src="/nav.js?v=894a0f92"></script>
 <script defer src="/auth.js?v=afa5a271"></script>
 <script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
-<script defer src="/farmacias-de-guardia/farmacias.js?v=758d790c"></script>
+<script defer src="/farmacias-de-guardia/farmacias.js?v=ae19e7d5"></script>
 <style>
   .farmacias { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .farmacias .intro { margin: 0 0 4px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
   .fg-estado { margin: 16px 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  /* En la página de un pueblo, lo de abajo espera a que lleguen las de ahora:
+     si no, al pintarlas lo empujan todo (CLS 0,44 en Dos Hermanas). */
+  main[data-pueblo] #caja-pueblo { display: none; }
+  @media (scripting: enabled) {
+    main[data-pueblo]:not(.cargada) :is(.fg-franjas, .fg-todas, .fg-otros, .fg-pie) { display: none; }
+  }
   .fg-lista { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
   .fg-item {
     border: 1px solid var(--borde); border-radius: var(--r-lg);
@@ -130,7 +136,10 @@
 
   <p class="intro">La farmacia de guardia de San Juan de Aznalfarache que está abierta en este momento, con su teléfono y cómo llegar.</p>
 
-  <div class="fg-pueblo" id="caja-pueblo" hidden>
+  <!-- Visible desde el primer pintado: `farmacias.js` la enseña al cargar y,
+       si nace oculta, al aparecer empuja 60 px la caja de ubicación y la lista
+       (CLS 0,06 medido en móvil). Las opciones se rellenan cuando llegan. -->
+  <div class="fg-pueblo" id="caja-pueblo">
     <label for="pueblo">Tu municipio</label>
     <select id="pueblo">
       <option value="">Elige tu municipio</option>
@@ -159,15 +168,17 @@
 
   <!-- pueblos -->
   <section class="fg-todas" aria-labelledby="fg-todas-titulo">
-    <h2 id="fg-todas-titulo">Las 8 farmacias que hacen guardia en San Juan de Aznalfarache</h2>
+    <h2 id="fg-todas-titulo">Las 10 farmacias que hacen guardia en San Juan de Aznalfarache</h2>
     <p>Se turnan según el calendario del Colegio. Arriba sale la que está de guardia ahora.</p>
     <ul>
       <li>28 de Febrero, frentre Com.Policia · <a href="tel:954761233">954 761 233</a></li>
       <li>28 de Febrero, junto Ambulatorio · <a href="tel:954760371">954 760 371</a></li>
       <li>Amantina Cobos, 85 · <a href="tel:954760065">954 760 065</a></li>
       <li>Av. de Palomares, 15 · <a href="tel:954760837">954 760 837</a></li>
+      <li>Bda. Cooperativa. C/ Linares,1 · <a href="tel:954765103">954 765 103</a></li>
       <li>Bda. Monumento.c/ Mayor,s/n.Junto Colg.Teresianas · <a href="tel:954767883">954 767 883</a></li>
       <li>Bda.Guadalajara,C/ Brihuega,1, junto Hipercor Aljarafe · <a href="tel:954760741">954 760 741</a></li>
+      <li>Pza Felix Rdguez.Fuente, 10 · <a href="tel:954760785">954 760 785</a></li>
       <li>Salvador Madrigal Rasero, 6 · <a href="tel:954760320">954 760 320</a></li>
       <li>Urb.Vistahermosa,15 · <a href="tel:954171420">954 171 420</a></li>
     </ul>

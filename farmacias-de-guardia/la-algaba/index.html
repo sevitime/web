@@ -28,11 +28,17 @@
 <script defer src="/nav.js?v=894a0f92"></script>
 <script defer src="/auth.js?v=afa5a271"></script>
 <script defer src="/farmacias-de-guardia/guardias.js?v=aef88811"></script>
-<script defer src="/farmacias-de-guardia/farmacias.js?v=758d790c"></script>
+<script defer src="/farmacias-de-guardia/farmacias.js?v=ae19e7d5"></script>
 <style>
   .farmacias { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
   .farmacias .intro { margin: 0 0 4px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
   .fg-estado { margin: 16px 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  /* En la página de un pueblo, lo de abajo espera a que lleguen las de ahora:
+     si no, al pintarlas lo empujan todo (CLS 0,44 en Dos Hermanas). */
+  main[data-pueblo] #caja-pueblo { display: none; }
+  @media (scripting: enabled) {
+    main[data-pueblo]:not(.cargada) :is(.fg-franjas, .fg-todas, .fg-otros, .fg-pie) { display: none; }
+  }
   .fg-lista { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
   .fg-item {
     border: 1px solid var(--borde); border-radius: var(--r-lg);
@@ -130,7 +136,10 @@
 
   <p class="intro">La farmacia de guardia de La Algaba que está abierta en este momento, con su teléfono y cómo llegar.</p>
 
-  <div class="fg-pueblo" id="caja-pueblo" hidden>
+  <!-- Visible desde el primer pintado: `farmacias.js` la enseña al cargar y,
+       si nace oculta, al aparecer empuja 60 px la caja de ubicación y la lista
+       (CLS 0,06 medido en móvil). Las opciones se rellenan cuando llegan. -->
+  <div class="fg-pueblo" id="caja-pueblo">
     <label for="pueblo">Tu municipio</label>
     <select id="pueblo">
       <option value="">Elige tu municipio</option>

@@ -219,7 +219,9 @@
       })
       .catch(function () {
         sinDatos('No se han podido cargar las farmacias. Prueba otra vez en un momento o mira el calendario del Colegio.');
-      });
+      })
+      // Con lista o sin ella, ya puede salir lo de debajo.
+      .then(function () { document.getElementById('contenido').classList.add('cargada'); });
   }
 
   // Un PC no tiene GPS: el navegador estima dónde está por la conexión y puede

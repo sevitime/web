@@ -339,6 +339,13 @@ dice que no la hay. Sus visitas se suman a `/cabalgata/`. (También en `/sitio/`
 valen después (como «ya ha pasado») no se escriben ocultos en el HTML: los
 buscadores los leen.
 
+## Farmacias por pueblo: lo de debajo espera (27-dic-2026)
+
+En `/farmacias-de-guardia/<pueblo>/`, horarios, lista y pie salen cuando
+`farmacias.js` pone `cargada` en `<main>`, haya datos o no: antes los empujaba
+la lista (CLS 0,44 → 0). Tras tocar el molde, `node tool/generar_farmacias.mjs`:
+las 51 páginas llevaban semanas sin un arreglo suyo.
+
 ## Aplicación instalable (`manifest.webmanifest`)
 
 Desde el **1 de noviembre de 2026** todas las páginas declaran un manifest, y
