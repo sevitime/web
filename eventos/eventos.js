@@ -93,6 +93,9 @@
 
     let mesActual = null;
     let rejilla = null;
+    // La primera foto es lo que más tarda en verse: se pide ya y con
+    // prioridad. Las demás, conforme se baja.
+    let faltaPrimera = true;
     for (const e of r) {
       const clave = claveMes(e);
       if (clave !== mesActual) {
@@ -105,11 +108,13 @@
         rejilla.className = 'rejilla';
         lista.appendChild(rejilla);
       }
-      rejilla.appendChild(ficha(e));
+      const primera = faltaPrimera && Boolean(e.imagenCard || e.imagen);
+      if (primera) faltaPrimera = false;
+      rejilla.appendChild(ficha(e, primera));
     }
   }
 
-  function ficha(e) {
+  function ficha(e, primera) {
     const art = document.createElement('article');
     art.className = 'evento';
 
@@ -131,14 +136,14 @@
 
       const fondo = document.createElement('img');
       fondo.className = 'evento-img-fondo';
-      fondo.loading = 'lazy';
+      if (!primera) fondo.loading = 'lazy';
       fondo.src = img;
       fondo.alt = '';
       fondo.setAttribute('aria-hidden', 'true');
 
       const im = document.createElement('img');
       im.className = 'evento-img';
-      im.loading = 'lazy';
+      if (primera) im.fetchPriority = 'high'; else im.loading = 'lazy';
       im.src = img;
       im.alt = '';
       im.addEventListener('error', () => {

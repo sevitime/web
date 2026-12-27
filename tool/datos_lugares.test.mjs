@@ -10,7 +10,7 @@ const datos = { alta_id: 24, nombre: 'Burger Up!', tipo: 'fast_food',
   web: 'https://burger.example', horario: 'Mo-Su 20:00-23:00',
   imagen_url: 'https://foto.example/burger.jpg', sin_imagen: false };
 function montar({ filas = [datos], manuales = [], fotosAutorizadas = [] } = {}) {
-  const ctx = { console, window: {}, fetch: async (url) => ({ ok: true, json: async () => {
+  const ctx = { setTimeout, console, window: {}, fetch: async (url) => ({ ok: true, json: async () => {
     if (url.includes('lugares-sevilla.json')) return { elements: [{ type: 'node',
       id: osm.osmId, lat: osm.lat, lon: osm.lon, tags: { name: osm.nombre, amenity: 'fast_food' } }] };
     if (url.includes('/datos_lugares?')) return filas;

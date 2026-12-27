@@ -787,7 +787,10 @@ const CATEGORIAS_LUGARES = {
 
   // --- Utilidades ---
   function normalizar(s) {
-    return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    s = s || '';
+    // Sin tildes ni eñes no hay nada que descomponer, y es lo más caro.
+    if (!/[^\x00-\x7f]/.test(s)) return s.toLowerCase().trim();
+    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   }
 
   function metros(a, b) {
@@ -1194,9 +1197,28 @@ const CATEGORIAS_LUGARES = {
 
     // Primero lo que ha dicho una persona, que manda sobre el criterio
     // automático.
+    // Los sitios por clave y por id de OSM, para no recorrerlos todos en
+    // cada fusión.
+    const porDato = new Map();
+    for (const fila of (filasFusiones || [])) {
+      for (const k of [fila.a_place_key, fila.b_place_key]) if (k) porDato.set(k, []);
+      for (const k of [fila.a_osm_id, fila.b_osm_id]) if (k != null) porDato.set(Number(k), []);
+    }
+    if (porDato.size) {
+      lugares.forEach((p, i) => {
+        const porClave = porDato.get(claves[i]);
+        if (porClave) porClave.push(i);
+        const porId = p.osmId != null && porDato.get(Number(p.osmId));
+        if (porId) porId.push(i);
+      });
+    }
     for (const fila of (filasFusiones || [])) {
       let uno = -1, otro = -1;
-      for (let i = 0; i < lugares.length; i++) {
+      const candidatos = [fila.a_place_key, fila.b_place_key,
+        fila.a_osm_id != null ? Number(fila.a_osm_id) : null,
+        fila.b_osm_id != null ? Number(fila.b_osm_id) : null]
+        .flatMap((k) => porDato.get(k) || []).sort((x, y) => x - y);
+      for (const i of candidatos) {
         const lado = ladoDeFusion(fila, lugares[i], claves[i]);
         if (lado === 'a' && uno < 0) uno = i;
         if (lado === 'b' && otro < 0) otro = i;
@@ -1214,17 +1236,26 @@ const CATEGORIAS_LUGARES = {
       quedoEn.set(iPierde, iGana);
     }
 
-    for (const [k, idxs] of celdas) {
-      const [gx, gy] = k.split(':').map(Number);
-      const vecinos = [];
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dy = -1; dy <= 1; dy++) {
-          const otros = celdas.get((gx + dx) + ':' + (gy + dy));
-          if (otros) vecinos.push(...otros);
-        }
-      }
+    // Dos fichas solo pueden ser el mismo sitio si comparten núcleo, así que
+    // cada una se compara solo con las de su mismo núcleo en las celdas de
+    // alrededor, en el orden de siempre (por celda y, dentro, por llegada).
+    const porNucleo = new Map();
+    nucleos.forEach((n, i) => {
+      if (!n) return;
+      if (porNucleo.has(n)) porNucleo.get(n).push(i); else porNucleo.set(n, [i]);
+    });
+    const gx = (i) => Math.floor(lugares[i].lat / paso);
+    const gy = (i) => Math.floor(lugares[i].lon / paso);
+
+    for (const idxs of celdas.values()) {
       for (const i of idxs) {
         if (absorbidas.has(i)) continue;
+        const iguales = nucleos[i] ? porNucleo.get(nucleos[i]) : [];
+        if (iguales.length < 2) continue;
+        const x = gx(i), y = gy(i);
+        const vecinos = iguales
+          .filter((j) => Math.abs(gx(j) - x) <= 1 && Math.abs(gy(j) - y) <= 1)
+          .sort((j, k) => gx(j) - gx(k) || gy(j) - gy(k) || j - k);
         for (const j of vecinos) {
           if (j === i || absorbidas.has(i) || absorbidas.has(j)) continue;
           const a = lugares[i], b = lugares[j];
@@ -1373,6 +1404,20 @@ const CATEGORIAS_LUGARES = {
       return o.osm_id != null && o.osm_id === p.osmId &&
         (o.osm_type == null || o.osm_type === p.osmType);
     });
+  }
+
+  // `estaOculto` para muchos sitios: con los ocultos agrupados por nombre no
+  // se recorren todos en cada uno de los 8.900.
+  function filtroDeVisibles(filas) {
+    const porNombre = new Map();
+    for (const o of filas) {
+      const n = (o.nombre_lugar || '').toLowerCase();
+      if (porNombre.has(n)) porNombre.get(n).push(o); else porNombre.set(n, [o]);
+    }
+    return (p) => {
+      const suyos = porNombre.get(p.nombre.toLowerCase());
+      return !suyos || !estaOculto(p, suyos);
+    };
   }
 
   // Tipos en español de las altas manuales -> tipo canónico de la web. Los
@@ -1711,13 +1756,22 @@ const CATEGORIAS_LUGARES = {
     return resultado;
   }
 
+  // Suelta el hilo un momento: entre un paso y otro de `cargar` el navegador
+  // puede atender un toque o pintar. Todo seguido era casi medio segundo sin
+  // responder en un móvil normal.
+  function respiro(x) {
+    return new Promise((listo) => setTimeout(() => listo(x), 0));
+  }
+
   function cargar() {
     return Promise.all([
       fetch(SNAPSHOT_URL)
         .then((r) => r.json())
+        .then(respiro)
         .then((d) => mapaAlDia(d.generada).then((cambios) =>
           aplicarMapaAlDia(d.elements || [], cambios)))
-        .then((elementos) => elementos.map(aLugar).filter(Boolean)),
+        .then((elementos) => elementos.map(aLugar).filter(Boolean))
+        .then(respiro),
       manuales().then((filas) => filas.map(aLugarManual).filter(Boolean)),
       ocultos(),
       clavesConVotos(),
@@ -1725,7 +1779,7 @@ const CATEGORIAS_LUGARES = {
       datosPropios(),
       fotosWebAutorizadas(),
     ]).then(([snap, man, filasOcultas, conVotos, filasFusiones, datos, fotosAutorizadas]) => {
-      const visible = (p) => !estaOculto(p, filasOcultas);
+      const visible = filtroDeVisibles(filasOcultas);
       // Los ocultos se quitan ANTES de juntar: si no, un alta en el mismo
       // punto que un sitio oculto (La Paraíta sobre el «Bar» de OSM) se
       // descartaba por repetida y luego se ocultaba el otro, y no quedaba
@@ -1735,8 +1789,9 @@ const CATEGORIAS_LUGARES = {
       // igual que en la app: el alta se compara entonces con una sola.
       const deOsm = juntarDeOsm(snap.filter(visible),
         (p) => conVotos.has(claveDe(p.lat, p.lon)), filasFusiones);
-      return juntar(deOsm, man).filter(visible)
-        .map((sitio) => completarConDatosPropios(sitio, datos, fotosAutorizadas));
+      return respiro().then(() => juntar(deOsm, man).filter(visible)).then(respiro)
+        .then((sitios) => sitios.map((sitio) =>
+          completarConDatosPropios(sitio, datos, fotosAutorizadas)));
     });
   }
 
@@ -1784,7 +1839,7 @@ const CATEGORIAS_LUGARES = {
       datosPropios(),
       fotosWebAutorizadas(),
     ]).then(([snap, man, filasOcultas, conVotos, filasFusiones, datos, fotosAutorizadas]) => {
-      const visible = (p) => !estaOculto(p, filasOcultas);
+      const visible = filtroDeVisibles(filasOcultas);
       const manCerca = man.filter((m) => cercaDelPunto(m.lat, m.lon));
       const deOsm = juntarDeOsm(snap.filter(visible),
         (p) => conVotos.has(claveDe(p.lat, p.lon)), filasFusiones);
