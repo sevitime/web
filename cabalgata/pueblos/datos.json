@@ -1,0 +1,233 @@
+{
+ "revisado": "2026-12-27",
+ "cabalgatas": [
+  {
+   "pueblo": "Albaida del Aljarafe",
+   "dia": 5,
+   "hora": "17:00",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-2026-albaida-del-aljarafe"
+  },
+  {
+   "pueblo": "Almensilla",
+   "dia": 5,
+   "hora": "16:30",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-almensilla-20262027"
+  },
+  {
+   "pueblo": "Aznalcóllar",
+   "dia": 5,
+   "hora": "16:30",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-aznalcollar-20262027"
+  },
+  {
+   "pueblo": "Bollullos de la Mitación",
+   "dia": 5,
+   "hora": "16:30",
+   "salida": "Casa de la Cultura",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-en-bollullos-de-la-mitacion-0",
+   "nota": "Termina en la plaza de Nuestra Señora de Cuatrovitas."
+  },
+  {
+   "pueblo": "Brenes",
+   "dia": 5,
+   "hora": "17:00",
+   "salida": "calle Álvarez Quintero (Corralón)",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/programacion-navidena-20262027-brenes"
+  },
+  {
+   "pueblo": "Camas",
+   "dia": 5,
+   "hora": "17:00",
+   "salida": "plaza de la Constitución",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-camas-donde-brilla-tu-navidad"
+  },
+  {
+   "pueblo": "Casariche",
+   "dia": 5,
+   "hora": "",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/casariche-en-navidad-0"
+  },
+  {
+   "pueblo": "Castilleja de Guzmán",
+   "dia": 6,
+   "hora": "17:30",
+   "salida": "CEIP Montelirio",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-en-guzman-2627"
+  },
+  {
+   "pueblo": "Castilleja de la Cuesta",
+   "dia": 5,
+   "hora": "15:30",
+   "salida": "Casa de la Cultura",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-2026-2027-castilleja-de-la-cuesta",
+   "nota": "A las 16:00 sale del estadio Joaquín Rodríguez Morilla y llega al Centro Logístico a las 21:30."
+  },
+  {
+   "pueblo": "Cazalla de la Sierra",
+   "dia": 5,
+   "hora": "18:00",
+   "salida": "polígono industrial Los Manantiales",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/programa-de-navidad-20262027-cazalla-de-la-sierra"
+  },
+  {
+   "pueblo": "Coria del Río",
+   "dia": 5,
+   "hora": "17:00",
+   "salida": "Cruce de la Barca",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/la-navidad-en-coria-del-rio",
+   "nota": "A las 18:00, salida desde el Ayuntamiento."
+  },
+  {
+   "pueblo": "Dos Hermanas",
+   "dia": 5,
+   "hora": "",
+   "salida": "",
+   "fuente": "https://reyesmagosdoshermanas.es/",
+   "nota": "Por la tarde. Los niños que van en el cortejo están citados a las 15:00, pero esa no es la hora de salida."
+  },
+  {
+   "pueblo": "El Castillo de las Guardas",
+   "dia": 6,
+   "hora": "",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-20262027-el-castillo-de-las-guardas"
+  },
+  {
+   "pueblo": "El Cuervo de Sevilla",
+   "dia": 5,
+   "hora": "16:00",
+   "salida": "bulevar 19 de Diciembre",
+   "fuente": "https://turismosevilla.org/index.php/es/eventos-y-fiestas/navidad-en-el-cuervo-de-sevilla-2026-2027",
+   "nota": "Termina en la plaza de la Constitución, con la entrega de las llaves."
+  },
+  {
+   "pueblo": "Guillena",
+   "dia": 5,
+   "hora": "19:00",
+   "salida": "puente Tomás de Ybarra",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/guillena-en-navidad-0",
+   "nota": "Es una cabalgata viviente."
+  },
+  {
+   "pueblo": "Guillena: Torre de la Reina y Las Pajanosas",
+   "dia": 6,
+   "hora": "12:00",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/guillena-en-navidad-0"
+  },
+  {
+   "pueblo": "Huévar del Aljarafe",
+   "dia": 5,
+   "hora": "",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-huevar-del-aljarafe"
+  },
+  {
+   "pueblo": "La Algaba",
+   "dia": 5,
+   "hora": "",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-la-algaba-se-ilumina-en-navidad",
+   "nota": "Por la tarde-noche."
+  },
+  {
+   "pueblo": "Mairena del Aljarafe",
+   "dia": 5,
+   "hora": "15:00",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/mairena-en-navidad-2026-2027"
+  },
+  {
+   "pueblo": "Marchena",
+   "dia": 5,
+   "hora": "16:00",
+   "salida": "recinto ferial",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-marchena-llega-la-navidad"
+  },
+  {
+   "pueblo": "Marinaleda",
+   "dia": 5,
+   "hora": "17:30",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/actividades-de-navidad-marinaleda"
+  },
+  {
+   "pueblo": "Morón de la Frontera",
+   "dia": 5,
+   "hora": "18:00",
+   "salida": "la Alameda",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-en-moron-de-la-frontera"
+  },
+  {
+   "pueblo": "Osuna",
+   "dia": 5,
+   "hora": "17:30",
+   "salida": "recinto ferial",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-en-osuna-0",
+   "nota": "Con una zona reservada para personas con autismo."
+  },
+  {
+   "pueblo": "Paradas",
+   "dia": 5,
+   "hora": "16:00",
+   "salida": "Pabellón Municipal",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/programacion-de-navidad-20262027-paradas"
+  },
+  {
+   "pueblo": "Pilas",
+   "dia": 5,
+   "hora": "16:30",
+   "salida": "parque José Suárez Cuesta",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-programacion-navidena-20262027",
+   "nota": "Por la mañana, a las 12:30, desfile del cortejo desde la Hacienda del Marqués."
+  },
+  {
+   "pueblo": "San Juan de Aznalfarache",
+   "dia": 5,
+   "hora": "",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-20262027-san-juan-de-aznalfarache"
+  },
+  {
+   "pueblo": "Tomares",
+   "dia": 5,
+   "hora": "16:30",
+   "salida": "polideportivo Miguel Ángel Blanco",
+   "fuente": "https://www.tomares.es/node/10994"
+  },
+  {
+   "pueblo": "Utrera",
+   "dia": 5,
+   "hora": "17:30",
+   "salida": "calle Álvarez Quintero",
+   "fuente": "https://www.utrera.org/navidad-utrera-2026-2027-programacion/",
+   "nota": "Celebra su 50.º aniversario."
+  },
+  {
+   "pueblo": "Villamanrique de la Condesa",
+   "dia": 5,
+   "hora": "16:00",
+   "salida": "Los Álamos",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-la-bunola",
+   "nota": "Antes, a las 14:30, Adoración al Niño en la iglesia de Santa María Magdalena."
+  },
+  {
+   "pueblo": "Villanueva de San Juan",
+   "dia": 5,
+   "hora": "17:00",
+   "salida": "",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-en-villanueva-de-san-juan-2026-2027"
+  },
+  {
+   "pueblo": "Villanueva del Río y Minas",
+   "dia": 5,
+   "hora": "17:00",
+   "salida": "Ayuntamiento",
+   "fuente": "https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-villanueva-del-rio-y-minas"
+  }
+ ]
+}

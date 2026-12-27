@@ -329,6 +329,16 @@ con los datos de `calendario.js` y `centros.js`: no tocarlo a mano. Tras cambiar
 un horario, volver a generarlo. Desaparece solo el 10-ene-2027 a las 22:00;
 entonces, quitar también esas fechas de la `description` de la página.
 
+## Cabalgatas de los pueblos (`/cabalgata/pueblos/`, 27-dic-2026)
+
+Los datos están en `cabalgata/pueblos/datos.json` y la página la escribe
+`tool/generar_cabalgatas_pueblos.mjs` con el molde de `cabalgata/index.html`: si
+se toca ese molde, regenerarla. Solo entra lo que publique el ayuntamiento,
+Turismo de la Provincia o quien la organiza, con su enlace; sin hora oficial se
+dice que no la hay. Sus visitas se suman a `/cabalgata/`. Los textos que solo
+valen después (como «ya ha pasado») no se escriben ocultos en el HTML: los
+buscadores los leen.
+
 ## Aplicación instalable (`manifest.webmanifest`)
 
 Desde el **1 de noviembre de 2026** todas las páginas declaran un manifest, y

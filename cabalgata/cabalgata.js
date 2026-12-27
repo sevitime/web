@@ -7,7 +7,15 @@
   const $ = (id) => document.getElementById(id);
 
   const pasada = C.yaPaso(new Date());
-  if (pasada) $('cb-ya-paso').hidden = false;
+  if (pasada) {
+    const aviso = $('cb-ya-paso');
+    const h2 = document.createElement('h2');
+    h2.textContent = 'La Cabalgata de este año ya ha pasado';
+    const p = document.createElement('p');
+    p.textContent = 'Aquí pondremos la del año que viene en cuanto el Ateneo y el Ayuntamiento publiquen su recorrido.';
+    aviso.append(h2, p);
+    aviso.hidden = false;
+  }
   if (pasada || (window.SeviIOS && window.SeviIOS.es)) $('cb-app').hidden = true;
 
   // --- Mapa ---

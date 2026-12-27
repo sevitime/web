@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cabalgatas de Reyes 2027 en los pueblos de Sevilla: día, hora y salida — SeviTime</title>
+<meta name="description" content="A qué hora sale la Cabalgata de Reyes en 25 localidades de la provincia de Sevilla el 5 y el 6 de enero de 2027, con el programa oficial de cada una.">
+<link rel="canonical" href="https://sevitime.com/cabalgata/pueblos/">
+<meta property="og:title" content="Cabalgatas de Reyes en los pueblos de Sevilla">
+<meta property="og:description" content="A qué hora sale la Cabalgata de Reyes en 25 localidades de la provincia de Sevilla el 5 y el 6 de enero de 2027, con el programa oficial de cada una.">
+<meta property="og:url" content="https://sevitime.com/cabalgata/pueblos/">
+<meta property="og:image" content="https://sevitime.com/social.jpg">
+<meta property="og:locale" content="es_ES">
+<meta name="theme-color" content="#0F1C1A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F7F6" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SeviTime">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="/fuentes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css?v=2b386d04">
+<script defer src="/nav.js?v=894a0f92"></script>
+<script defer src="/auth.js?v=afa5a271"></script>
+<style>
+  .cabalgata { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  .cb-resumen { margin: 0 0 16px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .cb-resumen strong { color: var(--texto); }
+  .cb-aviso, .cb-cerca {
+    border: 2px solid var(--verde); border-radius: var(--r-lg);
+    background: var(--superficie); padding: 16px 18px; margin: 0 0 16px;
+  }
+  .cb-aviso h2, .cb-cerca h2 { margin: 0; font-size: var(--t-seccion); color: var(--texto); }
+  .cb-aviso p, .cb-cerca p { margin: 6px 0 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .cb-mapa { height: 360px; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--borde); margin: 0 0 24px; }
+  .cb-mapa-ayuda { margin: 0 0 8px; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .cb-mapa-ayuda.cb-respuesta { color: var(--texto); font-weight: 700; }
+  .cabalgata h2.cb-titulo { margin: 0 0 4px; font-size: var(--t-seccion); color: var(--texto); }
+  .cb-ayuda { margin: 0 0 8px; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
+  .cb-lista { list-style: none; margin: 0; padding: 0; font-size: var(--t-cuerpo); color: var(--apagado); }
+  .cb-lista li { display: flex; gap: 12px; padding: 7px 10px; border-radius: var(--r-sm); }
+  .cb-hora { min-width: 3.2em; font-variant-numeric: tabular-nums; color: var(--texto); }
+  .cb-oficial, .cb-oficial .cb-hora { color: var(--texto); font-weight: 700; }
+  .cb-lista li.cb-mia { background: var(--superficie); outline: 1px solid var(--verde); }
+  .cb-lista li.cb-mia::after { content: 'Lo más cerca'; margin-left: auto; font-size: var(--t-etiqueta); font-weight: 700; color: var(--verde-claro); }
+  .cb-compartir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+  .btn-compartir {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+    border: 1px solid var(--verde); border-radius: var(--r-pill); background: transparent;
+    color: var(--verde-claro); font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .btn-compartir:hover { background: var(--superficie); }
+  .btn-compartir:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+  .cb-compartir p { margin: 0; font-size: var(--t-etiqueta); color: var(--apagado); }
+  .cb-app {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px;
+    border: 1px solid var(--borde); border-radius: var(--r-lg); background: var(--superficie);
+    padding: 14px 18px; margin: 0 0 16px;
+  }
+  .cb-app[hidden] { display: none; }
+  .cb-app > div { flex: 1 1 260px; }
+  .cb-app h2 { margin: 0; font-size: var(--t-item); color: var(--texto); }
+  .cb-app p { margin: 4px 0 0; font-size: var(--t-cuerpo); color: var(--apagado); text-wrap: pretty; }
+  .cb-app .badge { margin-left: -2px; }
+  .cb-app .badge img { width: 170px; }
+  .cb-indice { display: flex; flex-wrap: wrap; column-gap: 20px; margin: 0 0 12px; font-size: var(--t-cuerpo); }
+  .cb-indice a { display: inline-flex; align-items: center; min-height: 44px; }
+  .cb-indice a, .cb-seccion a, .cb-pie a { color: var(--verde-claro); }
+  .cb-seccion { margin: 32px 0 0; scroll-margin-top: 80px; font-size: var(--t-cuerpo); line-height: 1.5; color: var(--apagado); }
+  .cb-seccion h2 { margin: 0 0 8px; font-size: var(--t-seccion); color: var(--texto); }
+  .cb-seccion h3 { margin: 16px 0 4px; font-size: var(--t-item); color: var(--texto); }
+  .cb-seccion p { margin: 0 0 10px; text-wrap: pretty; }
+  .cb-seccion ul { margin: 0 0 10px; padding-left: 20px; }
+  .cb-seccion li { margin: 0 0 6px; }
+  .cb-seccion strong { color: var(--texto); }
+  .cb-nota, .cb-pie { margin: 20px 0 0; font-size: var(--t-etiqueta); color: var(--tenue); text-wrap: pretty; }
+  .cb-resumen a { color: var(--verde-claro); }
+  .cabalgata .cp-lista { list-style: none; margin: 0; padding: 0; }
+  .cabalgata .cp-lista li { display: flex; gap: 14px; margin: 0; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+  .cp-lista .cb-hora { flex: none; font-weight: 700; }
+  .cb-seccion .cp-lista p { margin: 2px 0 0; }
+  .cp-lista a { display: block; width: fit-content; padding: 10px 0; font-size: var(--t-etiqueta); }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <a href="/" class="nav-marca">
+      <img src="/icono.png" alt="" width="28" height="28">
+      <span>Sevi<span class="wordmark-time">Time</span></span>
+    </a>
+    <div class="nav-acciones">
+      <button class="nav-menu-toggle" type="button" aria-label="Abrir menú de navegación" aria-controls="nav-enlaces" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+      <div class="nav-enlaces" id="nav-enlaces">
+      <a href="/" class="nav-link">Inicio</a>
+      <a href="/explorar/" class="nav-link">Explorar</a>
+      <a href="/rutas/" class="nav-link">Rutas</a>
+      <a href="/eventos/" class="nav-link">Eventos</a>
+      <a href="/cronologia/" class="nav-link">Qué pasa</a>
+      <a href="/ranking/" class="nav-link">Cuadro de honor</a>
+      <a href="/mapa/" class="nav-link">Mapa</a>
+      <a href="/guardados/" class="nav-link">Guardados</a>
+      <a href="/ajustes/" class="nav-link">Ajustes</a>
+      <a href="/mapa/?modo=colaborar" class="nav-btn-mapa">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.46 4.84c-.29.1-.46.34-.46.63V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.54-1.84c.29-.1.46-.34.46-.63V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+        <span>Añadir o corregir sitios</span>
+      </a>
+      </div>
+      <div id="auth-seccion"></div>
+    </div>
+  </div>
+</nav>
+
+<header class="cabecera-app">
+  <div>
+    <h1>Cabalgatas en los pueblos</h1>
+    <p>Día, hora y de dónde sale</p>
+  </div>
+</header>
+
+<main class="cabalgata" id="contenido" tabindex="-1">
+  <p class="cb-resumen"><strong>Martes 5 y miércoles 6 de enero de 2027.</strong> Horas de salida según el programa de cada pueblo, revisadas el 27 de diciembre. Si amenaza lluvia pueden cambiar: mira antes las redes de tu ayuntamiento.</p>
+  <p class="cb-resumen">¿Buscas la de la capital? <a href="/cabalgata/">Recorrido y hora de paso por cada calle de Sevilla</a>.</p>
+  <section class="cb-seccion" aria-labelledby="t-5">
+    <h2 id="t-5">Martes 5 de enero</h2>
+  <ul class="cp-lista">
+    <li>
+      <span class="cb-hora">17:00</span>
+      <div><strong>Albaida del Aljarafe</strong>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-2026-albaida-del-aljarafe" rel="noopener" target="_blank" aria-label="Programa oficial de Albaida del Aljarafe">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">16:30</span>
+      <div><strong>Almensilla</strong>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-almensilla-20262027" rel="noopener" target="_blank" aria-label="Programa oficial de Almensilla">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">16:30</span>
+      <div><strong>Aznalcóllar</strong>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-aznalcollar-20262027" rel="noopener" target="_blank" aria-label="Programa oficial de Aznalcóllar">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">16:30</span>
+      <div><strong>Bollullos de la Mitación</strong><p>Sale de: Casa de la Cultura. Termina en la plaza de Nuestra Señora de Cuatrovitas.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-en-bollullos-de-la-mitacion-0" rel="noopener" target="_blank" aria-label="Programa oficial de Bollullos de la Mitación">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">17:00</span>
+      <div><strong>Brenes</strong><p>Sale de: calle Álvarez Quintero (Corralón).</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/programacion-navidena-20262027-brenes" rel="noopener" target="_blank" aria-label="Programa oficial de Brenes">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">17:00</span>
+      <div><strong>Camas</strong><p>Sale de: plaza de la Constitución.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-camas-donde-brilla-tu-navidad" rel="noopener" target="_blank" aria-label="Programa oficial de Camas">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">15:30</span>
+      <div><strong>Castilleja de la Cuesta</strong><p>Sale de: Casa de la Cultura. A las 16:00 sale del estadio Joaquín Rodríguez Morilla y llega al Centro Logístico a las 21:30.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-2026-2027-castilleja-de-la-cuesta" rel="noopener" target="_blank" aria-label="Programa oficial de Castilleja de la Cuesta">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">18:00</span>
+      <div><strong>Cazalla de la Sierra</strong><p>Sale de: polígono industrial Los Manantiales.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/programa-de-navidad-20262027-cazalla-de-la-sierra" rel="noopener" target="_blank" aria-label="Programa oficial de Cazalla de la Sierra">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">17:00</span>
+      <div><strong>Coria del Río</strong><p>Sale de: Cruce de la Barca. A las 18:00, salida desde el Ayuntamiento.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/la-navidad-en-coria-del-rio" rel="noopener" target="_blank" aria-label="Programa oficial de Coria del Río">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">16:00</span>
+      <div><strong>El Cuervo de Sevilla</strong><p>Sale de: bulevar 19 de Diciembre. Termina en la plaza de la Constitución, con la entrega de las llaves.</p>
+      <a href="https://turismosevilla.org/index.php/es/eventos-y-fiestas/navidad-en-el-cuervo-de-sevilla-2026-2027" rel="noopener" target="_blank" aria-label="Programa oficial de El Cuervo de Sevilla">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">19:00</span>
+      <div><strong>Guillena</strong><p>Sale de: puente Tomás de Ybarra. Es una cabalgata viviente.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/guillena-en-navidad-0" rel="noopener" target="_blank" aria-label="Programa oficial de Guillena">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">15:00</span>
+      <div><strong>Mairena del Aljarafe</strong>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/mairena-en-navidad-2026-2027" rel="noopener" target="_blank" aria-label="Programa oficial de Mairena del Aljarafe">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">16:00</span>
+      <div><strong>Marchena</strong><p>Sale de: recinto ferial.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-marchena-llega-la-navidad" rel="noopener" target="_blank" aria-label="Programa oficial de Marchena">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">17:30</span>
+      <div><strong>Marinaleda</strong>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/actividades-de-navidad-marinaleda" rel="noopener" target="_blank" aria-label="Programa oficial de Marinaleda">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">18:00</span>
+      <div><strong>Morón de la Frontera</strong><p>Sale de: la Alameda.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-en-moron-de-la-frontera" rel="noopener" target="_blank" aria-label="Programa oficial de Morón de la Frontera">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">17:30</span>
+      <div><strong>Osuna</strong><p>Sale de: recinto ferial. Con una zona reservada para personas con autismo.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-en-osuna-0" rel="noopener" target="_blank" aria-label="Programa oficial de Osuna">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">16:00</span>
+      <div><strong>Paradas</strong><p>Sale de: Pabellón Municipal.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/programacion-de-navidad-20262027-paradas" rel="noopener" target="_blank" aria-label="Programa oficial de Paradas">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">16:30</span>
+      <div><strong>Pilas</strong><p>Sale de: parque José Suárez Cuesta. Por la mañana, a las 12:30, desfile del cortejo desde la Hacienda del Marqués.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-programacion-navidena-20262027" rel="noopener" target="_blank" aria-label="Programa oficial de Pilas">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">16:30</span>
+      <div><strong>Tomares</strong><p>Sale de: polideportivo Miguel Ángel Blanco.</p>
+      <a href="https://www.tomares.es/node/10994" rel="noopener" target="_blank" aria-label="Programa oficial de Tomares">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">17:30</span>
+      <div><strong>Utrera</strong><p>Sale de: calle Álvarez Quintero. Celebra su 50.º aniversario.</p>
+      <a href="https://www.utrera.org/navidad-utrera-2026-2027-programacion/" rel="noopener" target="_blank" aria-label="Programa oficial de Utrera">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">16:00</span>
+      <div><strong>Villamanrique de la Condesa</strong><p>Sale de: Los Álamos. Antes, a las 14:30, Adoración al Niño en la iglesia de Santa María Magdalena.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-la-bunola" rel="noopener" target="_blank" aria-label="Programa oficial de Villamanrique de la Condesa">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">17:00</span>
+      <div><strong>Villanueva de San Juan</strong>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-en-villanueva-de-san-juan-2026-2027" rel="noopener" target="_blank" aria-label="Programa oficial de Villanueva de San Juan">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">17:00</span>
+      <div><strong>Villanueva del Río y Minas</strong><p>Sale de: Ayuntamiento.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-villanueva-del-rio-y-minas" rel="noopener" target="_blank" aria-label="Programa oficial de Villanueva del Río y Minas">Programa oficial</a></div>
+    </li>
+  </ul>
+  </section>
+  <section class="cb-seccion" aria-labelledby="t-6">
+    <h2 id="t-6">Miércoles 6 de enero</h2>
+  <ul class="cp-lista">
+    <li>
+      <span class="cb-hora">17:30</span>
+      <div><strong>Castilleja de Guzmán</strong><p>Sale de: CEIP Montelirio.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-en-guzman-2627" rel="noopener" target="_blank" aria-label="Programa oficial de Castilleja de Guzmán">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">12:00</span>
+      <div><strong>Guillena: Torre de la Reina y Las Pajanosas</strong>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/guillena-en-navidad-0" rel="noopener" target="_blank" aria-label="Programa oficial de Guillena: Torre de la Reina y Las Pajanosas">Programa oficial</a></div>
+    </li>
+  </ul>
+  </section>
+  <section class="cb-seccion" aria-labelledby="t-sin">
+    <h2 id="t-sin">Confirmadas, pero sin hora publicada</h2>
+  <ul class="cp-lista">
+    <li>
+      <span class="cb-hora">—</span>
+      <div><strong>Casariche</strong><p>5 de enero.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/casariche-en-navidad-0" rel="noopener" target="_blank" aria-label="Programa oficial de Casariche">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">—</span>
+      <div><strong>Dos Hermanas</strong><p>5 de enero. Por la tarde. Los niños que van en el cortejo están citados a las 15:00, pero esa no es la hora de salida.</p>
+      <a href="https://reyesmagosdoshermanas.es/" rel="noopener" target="_blank" aria-label="Programa oficial de Dos Hermanas">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">—</span>
+      <div><strong>El Castillo de las Guardas</strong><p>6 de enero.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-20262027-el-castillo-de-las-guardas" rel="noopener" target="_blank" aria-label="Programa oficial de El Castillo de las Guardas">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">—</span>
+      <div><strong>Huévar del Aljarafe</strong><p>5 de enero.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-huevar-del-aljarafe" rel="noopener" target="_blank" aria-label="Programa oficial de Huévar del Aljarafe">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">—</span>
+      <div><strong>La Algaba</strong><p>5 de enero. Por la tarde-noche.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-la-algaba-se-ilumina-en-navidad" rel="noopener" target="_blank" aria-label="Programa oficial de La Algaba">Programa oficial</a></div>
+    </li>
+    <li>
+      <span class="cb-hora">—</span>
+      <div><strong>San Juan de Aznalfarache</strong><p>5 de enero.</p>
+      <a href="https://www.turismosevilla.org/es/eventos-y-fiestas/navidad-20262027-san-juan-de-aznalfarache" rel="noopener" target="_blank" aria-label="Programa oficial de San Juan de Aznalfarache">Programa oficial</a></div>
+    </li>
+  </ul>
+  </section>
+  <p class="cb-pie">Faltan pueblos: solo están los que tienen programa oficial publicado. ¿El tuyo ya lo tiene? <a href="mailto:sevitimeapp@gmail.com?subject=Cabalgata%20de%20mi%20pueblo">Mándanoslo</a> y lo ponemos. Fuentes: ayuntamientos, organizadores y <a href="https://www.turismosevilla.org/es/eventos-y-fiestas" rel="noopener" target="_blank">Turismo de la Provincia de Sevilla</a>.</p>
+</main>
+
+<footer>
+  <a href="/sitios/">Sitios</a>
+  <span aria-hidden="true">·</span>
+  <a href="/farmacias-de-guardia/">Farmacias de guardia</a>
+  <span aria-hidden="true">·</span>
+  <a href="/tiendas-festivos/">Tiendas en festivos</a>
+  <span aria-hidden="true">·</span>
+  <a href="/cabalgata/">Cabalgata de Reyes</a>
+  <span aria-hidden="true">·</span>
+  <a href="/rutas/">Rutas</a>
+  <span aria-hidden="true">·</span>
+  <a href="/ranking/">Cuadro de honor</a>
+  <span aria-hidden="true">·</span>
+  <a href="/mapa/?modo=colaborar">Añadir o corregir sitios</a>
+  <span aria-hidden="true">·</span>
+  <a href="/derechos/">Imágenes y derechos</a>
+  <span aria-hidden="true">·</span>
+  <a href="/privacidad/">Privacidad</a>
+  <span aria-hidden="true">·</span>
+  <a href="mailto:sevitimeapp@gmail.com">Contacto</a>
+</footer>
+
+<script defer src="/visitas.js?v=41ebde78"></script>
+</body>
+</html>

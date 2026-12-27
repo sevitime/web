@@ -77,8 +77,13 @@
   </url>
   <url>
     <loc>https://sevitime.com/cabalgata/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://sevitime.com/cabalgata/pueblos/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>daily</changefreq>
   </url>
   <url>
     <loc>https://sevitime.com/nochevieja/</loc>

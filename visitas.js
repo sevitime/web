@@ -81,6 +81,7 @@
     // suyas, sin apuntar cuál.
     if (p.indexOf('/sitio/') === 0) return '/lugar/';
     if (p.indexOf('/evento/') === 0) return '/eventos/';
+    if (p === '/cabalgata/pueblos/') return '/cabalgata/';
     if (p === '/404.html') return '/404';
     return p.replace(/\.html$/, '');
   }

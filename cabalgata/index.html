@@ -35,7 +35,7 @@
 <script defer src="/libs/pmtiles.js"></script>
 <script defer src="/mapa/estilo-mapa.js?v=5ea2d595"></script>
 <script defer src="/cabalgata/recorrido.js?v=e444724f"></script>
-<script defer src="/cabalgata/cabalgata.js?v=66227543"></script>
+<script defer src="/cabalgata/cabalgata.js?v=481ee367"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -156,10 +156,9 @@
 
 <main class="cabalgata" id="contenido" tabindex="-1">
 
-  <div class="cb-aviso" id="cb-ya-paso" role="status" hidden>
-    <h2>La Cabalgata de este año ya ha pasado</h2>
-    <p>Aquí pondremos la del año que viene en cuanto el Ateneo y el Ayuntamiento publiquen su recorrido.</p>
-  </div>
+  <!-- Lo escribe cabalgata.js cuando toca: escrito aquí y oculto, un buscador
+       lo leyó y contó que la de este año ya había pasado (27-dic-2026). -->
+  <div class="cb-aviso" id="cb-ya-paso" role="status" hidden></div>
 
   <p class="cb-resumen"><strong>Martes 5 de enero de 2027.</strong> La Cabalgata del Ateneo sale a las 16:00 de la avenida de María Luisa, junto al Casino de la Exposición, y recorre la Macarena, el centro, Triana y Los Remedios hasta las 22:00. Es gratis, y los Reyes Magos van al final del cortejo.</p>
 
@@ -168,6 +167,7 @@
     <a href="#cortes">Cortes</a>
     <a href="#heraldo">Heraldo Real</a>
     <a href="#preguntas">Preguntas</a>
+    <a href="/cabalgata/pueblos/">En los pueblos</a>
   </nav>
 
   <div class="ubicacion-caja" id="caja-ubicacion">
@@ -293,7 +293,7 @@
     <h3>¿Cuándo pasan los Reyes Magos?</h3>
     <p>Al final del cortejo, así que en cada calle los verás más tarde de la hora de paso.</p>
     <h3>¿Hay más cabalgatas?</h3>
-    <p>Sí, los distritos de Sevilla tienen previstas las suyas para la mañana del 6 de enero.</p>
+    <p>Sí, los distritos de Sevilla tienen previstas las suyas para la mañana del 6 de enero. Y muchos pueblos salen el día 5: mira <a href="/cabalgata/pueblos/">a qué hora es la del tuyo</a>.</p>
     <p>¿Te falta algún regalo? Mira <a href="/tiendas-festivos/">qué tiendas abren en festivos</a>.</p>
   </section>
 
@@ -326,6 +326,6 @@
   <a href="mailto:sevitimeapp@gmail.com">Contacto</a>
 </footer>
 
-<script defer src="/visitas.js?v=9c3325aa"></script>
+<script defer src="/visitas.js?v=41ebde78"></script>
 </body>
 </html>
