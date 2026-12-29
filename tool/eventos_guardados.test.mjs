@@ -23,5 +23,5 @@ test('los marcados que no han terminado, por fecha y sin repetir la obra', () =>
 });
 
 test('la política de privacidad cuenta que se guardan', () => {
-  assert.match(leer('privacidad/index.html'), /Eventos guardados en la web/);
+  assert.match(leer('privacidad/index.html'), /Eventos guardados:/);
 });

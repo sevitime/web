@@ -498,7 +498,7 @@
     // Los eventos van por fecha y no tienen ni otro orden ni mapa.
     pintarHerramientas(activa === 'eventos' ? [] : listas[activa]);
     $('pie-lista').textContent = activa === 'eventos'
-      ? 'Los eventos que guardas aquí van con tu cuenta. Los que guardas en la app, por ahora, se quedan en el móvil.'
+      ? 'Son los mismos que en la app, si entras allí con tu cuenta y la tienes actualizada.'
       : 'Es la misma lista que la de la app: lo que guardes en una sale en la otra.';
 
     if (!usuario) {
