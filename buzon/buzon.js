@@ -96,7 +96,7 @@
 
   function vacio(titulo, texto, conBoton) {
     lista.textContent = '';
-    const caja = el('div', 'b-vacio');
+    const caja = el('li', 'b-vacio');
     caja.appendChild(el('h2', null, titulo));
     caja.appendChild(el('p', null, texto));
     if (conBoton) {
