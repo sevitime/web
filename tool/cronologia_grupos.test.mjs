@@ -1,5 +1,5 @@
-// Los filtros y los grupos de «Qué pasa». Los mismos casos que
-// `test/utils/filtro_cronologia_test.dart` en la app.
+// Los grupos de «Qué pasa». Los mismos casos que
+// `test/utils/grupo_cronologia_test.dart` en la app.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -15,23 +15,6 @@ const C = window.SeviCrono;
 const i = (tipo, sitio, mas = {}) => ({
   tipo, sitio, municipio: 'Umbrete', place_key: '37.1_-6.1',
   cuando: '2026-12-20T12:00:00+01:00', ...mas,
-});
-
-test('cada filtro deja lo suyo', () => {
-  const todas = [i('resena', 'A'), i('lugar', 'B'), i('lugar_nuevo', 'C'),
-    i('lugar_renombrado', 'D'), i('aviso_cerrado', 'E')];
-  const con = (f) => todas.filter((x) => C.pasaFiltro(x, f)).map((x) => x.sitio).join('');
-  assert.equal(con('todo'), 'ABCDE');
-  assert.equal(con('gente'), 'ABE');
-  assert.equal(con('sitios'), 'BC');
-  assert.equal(con('cambios'), 'DE');
-});
-
-test('la capital: lo que no tiene sitio no se esconde', () => {
-  assert.equal(C.esDeLaCapital(i('resena', 'A', { municipio: 'Sevilla' })), true);
-  assert.equal(C.esDeLaCapital(i('resena', 'A')), false);
-  assert.equal(C.esDeLaCapital(i('ruta', 'R', { municipio: null, place_key: null })), true);
-  assert.equal(C.esDeLaCapital(i('resena', 'A', { municipio: null })), false);
 });
 
 test('tres del mismo pueblo en 24 horas se juntan donde está la primera', () => {

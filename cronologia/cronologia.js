@@ -133,43 +133,11 @@
     return li;
   }
 
-  // --- Filtros ---------------------------------------------------------------
-  const CLAVE_CAPITAL = 'sevi-crono-capital';
-  const filtros = document.getElementById('filtros');
-  const capital = document.getElementById('solo-capital');
-  let filtro = 'todo';
-  let soloCapital = false;
-  // Se recuerda: quien vive en un sitio no cambia de zona cada vez que entra.
-  try { soloCapital = localStorage.getItem(CLAVE_CAPITAL) === '1'; } catch (_) { /* sin memoria */ }
-
-  function marcarFiltros() {
-    filtros.querySelectorAll('[data-filtro]').forEach(function (b) {
-      const puesto = b.dataset.filtro === filtro;
-      b.classList.toggle('seleccionado', puesto);
-      b.setAttribute('aria-pressed', String(puesto));
-    });
-    capital.classList.toggle('seleccionado', soloCapital);
-    capital.setAttribute('aria-pressed', String(soloCapital));
-  }
-
-  filtros.addEventListener('click', function (e) {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b === capital) {
-      soloCapital = !soloCapital;
-      try { localStorage.setItem(CLAVE_CAPITAL, soloCapital ? '1' : '0'); } catch (_) { /* sin memoria */ }
-    } else {
-      filtro = b.dataset.filtro;
-    }
-    marcarFiltros();
-    if (todas.length) pintar();
-  });
-
   // De 40 en 40, con botón, como la lista de Explorar. La app hace lo mismo
   // cargando al llegar al final, que es su costumbre; aquí el botón es la de
   // la web.
   const PAGINA = 40;
-  // Con un filtro puesto, una página puede dejar dos líneas: se pide la
+  // Juntando lo repetido, una página puede dejar pocas líneas: se pide la
   // siguiente sola hasta tener estas.
   const MINIMO_A_LA_VISTA = 12;
   const mas = document.getElementById('btn-mas');
@@ -178,20 +146,12 @@
   let pidiendo = false;
 
   function pintar() {
-    const grupos = C.agrupar(todas.filter(function (f) {
-      return C.pasaFiltro(f, filtro) && (!soloCapital || C.esDeLaCapital(f));
-    }));
+    const grupos = C.agrupar(todas);
     lista.replaceChildren.apply(lista, grupos.map(function (g) {
       return g.length > 1 ? filaGrupo(g) : fila(g[0]);
     }));
     mas.hidden = !hayMas;
-    estado.hidden = grupos.length > 0;
-    if (!grupos.length) {
-      estado.textContent = hayMas ? 'Buscando…'
-        : soloCapital
-          ? 'Nada de esto en Sevilla capital por ahora. Prueba con toda la provincia.'
-          : 'Nada de esto por ahora.';
-    }
+    estado.hidden = true;
     if (hayMas && grupos.length < MINIMO_A_LA_VISTA) siguiente();
   }
 
@@ -210,9 +170,7 @@
       })
       // Sin red no es el final de la lista: el botón se queda para volver a
       // intentarlo.
-      .catch(function () {
-        if (!estado.hidden) estado.textContent = 'No hemos podido cargar más. Prueba con «Ver más».';
-      })
+      .catch(function () {})
       .finally(function () {
         pidiendo = false;
         mas.textContent = 'Ver más';
@@ -236,7 +194,6 @@
     pintar();
   }
 
-  marcarFiltros();
   C.pedir(PAGINA, 0)
     .then(primera)
     .catch(function () {

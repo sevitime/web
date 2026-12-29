@@ -579,35 +579,10 @@
     return p;
   }
 
-  // --- Filtros y grupos (29-dic-2026) ---------------------------------------
+  // --- Lo repetido, en una línea (29-dic-2026) ------------------------------
   //
-  // De cada cien entradas, unas setenta son cambios del mapa y muchas de
-  // fuera de la capital: lo de la gente se perdía entre ellas. Es lo mismo que
-  // `lib/utils/filtro_cronologia.dart` en la app: si cambia uno, cambia el
-  // otro.
-  const SITIOS = ['lugar', 'lugar_nuevo'];
-  const CAMBIOS = [
-    'dato', 'aviso_cerrado', 'aviso_no_existe', 'aviso_renombrado',
-    'lugar_desaparecido', 'lugar_renombrado', 'lugar_datos',
-    'estado_abierto', 'estado_cerrado',
-  ];
-
-  // Una entrada puede salir en dos: un sitio que ha añadido alguien es de la
-  // gente y es un sitio nuevo.
-  function pasaFiltro(item, filtro) {
-    // Un evento propuesto sin nombre también lo mandó alguien.
-    if (filtro === 'gente') return !esDeLaCiudad(item) || item.tipo === 'evento_nuevo';
-    if (filtro === 'sitios') return SITIOS.indexOf(item.tipo) >= 0;
-    if (filtro === 'cambios') return CAMBIOS.indexOf(item.tipo) >= 0;
-    return true;
-  }
-
-  // Lo que no tiene sitio (una ruta, un evento) no se puede situar, y no se
-  // esconde por eso.
-  function esDeLaCapital(item) {
-    return item.municipio === 'Sevilla' || (!item.municipio && !item.place_key);
-  }
-
+  // Lo mismo que `lib/utils/grupo_cronologia.dart` en la app: si cambia uno,
+  // cambia el otro.
   const MINIMO_GRUPO = 3;
 
   // Junta lo repetido en el sitio de la primera que aparece: lo mismo, en el
@@ -784,7 +759,7 @@
     tocaRefrescar: tocaRefrescar,
     refrescarAlVolver: refrescarAlVolver,
     nombreDestacado, detalleEsLaNovedad, donde,
-    pasaFiltro, esDeLaCapital, agrupar, claveDeGrupo, tituloDeGrupo, nombresDeGrupo,
+    agrupar, claveDeGrupo, tituloDeGrupo, nombresDeGrupo,
     el: el,
     avatar: avatar,
     haceCuanto: haceCuanto,

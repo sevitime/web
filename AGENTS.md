@@ -1325,12 +1325,11 @@ los doce dibujos de la app. Pintarlos como imagen da
 `ERR_UNKNOWN_URL_SCHEME` y deja el hueco en blanco. Las tablas de color y
 emoji están duplicadas con `perfil/perfil.js`.
 
-**Filtros, zona y grupos (29-dic-2026).** «Todo», «La gente», «Sitios nuevos»
-y «Cierres y cambios», más «Solo Sevilla capital», que se recuerda en el
-dispositivo. Tres o más sitios nuevos (o renombrados) del mismo municipio en 24 horas
-van en una línea que se despliega. Todo es del navegador, sobre lo ya cargado:
-el servidor no cambia. Las reglas están en `comun.js` y son las de
-`lib/utils/filtro_cronologia.dart` en la app: si cambia una, cambia la otra.
+**Lo repetido, en una línea (29-dic-2026).** Tres o más sitios nuevos (o
+renombrados) del mismo municipio en 24 horas van en una línea que se despliega.
+La regla está en `comun.js` y es la de `lib/utils/grupo_cronologia.dart` en la
+app: si cambia una, cambia la otra. **Sin filtros ni «Solo Sevilla capital»**:
+se probaron ese día y Selu los quitó porque ocupaban mucho.
 
 ### La tira «Qué pasa» en Explorar
 
