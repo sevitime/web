@@ -579,6 +579,81 @@
     return p;
   }
 
+  // --- Filtros y grupos (29-dic-2026) ---------------------------------------
+  //
+  // De cada cien entradas, unas setenta son cambios del mapa y muchas de
+  // fuera de la capital: lo de la gente se perdía entre ellas. Es lo mismo que
+  // `lib/utils/filtro_cronologia.dart` en la app: si cambia uno, cambia el
+  // otro.
+  const SITIOS = ['lugar', 'lugar_nuevo'];
+  const CAMBIOS = [
+    'dato', 'aviso_cerrado', 'aviso_no_existe', 'aviso_renombrado',
+    'lugar_desaparecido', 'lugar_renombrado', 'lugar_datos',
+    'estado_abierto', 'estado_cerrado',
+  ];
+
+  // Una entrada puede salir en dos: un sitio que ha añadido alguien es de la
+  // gente y es un sitio nuevo.
+  function pasaFiltro(item, filtro) {
+    // Un evento propuesto sin nombre también lo mandó alguien.
+    if (filtro === 'gente') return !esDeLaCiudad(item) || item.tipo === 'evento_nuevo';
+    if (filtro === 'sitios') return SITIOS.indexOf(item.tipo) >= 0;
+    if (filtro === 'cambios') return CAMBIOS.indexOf(item.tipo) >= 0;
+    return true;
+  }
+
+  // Lo que no tiene sitio (una ruta, un evento) no se puede situar, y no se
+  // esconde por eso.
+  function esDeLaCapital(item) {
+    return item.municipio === 'Sevilla' || (!item.municipio && !item.place_key);
+  }
+
+  const MINIMO_GRUPO = 3;
+
+  // Junta lo repetido en el sitio de la primera que aparece: lo mismo, en el
+  // mismo municipio y en 24 horas. No por día del calendario: quien rellena un
+  // pueblo de noche pasa de las doce, y salían tres juntos y dos sueltos con
+  // el mismo «hace 3 días». Las filas vienen de más nueva a más vieja.
+  // Devuelve listas: las de una sola entrada van sueltas.
+  function agrupar(filas) {
+    const abiertas = {};
+    const tandaDe = filas.map(function (f) {
+      if ((f.tipo !== 'lugar_nuevo' && f.tipo !== 'lugar_renombrado')
+          || !f.municipio) return [f];
+      const k = f.tipo + '|' + f.municipio;
+      const t = abiertas[k];
+      if (t && new Date(t[0].cuando) - new Date(f.cuando) < 24 * 3600 * 1000) {
+        t.push(f);
+        return t;
+      }
+      abiertas[k] = [f];
+      return abiertas[k];
+    });
+    const salida = [];
+    filas.forEach(function (f, n) {
+      const t = tandaDe[n];
+      if (t.length < MINIMO_GRUPO) salida.push([f]);
+      else if (t[0] === f) salida.push(t);
+    });
+    return salida;
+  }
+
+  // Para recordar si está desplegado al repintar.
+  function claveDeGrupo(grupo) {
+    return [grupo[0].tipo, grupo[0].municipio, grupo[0].cuando].join('|');
+  }
+
+  function tituloDeGrupo(grupo) {
+    return grupo.length + (grupo[0].tipo === 'lugar_renombrado'
+      ? ' sitios han cambiado de nombre en '
+      : ' sitios nuevos en ') + grupo[0].municipio;
+  }
+
+  function nombresDeGrupo(grupo) {
+    return grupo.slice(0, 2).map(nombreDestacado).join(', ')
+      + ' y ' + (grupo.length - 2) + ' más';
+  }
+
   const API = 'https://kdqiwhvtovafugpcrumf.supabase.co/rest/v1/';
   const KEY = 'sb_publishable_sBgKboeZMNaMLZWDekEW6A_1kG8JH8l';
 
@@ -709,6 +784,7 @@
     tocaRefrescar: tocaRefrescar,
     refrescarAlVolver: refrescarAlVolver,
     nombreDestacado, detalleEsLaNovedad, donde,
+    pasaFiltro, esDeLaCapital, agrupar, claveDeGrupo, tituloDeGrupo, nombresDeGrupo,
     el: el,
     avatar: avatar,
     haceCuanto: haceCuanto,

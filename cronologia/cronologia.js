@@ -91,39 +91,136 @@
     return li;
   }
 
+  // Varias entradas iguales en una línea: «3 sitios nuevos en Umbrete». Se
+  // despliega al pulsarla. `abiertos` recuerda cuáles al repintar.
+  const abiertos = {};
+
+  function filaGrupo(grupo) {
+    const el = C.el;
+    const clave = C.claveDeGrupo(grupo);
+    const li = el('li', 'crono-item');
+    if (grupo.some(function (f) { return C.esNueva(f, vistoAlEntrar); })) {
+      li.classList.add('crono-item-nueva');
+      const punto = el('span', 'crono-punto');
+      punto.setAttribute('role', 'img');
+      punto.setAttribute('aria-label', 'Nueva');
+      li.appendChild(punto);
+    }
+    const boton = el('button', 'crono-cabecera crono-grupo');
+    boton.type = 'button';
+    boton.appendChild(C.avatar(grupo[0]));
+    const quien = el('span', 'crono-quien');
+    quien.appendChild(el('strong', 'crono-grupo-titulo', C.tituloDeGrupo(grupo)));
+    quien.appendChild(el('span', 'crono-cuando',
+      C.haceCuanto(grupo[0].cuando) + ' · ' + C.nombresDeGrupo(grupo)));
+    boton.appendChild(quien);
+    const flecha = el('span', 'crono-grupo-flecha', '⌄');
+    flecha.setAttribute('aria-hidden', 'true');
+    boton.appendChild(flecha);
+    li.appendChild(boton);
+
+    const dentro = el('ul', 'crono-lista crono-dentro');
+    grupo.forEach(function (f) { dentro.appendChild(fila(f)); });
+    li.appendChild(dentro);
+
+    function poner(abierto) {
+      abiertos[clave] = abierto;
+      dentro.hidden = !abierto;
+      boton.setAttribute('aria-expanded', String(abierto));
+    }
+    boton.addEventListener('click', function () { poner(dentro.hidden); });
+    poner(!!abiertos[clave]);
+    return li;
+  }
+
+  // --- Filtros ---------------------------------------------------------------
+  const CLAVE_CAPITAL = 'sevi-crono-capital';
+  const filtros = document.getElementById('filtros');
+  const capital = document.getElementById('solo-capital');
+  let filtro = 'todo';
+  let soloCapital = false;
+  // Se recuerda: quien vive en un sitio no cambia de zona cada vez que entra.
+  try { soloCapital = localStorage.getItem(CLAVE_CAPITAL) === '1'; } catch (_) { /* sin memoria */ }
+
+  function marcarFiltros() {
+    filtros.querySelectorAll('[data-filtro]').forEach(function (b) {
+      const puesto = b.dataset.filtro === filtro;
+      b.classList.toggle('seleccionado', puesto);
+      b.setAttribute('aria-pressed', String(puesto));
+    });
+    capital.classList.toggle('seleccionado', soloCapital);
+    capital.setAttribute('aria-pressed', String(soloCapital));
+  }
+
+  filtros.addEventListener('click', function (e) {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b === capital) {
+      soloCapital = !soloCapital;
+      try { localStorage.setItem(CLAVE_CAPITAL, soloCapital ? '1' : '0'); } catch (_) { /* sin memoria */ }
+    } else {
+      filtro = b.dataset.filtro;
+    }
+    marcarFiltros();
+    if (todas.length) pintar();
+  });
+
   // De 40 en 40, con botón, como la lista de Explorar. La app hace lo mismo
   // cargando al llegar al final, que es su costumbre; aquí el botón es la de
   // la web.
   const PAGINA = 40;
+  // Con un filtro puesto, una página puede dejar dos líneas: se pide la
+  // siguiente sola hasta tener estas.
+  const MINIMO_A_LA_VISTA = 12;
   const mas = document.getElementById('btn-mas');
-  let cargadas = 0;
+  let todas = [];
+  let hayMas = false;
   let pidiendo = false;
 
-  function pintar(filas, pedidas) {
-    filas.forEach(function (f) { lista.appendChild(fila(f)); });
-    cargadas += filas.length;
-    // Una página incompleta es el final de la lista.
-    if (mas) mas.hidden = filas.length < (pedidas || PAGINA);
+  function pintar() {
+    const grupos = C.agrupar(todas.filter(function (f) {
+      return C.pasaFiltro(f, filtro) && (!soloCapital || C.esDeLaCapital(f));
+    }));
+    lista.replaceChildren.apply(lista, grupos.map(function (g) {
+      return g.length > 1 ? filaGrupo(g) : fila(g[0]);
+    }));
+    mas.hidden = !hayMas;
+    estado.hidden = grupos.length > 0;
+    if (!grupos.length) {
+      estado.textContent = hayMas ? 'Buscando…'
+        : soloCapital
+          ? 'Nada de esto en Sevilla capital por ahora. Prueba con toda la provincia.'
+          : 'Nada de esto por ahora.';
+    }
+    if (hayMas && grupos.length < MINIMO_A_LA_VISTA) siguiente();
   }
 
   function siguiente() {
     if (pidiendo) return;
     pidiendo = true;
-    if (mas) mas.textContent = 'Cargando…';
-    C.pedir(PAGINA, cargadas)
+    mas.textContent = 'Cargando…';
+    let llego = false;
+    C.pedir(PAGINA, todas.length)
       .then(function (filas) {
-        pintar(Array.isArray(filas) ? filas : []);
+        const nuevas = Array.isArray(filas) ? filas : [];
+        todas = todas.concat(nuevas);
+        // Una página incompleta es el final de la lista.
+        hayMas = nuevas.length >= PAGINA;
+        llego = true;
       })
       // Sin red no es el final de la lista: el botón se queda para volver a
       // intentarlo.
-      .catch(function () {})
+      .catch(function () {
+        if (!estado.hidden) estado.textContent = 'No hemos podido cargar más. Prueba con «Ver más».';
+      })
       .finally(function () {
         pidiendo = false;
-        if (mas) mas.textContent = 'Ver más';
+        mas.textContent = 'Ver más';
+        if (llego) pintar();
       });
   }
 
-  if (mas) mas.addEventListener('click', siguiente);
+  mas.addEventListener('click', siguiente);
 
   function primera(filas) {
     if (!Array.isArray(filas) || !filas.length) {
@@ -134,10 +231,12 @@
     // Entrar aquí es haber visto la cronología: al volver a Explorar, el
     // contador de novedades de la tira se apaga.
     C.marcarVisto(C.ultimaPublicacion(filas));
-    estado.hidden = true;
-    pintar(filas);
+    todas = filas;
+    hayMas = filas.length >= PAGINA;
+    pintar();
   }
 
+  marcarFiltros();
   C.pedir(PAGINA, 0)
     .then(primera)
     .catch(function () {
@@ -151,18 +250,22 @@
   // mientras tanto lleva el punto de «Nueva»: se compara con la visita de
   // antes de entrar, no con esta.
   C.refrescarAlVolver(function () {
-    if (pidiendo || cargadas > 100) return null;
-    const cuantas = Math.max(cargadas, PAGINA);
+    if (pidiendo || todas.length > 100) return null;
+    const cuantas = Math.max(todas.length, PAGINA);
     pidiendo = true;
+    let llegadas = null;
     return C.pedir(cuantas, 0)
       .then(function (filas) {
-        if (!Array.isArray(filas) || !filas.length) return;
-        if (!cargadas) { primera(filas); return; }
-        C.marcarVisto(C.ultimaPublicacion(filas));
-        lista.replaceChildren();
-        cargadas = 0;
-        pintar(filas, cuantas);
+        if (Array.isArray(filas) && filas.length) llegadas = filas;
       })
-      .finally(function () { pidiendo = false; });
+      .finally(function () {
+        pidiendo = false;
+        if (!llegadas) return;
+        if (!todas.length) { primera(llegadas); return; }
+        C.marcarVisto(C.ultimaPublicacion(llegadas));
+        todas = llegadas;
+        hayMas = llegadas.length >= cuantas;
+        pintar();
+      });
   });
 }());
