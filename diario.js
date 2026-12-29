@@ -260,15 +260,71 @@
     return a;
   }
 
-  function tarjetaEfemeride(e, videos) {
+  // LAS FOTOS, SIN RODEOS NI COOKIES (29-dic-2026). La base guarda
+  // `Special:FilePath`, que da dos redirecciones antes de la imagen, y en las
+  // tres respuestas Wikimedia deja cookies. La API de Commons dice cuál es la
+  // dirección final (también si el original es más pequeño que 960) y, pedida
+  // en anónimo, el navegador no guarda nada. Se pregunta mientras se buscan
+  // los vídeos, así que no añade espera. Si falla o tarda, la de siempre.
+  var ESPERA_COMMONS_MS = 1500;
+
+  function archivoDeCommons(url) {
+    var m = /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/([^/?#]+)/i.exec(url || '');
+    if (!m) return null;
+    try { return decodeURIComponent(m[1]).replace(/_/g, ' '); } catch (e) { return null; }
+  }
+
+  function fotosDirectas(filas) {
+    var nombres = filas.map(function (f) {
+      return f && f.foto_credito ? archivoDeCommons(f.imagen_url) : null;
+    }).filter(Boolean);
+    if (!nombres.length) return Promise.resolve({});
+    var consulta = fetch('https://commons.wikimedia.org/w/api.php?action=query' +
+      '&prop=imageinfo&iiprop=url&iiurlwidth=960&format=json&formatversion=2&origin=*' +
+      '&titles=' + encodeURIComponent(nombres.map(function (n) { return 'File:' + n; }).join('|')),
+      { credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (d) {
+        var directas = {};
+        ((d.query && d.query.pages) || []).forEach(function (p) {
+          var info = p.imageinfo && p.imageinfo[0];
+          if (info && /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(info.thumburl || '')) {
+            directas[p.title.replace(/^File:/, '')] = info.thumburl;
+          }
+        });
+        return directas;
+      })
+      .catch(function () { return {}; });
+    var tope = new Promise(function (listo) {
+      setTimeout(function () { listo({}); }, ESPERA_COMMONS_MS);
+    });
+    return Promise.race([consulta, tope]);
+  }
+
+  function fotoDiario(fila, alt, directas, primera) {
+    var img = document.createElement('img');
+    img.alt = alt;
+    img.className = 'diario-foto';
+    // La primera se ve nada más entrar: con `lazy` esperaba a la maquetación.
+    if (primera) img.fetchPriority = 'high';
+    else img.loading = 'lazy';
+    var directa = directas && directas[archivoDeCommons(fila.imagen_url)];
+    if (directa) {
+      img.crossOrigin = 'anonymous';
+      img.addEventListener('error', function () {
+        img.removeAttribute('crossorigin');
+        img.src = fila.imagen_url;
+      }, { once: true });
+    }
+    img.src = directa || fila.imagen_url;
+    return img;
+  }
+
+  function tarjetaEfemeride(e, videos, directas) {
     var art = el('article', 'diario-tarjeta');
     if (e.imagen_url && e.foto_credito) {
-      var img = document.createElement('img');
-      img.src = e.imagen_url;
-      img.alt = e.wiki_title || 'Ilustración de la curiosidad de hoy';
-      img.loading = 'lazy';
-      img.className = 'diario-foto';
-      art.appendChild(img);
+      art.appendChild(fotoDiario(e,
+        e.wiki_title || 'Ilustración de la curiosidad de hoy', directas, true));
     }
     art.appendChild(el('p', 'diario-etiqueta', 'La curiosidad de hoy'));
     art.appendChild(el('h3', null, titularEfemeride(e)));
@@ -283,16 +339,11 @@
     return art;
   }
 
-  function tarjetaDestacado(d, videos) {
+  function tarjetaDestacado(d, videos, directas, primera) {
     var art = el('article', 'diario-tarjeta');
     // Sin crédito guardado no se publica la foto. Es la regla de la web.
     if (d.imagen_url && d.foto_credito) {
-      var img = document.createElement('img');
-      img.src = d.imagen_url;
-      img.alt = d.nombre;
-      img.loading = 'lazy';
-      img.className = 'diario-foto';
-      art.appendChild(img);
+      art.appendChild(fotoDiario(d, d.nombre, directas, primera));
     }
     art.appendChild(el('p', 'diario-etiqueta', 'El sitio de hoy'));
     art.appendChild(el('h3', null, d.nombre));
@@ -399,10 +450,12 @@
         destacado ? pedir('place_videos?select=youtube_id,titulo,es_short&activo=eq.true' +
           '&place_name=eq.' + encodeURIComponent(destacado.nombre) +
           '&order=orden.asc&limit=3') : [],
+        fotosDirectas([efemeride, destacado]),
       ]).then(function (vids) {
         return {
           efemeride: efemeride, destacado: destacado,
           videosE: vids[0] || [], videosD: vids[1] || [],
+          directas: vids[2] || {},
         };
       });
     }).catch(function () { return null; });
@@ -495,8 +548,9 @@
       // no tiene ese hueco, se queda donde estaba, encabezando las tarjetas.
       if (frase && !huecoPlan) sec.appendChild(parrafoPlan(frase, false));
       var caja = el('div', 'diario-tarjetas');
-      if (c.efemeride) caja.appendChild(tarjetaEfemeride(c.efemeride, c.videosE || []));
-      if (c.destacado) caja.appendChild(tarjetaDestacado(c.destacado, c.videosD || []));
+      if (c.efemeride) caja.appendChild(tarjetaEfemeride(c.efemeride, c.videosE || [], c.directas));
+      if (c.destacado) caja.appendChild(tarjetaDestacado(
+        c.destacado, c.videosD || [], c.directas, !c.efemeride));
       if (caja.children.length) sec.appendChild(caja);
       if (sec.children.length) hueco.appendChild(sec);
     }

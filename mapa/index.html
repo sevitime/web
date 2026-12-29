@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-Xh4HT7elPmHKtAYsZlkdq2oQEGZOK/eB+WLcGPW7xYg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-IQ3lJp1rhzPGIcF2cXNYyRZh6k24jeZ8WoLx4gwhwWg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0F1C1A" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F2F7F6" media="(prefers-color-scheme: light)">
@@ -54,7 +54,7 @@
 <!-- Sin `defer` a propósito: el script de esta página va en línea y se
      ejecuta antes que los diferidos; necesita `SeviSugerir` ya disponible. -->
 <script src="/sugerir.js?v=49404a54"></script>
-<script defer src="/lugares.js?v=19ee5462"></script>
+<script defer src="/lugares.js?v=de18700f"></script>
 <script defer src="/nav.js?v=847ff9f5"></script>
 <style>
   /* La paleta y la tipografía vienen de /estilo.css, el mismo que usan la
@@ -1040,6 +1040,11 @@ window.addEventListener('DOMContentLoaded', function () {
     zoom: 13,
     minZoom: 8,
     maxBounds: SEVITIME_PROVINCIA_BOUNDS,
+    // Menos trabajo al arrancar: sin fundido de rótulos (eran 300 ms más de
+    // fotogramas por cada tanda) y, en móviles de 3x, a 2x: menos de la mitad
+    // de píxeles y a simple vista no se distingue.
+    fadeDuration: 0,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
   });
   map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
   vigilarTeselas(map);
@@ -1104,6 +1109,7 @@ window.addEventListener('DOMContentLoaded', function () {
   const COLECCION_VACIA = { type: 'FeatureCollection', features: [] };
   let lugaresCargados = null;
   let sitiosVisibles = false;
+  let esperandoMapa = false;
 
   function pintarSitios() {
     const src = map.getSource('sitios');
@@ -1123,9 +1129,19 @@ window.addEventListener('DOMContentLoaded', function () {
 
   function montarCapaSitios() {
     if (!sitiosVisibles || map.getSource('sitios')) return;
-    // Si el estilo aún no está listo (un clic nada más abrir), no se monta
-    // todavía: el `load`/`styledata` siguiente lo hace.
-    if (!map.isStyleLoaded()) return;
+    // Sin la lista todavía no se monta: la capa se quedaba vacía para
+    // siempre si el mapa estaba listo antes que los sitios.
+    if (!lugaresCargados) return;
+    // Con el estilo a medias no se puede montar. `isStyleLoaded()` también es
+    // falso mientras llegan teselas, y entonces ya no hay otro `load` ni
+    // `styledata` que lo reintente: se espera a que el mapa termine.
+    if (!map.isStyleLoaded()) {
+      if (!esperandoMapa) {
+        esperandoMapa = true;
+        map.once('idle', () => { esperandoMapa = false; montarCapaSitios(); });
+      }
+      return;
+    }
     const colorGrupo = prefiereOscuro.matches ? '#26A69A' : '#00796B';
     // Los sitios se agrupan por cercanía: a escala de ciudad eran cientos de
     // puntos solapados e ilegibles. El grupo se abre al acercarte (hasta z14)

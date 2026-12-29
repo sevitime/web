@@ -1099,8 +1099,15 @@ const CATEGORIAS_LUGARES = {
 
   // Lo que de un nombre dice CUÁL es el sitio. Vacío si no identifica nada
   // («Jardines», «Casa Palacio»).
+  // Se recuerda por nombre: `cargar` los calcula antes por tandas.
+  const nucleosHechos = new Map();
   function nucleoDeNombre(nombre) {
-    return nucleo(normalizarNombre(nombre));
+    let n = nucleosHechos.get(nombre);
+    if (n === undefined) {
+      n = nucleo(normalizarNombre(nombre));
+      nucleosHechos.set(nombre, n);
+    }
+    return n;
   }
 
   // Si dos tipos pueden ser el mismo sitio: la misma categoría, o los dos del
@@ -1763,6 +1770,17 @@ const CATEGORIAS_LUGARES = {
     return new Promise((listo) => setTimeout(() => listo(x), 0));
   }
 
+  // Los núcleos de los 8.900 nombres eran la mitad de `juntarDeOsm` y salían
+  // todos de una vez. Aquí se calculan por tandas, soltando el hilo entre una
+  // y otra; `juntarDeOsm` se los encuentra hechos.
+  const TANDA_NUCLEOS = 2000;
+  function prepararNucleos(lugares, desde) {
+    const i = desde || 0;
+    if (i >= lugares.length) return Promise.resolve(lugares);
+    lugares.slice(i, i + TANDA_NUCLEOS).forEach((p) => nucleoDeNombre(p.nombre));
+    return respiro().then(() => prepararNucleos(lugares, i + TANDA_NUCLEOS));
+  }
+
   function cargar() {
     return Promise.all([
       fetch(SNAPSHOT_URL)
@@ -1770,8 +1788,10 @@ const CATEGORIAS_LUGARES = {
         .then(respiro)
         .then((d) => mapaAlDia(d.generada).then((cambios) =>
           aplicarMapaAlDia(d.elements || [], cambios)))
+        .then(respiro)
         .then((elementos) => elementos.map(aLugar).filter(Boolean))
-        .then(respiro),
+        .then(respiro)
+        .then((lugares) => prepararNucleos(lugares)),
       manuales().then((filas) => filas.map(aLugarManual).filter(Boolean)),
       ocultos(),
       clavesConVotos(),

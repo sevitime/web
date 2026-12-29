@@ -69,7 +69,8 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 44px; padding: 0 18px; border-radius: var(--r-sm); cursor: pointer;
   font: inherit; font-size: var(--t-cuerpo); font-weight: 700;
-  color: var(--verde-claro); border: 1px solid transparent;
+  /* Acercado al color del texto: el verde puro sobre su tinte no llega a 4,5:1. */
+  color: color-mix(in srgb, var(--verde-claro) 65%, var(--texto)); border: 1px solid transparent;
   background: color-mix(in srgb, var(--verde-claro) 14%, transparent);
 }
 .boton-tonal.marcado {
