@@ -175,7 +175,9 @@
     if (!nombre) {
       sinNombre = { viene, opcion };
       pintar();
-      $('nombre').focus();
+      $('nombre').focus({ preventScroll: true });
+      // En medio de la pantalla: abajo lo taparía la barra de navegación.
+      $('caja-nombre').scrollIntoView({ block: 'center' });
       return;
     }
     ocupado = true;
