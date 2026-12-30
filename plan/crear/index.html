@@ -25,7 +25,7 @@
 <script defer src="/auth.js?v=afa5a271"></script>
 <script defer src="/normas/aceptar.js?v=8835c7c6"></script>
 <script defer src="/perfil/apodo.js?v=d0badefe"></script>
-<script defer src="/plan/crear/crear.js?v=afa1035a"></script>
+<script defer src="/plan/crear/crear.js?v=e19e5de5"></script>
 <script defer src="/visitas.js?v=41ebde78"></script>
 <style>
   .crear-plan { max-width: 620px; margin: 0 auto; padding: 28px 24px 60px; }
@@ -69,6 +69,13 @@
     border-radius: var(--r-pill); background: transparent; color: var(--apagado);
     cursor: pointer; font-size: 16px;
   }
+  .ideas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .idea {
+    min-height: 44px; padding: 8px 14px; border: 1px solid var(--borde);
+    border-radius: var(--r-pill); background: transparent; color: var(--texto);
+    font: inherit; font-size: var(--t-cuerpo); cursor: pointer;
+  }
+  .idea[aria-pressed="true"] { background: var(--verde-solido); border-color: var(--verde-solido); color: #fff; }
   .amigos-lista { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
   .amigo-opcion {
     display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
@@ -147,8 +154,10 @@
   </div>
 
   <form id="form" hidden>
-    <label for="f-titulo">Qué plan es</label>
-    <input id="f-titulo" type="text" maxlength="60" placeholder="Tapas por Triana" autocomplete="off" required>
+    <h2 id="t-ideas">¿Qué os apetece?</h2>
+    <div class="ideas" id="ideas" role="group" aria-labelledby="t-ideas"></div>
+    <label for="f-titulo">O ponle tú el nombre (opcional)</label>
+    <input id="f-titulo" type="text" maxlength="60" placeholder="Tapas por Triana" autocomplete="off">
 
     <h2>Cuándo</h2>
     <div class="fila-dia">

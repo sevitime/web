@@ -110,6 +110,15 @@
       grupos[clave].push(e);
     }
 
+    // Lo que empieza hoy, por hora; detrás, lo que ya estaba abierto, primero
+    // lo que antes se acaba. Igual que `_hoyPrimero` en la app.
+    const abierto = (e) => enSevilla(e.inicio).getTime() < hoy;
+    const acaba = (e) => new Date(e.fin || e.inicio);
+    grupos.hoy = [
+      ...grupos.hoy.filter((e) => !abierto(e)),
+      ...grupos.hoy.filter(abierto).sort((a, b) => acaba(a) - acaba(b)),
+    ];
+
     const titulos = {
       hoy: 'Ahora y hoy',
       finde: esFinde ? 'Lo que queda del finde' : 'Este finde',

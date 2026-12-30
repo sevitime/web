@@ -79,6 +79,43 @@
     $('f-dia').max = ymd(max);
   }
 
+  // --- Ideas ---------------------------------------------------------------
+
+  // Las mismas que `ideasPlan` en la app: un toque pone el nombre.
+  const IDEAS = [['🍢', 'Tapas'], ['🍺', 'Cervezas'], ['☕', 'Café'],
+    ['🍽️', 'Cena'], ['🚶', 'Paseo'], ['🎵', 'Concierto']];
+
+  function marcarIdea() {
+    const puesta = $('f-titulo').value.trim();
+    for (const b of $('ideas').children) {
+      b.setAttribute('aria-pressed', String(b.dataset.idea === puesta));
+    }
+  }
+
+  function pintarIdeas() {
+    for (const [emoji, nombre] of IDEAS) {
+      const b = el('button', 'idea');
+      b.type = 'button';
+      b.dataset.idea = nombre;
+      const dibujo = el('span', null, emoji + ' ');
+      dibujo.setAttribute('aria-hidden', 'true');
+      b.append(dibujo, document.createTextNode(nombre));
+      b.addEventListener('click', () => {
+        $('f-titulo').value = nombre;
+        marcarIdea();
+      });
+      $('ideas').appendChild(b);
+    }
+    $('f-titulo').addEventListener('input', marcarIdea);
+    marcarIdea();
+  }
+
+  // Sin nombre, el plan se llama como el sitio, igual que en la app.
+  function nombrePorDefecto(sitio) {
+    const letras = [...('Vamos a ' + sitio)];
+    return letras.length <= 60 ? letras.join('') : letras.slice(0, 59).join('') + '…';
+  }
+
   // --- Sitios --------------------------------------------------------------
 
   async function asegurarCatalogo() {
@@ -193,7 +230,10 @@
     try { params = new URLSearchParams(location.search); } catch (_) { return; }
     const clave = params.get('k') || '';
     const titulo = (params.get('titulo') || '').trim();
-    if (titulo && !$('f-titulo').value) $('f-titulo').value = titulo.slice(0, 60);
+    if (titulo && !$('f-titulo').value) {
+      $('f-titulo').value = titulo.slice(0, 60);
+      marcarIdea();
+    }
     const amigosParam = (params.get('amigos') || '').split(',')
       .map((n) => Number(n)).filter((n) => Number.isInteger(n) && n > 0);
     if (amigosParam.length) {
@@ -329,9 +369,8 @@
   $('form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (enviando) return;
-    const titulo = $('f-titulo').value.trim();
-    if (!titulo) { avisar('Ponle un nombre al plan.'); $('f-titulo').focus(); return; }
     if (!sitios.length) { avisar('Añade al menos un sitio.'); $('f-buscar').focus(); return; }
+    const titulo = $('f-titulo').value.trim() || nombrePorDefecto(sitios[0].nombre);
     const dia = $('f-dia').value;
     const hora = $('f-hora').value;
     if (!dia || !hora) { avisar('Elige el día y la hora.'); return; }
@@ -381,6 +420,7 @@
   });
 
   ponerFechaPropuesta();
+  pintarIdeas();
   actualizarBoton();
 
   if (window.SEVI) {

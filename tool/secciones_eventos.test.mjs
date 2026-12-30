@@ -40,6 +40,16 @@ test('el orden de las secciones y lo que va en cada una', () => {
   assert.equal(de(s, 'finde').titulo, 'Este finde');
 });
 
+test('en hoy, primero lo que empieza hoy y luego lo que antes se acaba', () => {
+  const s = secc([
+    ev('luces', d(2026, 10, 27, 17), { fin: d(2027, 1, 6) }),
+    ev('mercado', d(2026, 11, 5, 10), { fin: d(2026, 11, 19) }),
+    ev('concierto', d(2026, 11, 17, 21)),
+    ev('teatro', d(2026, 11, 17, 19)),
+  ]);
+  assert.deepEqual(nombres(de(s, 'hoy')), ['teatro', 'concierto', 'mercado', 'luces']);
+});
+
 test('viernes a las 20:00: lo de esa noche va en hoy, no también en el finde', () => {
   const s = secc([ev('esta noche', d(2026, 11, 20, 22)), ev('sábado', d(2026, 11, 21, 20))],
     { ahora: d(2026, 11, 20, 20) });
