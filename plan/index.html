@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="/estilo.css?v=e1879f87">
 <script defer src="/nav.js?v=847ff9f5"></script>
 <script defer src="/auth.js?v=afa5a271"></script>
-<script defer src="/plan/plan.js?v=dde08868"></script>
+<script defer src="/plan/plan.js?v=b96e42f9"></script>
 <style>
   .plan { max-width: 620px; margin: 0 auto; padding: 32px 24px 60px; }
   .plan h1 {
@@ -82,6 +82,10 @@
     margin: 0 0 14px; font: inherit; font-size: 16px; color: var(--texto);
     background: transparent; border: 1px solid var(--borde); border-radius: 14px;
   }
+  #caja-nombre { margin-top: 18px; }
+  #caja-nombre input { margin-bottom: 6px; }
+  #caja-nombre .cta { width: 100%; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+  .nombre-ayuda { margin: 0 0 12px; color: var(--apagado); font-size: var(--t-etiqueta); }
   .aviso { min-height: 1.5em; margin: 12px 0 0; color: var(--texto); }
 
   .gente { list-style: none; margin: 0; padding: 0; }
@@ -166,11 +170,13 @@
 
     <div id="responder">
       <h2>¿Vas?</h2>
-      <div id="caja-nombre">
-        <label for="nombre">Tu nombre</label>
-        <input id="nombre" type="text" maxlength="30" autocomplete="given-name">
-      </div>
       <div class="vienes" id="vienes"></div>
+      <form id="caja-nombre" class="oculto" novalidate>
+        <label for="nombre">¿Cómo te llamas?</label>
+        <input id="nombre" type="text" maxlength="30" autocomplete="given-name" enterkeyhint="send" aria-describedby="nombre-ayuda">
+        <p id="nombre-ayuda" class="nombre-ayuda">Para que sepan quién eres. Solo lo ve quien tiene el enlace.</p>
+        <button class="cta" type="submit">Enviar</button>
+      </form>
       <p class="aviso" id="aviso" role="status"></p>
     </div>
 

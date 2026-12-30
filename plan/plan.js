@@ -59,6 +59,9 @@
   const CLAVE = 'sevi-plan-' + id;
   let plan = null;
   let ocupado = false;
+  // Lo que ha tocado quien aún no ha dicho cómo se llama. Se manda al poner el
+  // nombre: antes salía un error y había que volver a tocar «Voy».
+  let sinNombre = null;
   let usuario = null;
   let ultimoUsuario = null;
   let amigos = null;
@@ -165,8 +168,13 @@
     if (ocupado) return;
     const yo = plan.gente.find((g) => g.soy_yo);
     const nombre = yo ? yo.nombre : $('nombre').value.trim();
+    const antes = yo || sinNombre || {};
+    // Votar un sitio sin haber contestado es decir que vas.
+    const viene = cambio.viene || antes.viene || 'si';
+    const opcion = cambio.opcion || antes.opcion || null;
     if (!nombre) {
-      $('aviso').textContent = 'Escribe tu nombre para que sepan quién eres.';
+      sinNombre = { viene, opcion };
+      pintar();
       $('nombre').focus();
       return;
     }
@@ -176,9 +184,8 @@
       const t = await rpc('fn_responder_plan', {
         p_id: id,
         p_nombre: nombre,
-        // Votar un sitio sin haber contestado es decir que vas.
-        p_viene: cambio.viene || (yo ? yo.viene : 'si'),
-        p_opcion: cambio.opcion || (yo ? yo.opcion : null),
+        p_viene: viene,
+        p_opcion: opcion,
         p_token: token(),
       });
       if (!usuario) guardarToken(t);
@@ -329,6 +336,7 @@
     const cuando = new Date(plan.cuando);
     const abierto = !plan.cancelado && Date.now() < cuando.getTime() + 6 * 3600000;
     const yo = plan.gente.find((g) => g.soy_yo);
+    const mia = yo || sinNombre || {};
     const elegida = plan.opciones.find((o) => o.orden === plan.elegida);
 
     document.title = plan.titulo + ' — SeviTime';
@@ -365,7 +373,7 @@
         b.type = 'button';
         b.dataset.foco = 'o' + o.orden;
         b.disabled = !abierto;
-        b.setAttribute('aria-pressed', String(!!yo && yo.opcion === o.orden));
+        b.setAttribute('aria-pressed', String(mia.opcion === o.orden));
         b.append(el('span', null, o.nombre),
           el('span', 'votos', o.votos === 1 ? '1 voto' : o.votos + ' votos'));
         b.addEventListener('click', () => responder({ opcion: o.orden }));
@@ -383,7 +391,7 @@
     }
 
     $('responder').classList.toggle('oculto', !abierto);
-    $('caja-nombre').classList.toggle('oculto', !!yo);
+    $('caja-nombre').classList.toggle('oculto', !!yo || !sinNombre);
     const vienes = $('vienes');
     vienes.textContent = '';
     VIENE.forEach(([clave, texto]) => {
@@ -391,7 +399,7 @@
       b.type = 'button';
       b.dataset.foco = clave;
       b.disabled = !abierto;
-      b.setAttribute('aria-pressed', String(!!yo && yo.viene === clave));
+      b.setAttribute('aria-pressed', String(mia.viene === clave));
       b.addEventListener('click', () => responder({ viene: clave }));
       vienes.appendChild(b);
     });
@@ -441,6 +449,11 @@
     return;
   }
 
+  $('caja-nombre').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (!$('nombre').value.trim()) { $('nombre').focus(); return; }
+    responder({});
+  });
   $('compartir').addEventListener('click', compartirPlan);
   $('cancelar-plan').addEventListener('click', cancelarPlan);
 
