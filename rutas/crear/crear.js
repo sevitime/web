@@ -8,6 +8,11 @@
   'use strict';
 
   const { SEVILLA, colorFor, emojiFor, labelFor, textoSobre, normalizar, metros, claveDe, cargar } = window.sevitimeLugares;
+  // Las categorías salen de los filtros de lugares.js, que genera la app.
+  const FAMILIAS = window.sevitimeLugares.FILTROS_EXPLORAR
+    .filter((f) => ['hosteleria', 'parques', 'cultura', 'iglesias'].includes(f.id));
+  const categoriaDe = (tipo) => (FAMILIAS.find((f) => f.tipos.includes(tipo)) || {}).id;
+  const propuestas = window.sevitimePropuestas;
 
   // Los iconos de una ruta, en el mismo orden y con las mismas claves que
   // lib/data/iconos_ruta.dart. Añadir uno allí es añadirlo aquí.
@@ -26,7 +31,10 @@
     { id: 'noche', nombre: 'De noche', emoji: '🌙' },
   ];
 
-  const estado = { icono: 'monumento', paradas: [] };
+  // `icono` y `minutos` son null mientras no se elijan: se usa lo que propone
+  // `propuestas.js` por las paradas que haya, como en la app.
+  const estado = { icono: null, minutos: null, paradas: [] };
+  let guardados = [];
   let catalogo = null; // snapshot de sitios, se carga al primer uso
   let cargandoCatalogo = false;
   let marcadores = [];
@@ -98,8 +106,7 @@
     if (estado.paradas.length) {
       const b = new maplibregl.LngLatBounds();
       estado.paradas.forEach((p) => b.extend([p.lon, p.lat]));
-      const ajustar = () => map.fitBounds(b, { padding: 70, maxZoom: 16, duration: 400 });
-      if (map.loaded()) ajustar(); else map.once('load', ajustar);
+      map.fitBounds(b, { padding: 70, maxZoom: 16, duration: 400 });
     }
   }
 
@@ -108,20 +115,93 @@
   ICONOS.forEach((ic) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip' + (ic.id === estado.icono ? ' seleccionado' : '');
+    b.className = 'chip';
     b.dataset.icono = ic.id;
     b.textContent = ic.emoji + ' ' + ic.nombre;
     b.addEventListener('click', () => {
       estado.icono = ic.id;
-      iconosCaja.querySelectorAll('.chip').forEach((c) => c.classList.toggle('seleccionado', c.dataset.icono === ic.id));
+      pintarPropuestas();
     });
     iconosCaja.appendChild(b);
   });
+  $('f-minutos').addEventListener('input', () => {
+    estado.minutos = parseInt($('f-minutos').value, 10) || null;
+  });
+
+  // --- Lo propuesto ---
+  const iconoFinal = () => estado.icono || propuestas.icono(estado.paradas, categoriaDe);
+  const minutosFinal = () => estado.minutos || propuestas.minutos(estado.paradas);
+
+  /// El resto del formulario, con algún sitio ya puesto. Nombre y descripción
+  /// se proponen como pista: si no se escribe nada, es lo que se envía.
+  function pintarPropuestas() {
+    const hay = estado.paradas.length > 0;
+    $('lo-demas').hidden = !hay;
+    $('btn-enviar').disabled = !hay;
+    if (!hay) return;
+    $('f-nombre').placeholder = propuestas.nombre(estado.paradas);
+    $('f-desc').placeholder = propuestas.descripcion(estado.paradas);
+    if (document.activeElement !== $('f-minutos')) $('f-minutos').value = minutosFinal();
+    const elegido = iconoFinal();
+    iconosCaja.querySelectorAll('.chip').forEach((c) => {
+      c.classList.toggle('seleccionado', c.dataset.icono === elegido);
+      c.setAttribute('aria-pressed', c.dataset.icono === elegido ? 'true' : 'false');
+    });
+  }
+
+  // --- Tus guardados, a un toque ---
+  // Las mismas tablas que lee la app; primero los favoritos.
+  async function cargarGuardados() {
+    const uid = usuario.id;
+    const pedir = (tabla) => sb.from(tabla).select('place_key, place_json')
+      .eq('device_id', uid).order('updated_at', { ascending: false }).limit(50);
+    try {
+      const [fav, pend] = await Promise.all([pedir('user_favorites'), pedir('user_pendientes')]);
+      if (!usuario || usuario.id !== uid) return;
+      const vistos = new Set();
+      guardados = [].concat(fav.data || [], pend.data || [])
+        .map((f) => ({ clave: f.place_key, s: f.place_json || {} }))
+        .filter(({ clave, s }) => s.name && Number.isFinite(s.lat) && Number.isFinite(s.lon) &&
+          enProvincia(s) && !vistos.has(clave) && vistos.add(clave))
+        .map(({ s }) => ({ nombre: s.name, lat: s.lat, lon: s.lon, tipo: s.tipo }));
+      pintarGuardados();
+    } catch (e) { /* sin guardados se busca, como siempre */ }
+  }
+
+  // El marco del mapa de la provincia: el servidor comprueba el contorno.
+  function enProvincia(s) {
+    const [[oeste, sur], [este, norte]] = SEVITIME_PROVINCIA_BOUNDS;
+    return s.lon >= oeste && s.lon <= este && s.lat >= sur && s.lat <= norte;
+  }
+
+  function pintarGuardados() {
+    const ya = new Set(estado.paradas.map((p) => p.place_key));
+    const libres = guardados.filter((p) => !ya.has(claveDe(p.lat, p.lon))).slice(0, 6);
+    $('guardados').hidden = !libres.length || estado.paradas.length >= 12 || !!inputBuscar.value;
+    const caja = $('guardados-chips');
+    caja.textContent = '';
+    libres.forEach((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = emojiFor(p.tipo) + ' ' + p.nombre;
+      b.addEventListener('click', () => ponerSitio(p));
+      caja.appendChild(b);
+    });
+  }
+
+  function ponerSitio(p) {
+    agregarParada({
+      nombre: p.nombre, lat: p.lat, lon: p.lon, tipo: p.tipo,
+      place_key: claveDe(p.lat, p.lon), nota: '',
+    });
+  }
 
   // --- Buscador de sitios ---
   const inputBuscar = $('f-buscar');
   inputBuscar.addEventListener('input', async () => {
     const q = normalizar(inputBuscar.value);
+    pintarGuardados();
     if (q.length < 2) { resultados.textContent = ''; return; }
     if (!catalogo && !cargandoCatalogo) await asegurarCatalogo();
     if (!catalogo) return;
@@ -174,11 +254,8 @@
       texto.append(nombre, meta);
       b.append(punto, texto);
       b.addEventListener('click', () => {
-        agregarParada({
-          nombre: p.nombre, lat: p.lat, lon: p.lon, tipo: p.tipo,
-          place_key: claveDe(p.lat, p.lon), nota: '',
-        });
         inputBuscar.value = '';
+        ponerSitio(p);
         resultados.textContent = '';
         inputBuscar.focus();
       });
@@ -196,6 +273,8 @@
   }
 
   function pintarParadas() {
+    pintarPropuestas();
+    pintarGuardados();
     paradasUl.textContent = '';
     estado.paradas.forEach((p, i) => {
       const li = document.createElement('li');
@@ -241,7 +320,7 @@
         ? 'Cuenta por qué merece la pena (obligatorio)'
         : 'Nota para esta parada (opcional)';
       nota.value = p.nota || '';
-      nota.addEventListener('input', () => { p.nota = nota.value; });
+      nota.addEventListener('input', () => { p.nota = nota.value; pintarPropuestas(); });
       li.appendChild(nota);
 
       paradasUl.appendChild(li);
@@ -277,7 +356,9 @@
       avisoLogin.hidden = true;
       misCaja.hidden = false;
       cargarMisRutas();
+      cargarGuardados();
     } else {
+      guardados = [];
       form.hidden = true;
       misCaja.hidden = true;
       avisoLogin.hidden = false;
@@ -338,9 +419,9 @@
     errorEl.style.display = 'none';
     okEl.style.display = 'none';
 
-    const nombre = $('f-nombre').value.trim();
-    const descripcion = $('f-desc').value.trim();
-    const minutos = parseInt($('f-minutos').value, 10);
+    const nombre = $('f-nombre').value.trim() || propuestas.nombre(estado.paradas);
+    const descripcion = $('f-desc').value.trim() || propuestas.descripcion(estado.paradas);
+    const minutos = minutosFinal();
 
     const fallo = validar(nombre, descripcion, minutos);
     if (fallo) { mostrarError(errorEl, fallo); return; }
@@ -356,7 +437,7 @@
       const { error } = await sb.rpc('fn_crear_ruta', {
         p_nombre: nombre,
         p_descripcion: descripcion,
-        p_icono: estado.icono,
+        p_icono: iconoFinal(),
         p_minutos: minutos,
         p_paradas: paradas,
       });
@@ -365,8 +446,8 @@
       okEl.style.display = 'block';
       form.reset();
       estado.paradas = [];
-      estado.icono = 'monumento';
-      iconosCaja.querySelectorAll('.chip').forEach((c) => c.classList.toggle('seleccionado', c.dataset.icono === 'monumento'));
+      estado.icono = null;
+      estado.minutos = null;
       pintarParadas();
       pintarMapa();
       cargarMisRutas();
@@ -374,19 +455,19 @@
       // que está aquí abajo, y no la lista pública donde todavía no sale.
       misCaja.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } finally {
-      boton.disabled = false;
+      boton.disabled = !estado.paradas.length;
       boton.textContent = 'Enviar a revisión';
     }
   });
 
   function validar(nombre, descripcion, minutos) {
+    if (estado.paradas.length < 1) return 'Añade al menos un sitio.';
     if (nombre.length < 3 || nombre.length > 60) return 'El nombre debe tener entre 3 y 60 caracteres.';
     if (descripcion.length < 10 || descripcion.length > 200) return 'La descripción debe tener entre 10 y 200 caracteres.';
     if (!(minutos >= 10 && minutos <= 600)) return 'La duración debe estar entre 10 y 600 minutos.';
-    if (estado.paradas.length < 1) return 'Añade al menos una parada.';
     if (estado.paradas.length > 12) return 'Una ruta lleva como mucho 12 paradas.';
-    if (estado.paradas.length === 1 && !(estado.paradas[0].nota || '').trim()) {
-      return 'Con una sola parada hay que contar por qué merece la pena.';
+    if (estado.paradas.length === 1 && (estado.paradas[0].nota || '').trim().length < 10) {
+      return 'Con un solo sitio hay que contar por qué merece la pena, con 10 letras o más.';
     }
     return null;
   }
@@ -404,6 +485,7 @@
   }
 
   // --- Arranque ---
+  pintarPropuestas();
   window.SEVI = window.SEVI || { sb: null, onAuth: [] };
   sb = window.SEVI.sb;
   $('btn-login').addEventListener('click', () => {

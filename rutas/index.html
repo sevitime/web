@@ -50,7 +50,9 @@
   html, body { height: 100%; }
   body { display: flex; flex-direction: column; }
   .top-nav { flex: 0 0 auto; }
-  .rutas { flex: 1; min-height: 0; display: flex; }
+  /* Con el id: `main#contenido` de estilo.css le ganaba a la clase y el mapa
+     acababa debajo de todo, sin altura (del 27 al 30-dic-2026). */
+  main#contenido.rutas { flex: 1; min-height: 0; display: flex; }
 
   .panel-lateral {
     flex: 0 0 420px; width: 420px;
@@ -137,13 +139,26 @@
     color: var(--verde-claro); cursor: pointer; text-decoration: underline;
   }
 
+  .ruta-empezar {
+    flex: 1 0 100%; display: flex; align-items: center; justify-content: center;
+    min-height: 48px; border: none; border-radius: var(--r-sm);
+    background: var(--verde-solido); color: #fff; font: inherit;
+    font-size: var(--t-cuerpo); font-weight: 700; text-decoration: none; cursor: pointer;
+  }
+  .ruta-empezar:focus-visible, .parada-llegar:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+
   .paradas { border-top: 1px solid var(--borde); }
   .parada {
     display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left;
-    padding: 10px 12px; border: none; border-bottom: 1px solid var(--borde);
+    padding: 10px 12px; border: none;
     background: transparent; cursor: pointer; font-family: inherit; color: var(--texto);
   }
-  .parada:last-child { border-bottom: none; }
+  .parada-llegar {
+    display: block; padding: 8px 12px 12px 44px; border-bottom: 1px solid var(--borde);
+    font-size: var(--t-etiqueta); font-weight: 600; color: var(--verde-claro); text-decoration: none;
+  }
+  .parada-llegar:last-child { border-bottom: none; }
+  .parada-llegar:hover { text-decoration: underline; }
   .parada:hover { background: var(--superficie-alta); }
   .parada:focus-visible { outline: 2px solid var(--verde-claro); outline-offset: -2px; }
   .parada-num {
@@ -155,7 +170,7 @@
   .parada-nombre { display: block; font-size: var(--t-cuerpo); font-weight: 600; }
   .parada-meta { display: block; font-size: var(--t-etiqueta); color: var(--tenue); margin-top: 1px; }
   /* Sellos del Pasaporte en la ruta (14-nov-2026), como en la app. */
-  .paradas-sellos { margin: 0 0 8px; font-size: var(--t-etiqueta); font-weight: 600; color: var(--verde-claro); }
+  .paradas-sellos { margin: 0; padding: 10px 12px 4px; font-size: var(--t-etiqueta); font-weight: 600; color: var(--verde-claro); }
   .parada-sello { display: block; font-size: var(--t-etiqueta); font-weight: 600; color: var(--verde-claro); margin-top: 2px; }
   .parada-sello.hecho { color: var(--apagado); }
   .parada-nota { display: block; font-size: var(--t-cuerpo); color: var(--apagado); margin-top: 4px; font-style: italic; }
@@ -172,6 +187,61 @@
     backdrop-filter: blur(8px);
   }
 
+  /* El paseo (rutas/paseo.js): ocupa el sitio de la lista, con el mismo mapa. */
+  #paseo { display: none; }
+  .paseando #paseo { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .paseando .intro, .paseando .chips, .paseando .resumen, .paseando .lista { display: none; }
+  .paseo-cab { display: flex; align-items: center; gap: 4px; padding: 6px 16px 6px 6px; }
+  .paseo-salir {
+    width: 44px; height: 44px; flex: 0 0 auto; border: none; background: none;
+    color: var(--texto); font: inherit; font-size: 18px; cursor: pointer; border-radius: var(--r-sm);
+  }
+  .paseo-ruta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-cuerpo); font-weight: 600; color: var(--apagado); }
+  .paseo-barra { height: 4px; flex: 0 0 auto; background: var(--borde); }
+  .paseo-barra span { display: block; height: 100%; background: var(--verde-solido); }
+  .paseo-cuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; }
+  .paseo-cuerpo p { margin: 0; }
+  .paseo-cual { font-size: var(--t-etiqueta); font-weight: 600; color: var(--apagado); }
+  .paseo-titulo { margin: 2px 0 4px; font-size: var(--t-seccion); font-weight: 800; color: var(--texto); outline: none; }
+  .paseo-donde { min-height: 1.4em; font-size: var(--t-cuerpo); font-weight: 600; color: var(--verde-claro); }
+  .paseo-donde.tenue { font-weight: 400; color: var(--apagado); }
+  .paseo-cuerpo .paseo-nota {
+    margin-top: 12px; padding: 12px; border-left: 3px solid var(--verde-claro);
+    border-radius: var(--r-sm); background: var(--superficie-alta);
+    font-size: var(--t-cuerpo); color: var(--texto);
+  }
+  .paseo-sello { margin-top: 12px; }
+  .paseo-sello:empty { display: none; }
+  .paseo-sellar {
+    width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--verde-claro);
+    border-radius: var(--r-sm); background: transparent; color: var(--verde-claro);
+    font: inherit; font-size: var(--t-cuerpo); font-weight: 600; cursor: pointer;
+  }
+  .paseo-foto { display: block; width: 100%; max-height: 240px; margin-top: 12px; object-fit: cover; border-radius: var(--r-lg); }
+  .paseo-ficha { display: inline-block; padding: 12px 0; font-size: var(--t-cuerpo); font-weight: 600; color: var(--verde-claro); }
+  .paseo-pie { flex: 0 0 auto; padding: 12px 16px 6px; border-top: 1px solid var(--borde); background: var(--superficie); }
+  .paseo-principal {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
+    border: none; border-radius: var(--r-sm); background: var(--verde-solido); color: #fff;
+    font: inherit; font-size: var(--t-cuerpo); font-weight: 700; text-decoration: none; cursor: pointer;
+  }
+  .paseo-fila { display: flex; justify-content: space-between; }
+  .paseo-fila > :only-child { margin: 0 auto; }
+  .paseo-otra {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: none;
+    background: none; color: var(--verde-claro); font: inherit; font-size: var(--t-cuerpo);
+    font-weight: 600; text-decoration: none; cursor: pointer;
+  }
+  .paseo-otra.tenue { color: var(--apagado); }
+  .paseo-principal:focus-visible, .paseo-otra:focus-visible, .paseo-sellar:focus-visible, .paseo-salir:focus-visible, .paseo-estrellas button:focus-visible {
+    outline: 3px solid var(--verde-claro); outline-offset: 2px;
+  }
+  .paseo-final { text-align: center; font-size: var(--t-cuerpo); color: var(--apagado); }
+  .paseo-final .paseo-sellar { margin-top: 16px; }
+  .paseo-estrellas { display: flex; justify-content: center; margin-top: 12px; }
+  .paseo-estrellas button { width: 48px; height: 48px; border: none; background: none; color: var(--dorado); font-size: 32px; line-height: 1; cursor: pointer; }
+  .paseo-yo { width: 18px; height: 18px; border-radius: 50%; background: #1A73E8; border: 3px solid #fff; box-shadow: var(--sombra-1); }
+
   .maplibregl-popup-content { background: var(--superficie) !important; border: 1px solid var(--borde); border-radius: var(--r-sm); }
   .maplibregl-popup-tip { border-top-color: var(--superficie) !important; border-bottom-color: var(--superficie) !important; }
   .popup { font-family: 'Inter', sans-serif; }
@@ -183,10 +253,18 @@
 
   @media (max-width: 899px) {
     body { display: block; }
-    .rutas { flex-direction: column; height: auto; }
+    main#contenido.rutas { flex-direction: column; height: auto; }
     .mapa-caja { order: -1; flex: none; height: 48dvh; position: sticky; top: 0; z-index: 3; }
     .panel-lateral { flex: none; width: auto; border-right: none; border-top: 1px solid var(--borde); }
     .lista { overflow: visible; }
+    .paseando .mapa-caja { height: 32dvh; }
+    .paseo-cuerpo { overflow: visible; }
+    /* Por encima de la barra de abajo. */
+    .paseo-pie { position: sticky; bottom: calc(var(--alto-barra, 0px) + env(safe-area-inset-bottom, 0px)); }
+    /* La franja del título deja su sitio a la parada. */
+    body:has(.paseando) .cabecera-app { display: none; }
+    /* El mapa se queda fijo arriba: la ruta abierta empieza debajo. */
+    .ruta { scroll-margin-top: calc(48dvh + 8px); }
   }
 </style>
 </head>
@@ -252,6 +330,7 @@
       <li class="hueso" aria-hidden="true"></li>
       <li class="hueso" aria-hidden="true"></li>
     </ul>
+    <section id="paseo" aria-label="Paseo"></section>
   </aside>
   <div class="mapa-caja">
     <div id="mapa-resumen" class="mapa-resumen" aria-live="polite">Elige una ruta</div>
@@ -262,7 +341,9 @@
 <script defer src="/pasaporte/sellos.js?v=7614df0c"></script>
 <script defer src="/rutas/sellos-ruta.js?v=8b89331c"></script>
 <script defer src="/rutas/km.js?v=e0736005"></script>
-<script defer src="/rutas/rutas.js?v=c810c3ce"></script>
+<script defer src="/rutas/paseo-logica.js?v=5f2e40a1"></script>
+<script defer src="/rutas/paseo.js?v=78dd29b3"></script>
+<script defer src="/rutas/rutas.js?v=f59edce8"></script>
 <script defer src="/visitas.js?v=41ebde78"></script>
 </body>
 </html>

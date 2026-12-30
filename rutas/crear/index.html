@@ -28,12 +28,16 @@
 <script defer src="/lugares.js?v=8966a9ae"></script>
 <script defer src="/libs/supabase.min.js"></script>
 <script defer src="/auth.js?v=afa5a271"></script>
-<script defer src="/rutas/crear/crear.js?v=6094b908"></script>
+<script defer src="/rutas/km.js?v=e0736005"></script>
+<script defer src="/rutas/crear/propuestas.js?v=4f2e213d"></script>
+<script defer src="/rutas/crear/crear.js?v=fab224c6"></script>
 <style>
   html, body { height: 100%; }
   body { display: flex; flex-direction: column; }
   .top-nav { flex: 0 0 auto; }
-  .crear { flex: 1; min-height: 0; display: flex; }
+  /* Con el id: `main#contenido` de estilo.css le ganaba a la clase y el mapa
+     acababa debajo de todo, sin altura (del 27 al 30-dic-2026). */
+  main#contenido.crear { flex: 1; min-height: 0; display: flex; }
 
   .panel-lateral {
     flex: 0 0 460px; width: 460px;
@@ -49,7 +53,7 @@
   .volver:hover { text-decoration: underline; }
 
   .campo { margin-top: 14px; }
-  .campo label { display: block; font-size: var(--t-etiqueta); color: var(--apagado); margin-bottom: 4px; font-weight: 600; }
+  .campo label, .etiqueta { display: block; font-size: var(--t-etiqueta); color: var(--apagado); margin-bottom: 4px; font-weight: 600; }
   .campo input, .campo textarea {
     width: 100%; padding: 9px 10px; border: 1px solid var(--borde); border-radius: var(--r-sm);
     background: var(--superficie); color: var(--texto); font-family: inherit; font-size: var(--t-cuerpo);
@@ -57,6 +61,9 @@
   .campo input:focus-visible, .campo textarea:focus-visible { outline: 2px solid var(--verde-claro); outline-offset: 1px; }
   .campo textarea { resize: vertical; min-height: 64px; }
   .ayuda { font-size: var(--t-etiqueta); color: var(--tenue); margin-top: 4px; }
+
+  .ya-relleno { margin: 24px 0 0; font-size: var(--t-cuerpo); color: var(--apagado); }
+  #lo-demas[hidden], #guardados[hidden] { display: none; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
@@ -160,7 +167,7 @@
 
   @media (max-width: 899px) {
     body { display: block; }
-    .crear { flex-direction: column; height: auto; }
+    main#contenido.crear { flex-direction: column; height: auto; }
     .mapa-caja { order: -1; flex: none; height: 34dvh; position: sticky; top: 0; z-index: 3; }
     .panel-lateral { width: auto; border-right: none; }
     .scroll { overflow: visible; }
@@ -200,7 +207,7 @@
     <div class="scroll">
       <div class="intro">
         <h1>Crear una ruta</h1>
-        <p>Elige las paradas, ordénalas y cuéntanos qué tiene cada una. Se revisa antes de publicarse.</p>
+        <p>Elige los sitios y ordénalos. Se revisa antes de publicarse.</p>
         <a class="volver" href="/rutas/">← Ver las rutas publicadas</a>
       </div>
 
@@ -213,35 +220,42 @@
       </div>
 
       <form id="form" hidden>
-        <div class="campo">
-          <label for="f-nombre">Nombre de la ruta</label>
-          <input id="f-nombre" type="text" maxlength="60" placeholder="Ej. Sevilla monumental" autocomplete="off">
+        <h2 class="seccion">¿Qué sitios enseñarías?</h2>
+        <ul id="paradas" class="paradas"></ul>
+        <div id="guardados" class="campo" hidden>
+          <span class="etiqueta">De los que tienes guardados</span>
+          <div id="guardados-chips" class="chips"></div>
         </div>
-        <div class="campo">
-          <label for="f-desc">Descripción</label>
-          <textarea id="f-desc" maxlength="200" placeholder="En una frase: qué se recorre y para quién es."></textarea>
-          <div class="ayuda">Entre 10 y 200 caracteres.</div>
-        </div>
-        <div class="campo">
-          <label>Icono</label>
-          <div id="f-iconos" class="chips" role="group" aria-label="Icono de la ruta"></div>
-        </div>
-        <div class="campo">
-          <label for="f-minutos">Duración aproximada (minutos)</label>
-          <input id="f-minutos" type="number" min="10" max="600" step="5" value="90">
-          <div class="ayuda">A pie y con las paradas hechas sin prisa.</div>
-        </div>
-
-        <h2 class="seccion">Paradas</h2>
         <div class="campo">
           <label for="f-buscar">Añadir un sitio</label>
           <div class="buscador-caja">
             <input id="f-buscar" type="search" placeholder="Busca un bar, un monumento, un parque…" autocomplete="off">
           </div>
           <ul id="resultados" class="resultados"></ul>
-          <div class="ayuda">De 1 a 12 paradas. Con una sola es una recomendación de ese sitio.</div>
+          <div class="ayuda">Con uno es una recomendación; con varios, una ruta. Hasta 12.</div>
         </div>
-        <ul id="paradas" class="paradas"></ul>
+
+        <!-- Sale con el primer sitio puesto, ya propuesto (propuestas.js). -->
+        <div id="lo-demas" hidden>
+          <p class="ya-relleno">Lo demás ya va relleno: cámbialo solo si quieres.</p>
+        <div class="campo">
+          <label for="f-nombre">Nombre de la ruta</label>
+          <input id="f-nombre" type="text" maxlength="60" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="f-desc">Descripción</label>
+          <textarea id="f-desc" maxlength="200"></textarea>
+        </div>
+        <div class="campo">
+          <span class="etiqueta">Icono</span>
+          <div id="f-iconos" class="chips" role="group" aria-label="Icono de la ruta"></div>
+        </div>
+        <div class="campo">
+          <label for="f-minutos">Duración aproximada (minutos)</label>
+          <input id="f-minutos" type="number" min="10" max="600" step="5">
+          <div class="ayuda">A pie y con las paradas hechas sin prisa.</div>
+        </div>
+        </div>
 
         <div class="enviar-caja">
           <button type="submit" class="btn-principal" id="btn-enviar">Enviar a revisión</button>

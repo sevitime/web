@@ -36,6 +36,8 @@
 
   // Los kilómetros, en rutas/km.js (se prueban sin el DOM).
   const { kmDeRuta, textoKm } = window.sevitimeRutasKm;
+  // La entrada de cada sitio y los enlaces a Google Maps.
+  const { puerta, urlLlegar, urlRecorrido } = window.sevitimePaseoLogica;
 
   const FILTROS = [
     { id: 'todas', etiqueta: 'Todas', emoji: '🧭' },
@@ -51,6 +53,10 @@
   let marcadores = [];
   // Sellos del Pasaporte que ya tiene quien mira (`stamp_id` → fecha).
   let misSellos = {};
+  // El paseo en marcha (rutas/paseo.js), su parada y dónde está quien anda.
+  let paseo = null;
+  let paradaPaseo = null;
+  let marcaYo = null;
 
   // --- Una ruta, su enlace ---
   //
@@ -176,7 +182,7 @@
     if (!map) return;
     const src = map.getSource('ruta-sel');
     if (!src) return;
-    const coords = r.paradas.map((p) => [p.lon, p.lat]);
+    const coords = r.paradas.map((p) => [puerta(p).lon, puerta(p).lat]);
     src.setData({
       type: 'FeatureCollection',
       features: coords.length > 1
@@ -200,9 +206,12 @@
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
         abrirPopupParada(p, i);
-        if (map) map.flyTo({ center: [p.lon, p.lat], zoom: 16 });
+        if (map) map.flyTo({ center: [puerta(p).lon, puerta(p).lat], zoom: 16 });
       });
-      marcadores.push(new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(map));
+      // En un paseo, las que no tocan, apagadas. Por la opción: MapLibre pisa
+      // la opacidad del elemento.
+      const opacity = paradaPaseo == null || paradaPaseo === i ? '1' : '.5';
+      marcadores.push(new maplibregl.Marker({ element: el, opacity }).setLngLat([puerta(p).lon, puerta(p).lat]).addTo(map));
     });
   }
 
@@ -224,13 +233,13 @@
       el.appendChild(nota);
     }
     const g = document.createElement('a');
-    g.href = 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lon;
+    g.href = urlLlegar(p);
     g.target = '_blank';
     g.rel = 'noopener';
     g.textContent = 'Cómo llegar';
     el.appendChild(g);
     new maplibregl.Popup({ offset: 16, closeButton: true, maxWidth: '260px' })
-      .setLngLat([p.lon, p.lat])
+      .setLngLat([puerta(p).lon, puerta(p).lat])
       .setDOMContent(el)
       .addTo(map);
   }
@@ -238,11 +247,16 @@
   function encuadrar(r) {
     if (!map || !r.paradas.length) return;
     const b = new maplibregl.LngLatBounds();
-    r.paradas.forEach((p) => b.extend([p.lon, p.lat]));
+    // En un paseo, la parada a la que se va y la anterior; al salir, la
+    // primera y la siguiente.
+    const n = paradaPaseo;
+    const cuales = n == null ? r.paradas
+      : n === 0 ? r.paradas.slice(0, 2) : r.paradas.slice(n - 1, n + 1);
+    cuales.forEach((p) => b.extend([puerta(p).lon, puerta(p).lat]));
     if (b.isEmpty()) return;
-    const ajustar = () => map.fitBounds(b, { padding: 70, maxZoom: 16, duration: 500 });
-    if (map.loaded()) ajustar();
-    else map.once('load', ajustar);
+    // Sin esperar a `load`: solo salta una vez, y con teselas a medio bajar
+    // `loaded()` dice que no y el mapa se quedaba donde estaba.
+    map.fitBounds(b, { padding: 60, maxZoom: 16, duration: 500 });
   }
 
   // --- Lista ---
@@ -362,11 +376,88 @@
     return li;
   }
 
+  // --- El paseo ---
+  function empezarPaseo(r) {
+    const main = document.getElementById('contenido');
+    main.classList.add('paseando');
+    if (map) map.resize();
+    paseo = window.SeviPaseo.empezar(r, {
+      caja: document.getElementById('paseo'),
+      usuario: () => usuario,
+      misSellos: () => misSellos,
+      sb,
+      entrar: () => entrarDesde(r),
+      enfocar(i) {
+        paradaPaseo = i;
+        mapaResumen.textContent = (i + 1) + '. ' + r.paradas[i].nombre;
+        pintarMarcadores(r);
+        encuadrar(r);
+      },
+      ponerYo(yo) {
+        if (!yo || !map) {
+          if (marcaYo) marcaYo.remove();
+          marcaYo = null;
+          return;
+        }
+        if (!marcaYo) {
+          const punto = document.createElement('div');
+          punto.className = 'paseo-yo';
+          marcaYo = new maplibregl.Marker({ element: punto }).setLngLat([yo.lon, yo.lat]).addTo(map);
+        } else marcaYo.setLngLat([yo.lon, yo.lat]);
+      },
+      alSalir() {
+        paseo = null;
+        paradaPaseo = null;
+        if (marcaYo) marcaYo.remove();
+        marcaYo = null;
+        main.classList.remove('paseando');
+        mapaResumen.textContent = r.nombre;
+        if (map) map.resize();
+        pintarMarcadores(r);
+        encuadrar(r);
+        pintarLista();
+        const tarjeta = lista.querySelector('.ruta.activa');
+        if (tarjeta) tarjeta.scrollIntoView({ block: 'start' });
+      },
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /// El acceso vuelve a `/rutas/` a secas: se apunta la ruta para reabrirla a
+  /// la vuelta.
+  function entrarDesde(r) {
+    try { sessionStorage.setItem(RECORDAR, String(r.id)); } catch (e) { /* sin almacenamiento */ }
+    const delNav = document.querySelector('.auth-entrar');
+    if (delNav) delNav.click();
+  }
+
+  function enlaceFuera(clase, texto, href) {
+    const a = document.createElement('a');
+    a.className = clase;
+    a.textContent = texto;
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return a;
+  }
+
   /// Lo que se puede hacer con la ruta abierta: decir que te ha servido,
   /// compartirla, abrirla en la app y ver quién la hizo.
   function accionesDe(r) {
     const caja = document.createElement('div');
     caja.className = 'ruta-acciones';
+
+    // Como en la app: con varias paradas, el paseo; con una, cómo llegar.
+    if (r.paradas.length === 1) {
+      caja.appendChild(enlaceFuera('ruta-empezar', 'Cómo llegar', urlLlegar(r.paradas[0])));
+    } else if (r.paradas.length > 1) {
+      const andar = document.createElement('button');
+      andar.type = 'button';
+      andar.className = 'ruta-empezar';
+      andar.textContent = 'Empezar el paseo';
+      andar.addEventListener('click', () => empezarPaseo(r));
+      caja.append(andar, enlaceFuera('ruta-accion', 'Ver en Google Maps', urlRecorrido(r.paradas)));
+    }
 
     // La propia no se puede marcar (lo impide la base de datos), así que ni
     // se ofrece.
@@ -447,11 +538,7 @@
         entrar.className = 'ruta-entrar';
         entrar.textContent = 'Entrar con Google';
         entrar.addEventListener('click', function () {
-          // El acceso vuelve a `/rutas/` a secas: se apunta la ruta para
-          // reabrirla a la vuelta.
-          try { sessionStorage.setItem(RECORDAR, String(r.id)); } catch (e) { /* sin almacenamiento */ }
-          const delNav = document.querySelector('.auth-entrar');
-          if (delNav) delNav.click();
+          entrarDesde(r);
         });
         avisarEn(caja, 'Inicia sesión para marcarla.', entrar);
         return;
@@ -530,9 +617,15 @@
       b.append(num, texto);
       b.addEventListener('click', () => {
         abrirPopupParada(p, i);
-        if (map) map.flyTo({ center: [p.lon, p.lat], zoom: 16 });
+        if (map) map.flyTo({ center: [puerta(p).lon, puerta(p).lat], zoom: 16 });
       });
       caja.appendChild(b);
+      // Fuera del botón: un enlace no puede ir dentro de otro.
+      if (r.paradas.length > 1) {
+        const llegar = enlaceFuera('parada-llegar', 'Cómo llegar', urlLlegar(p));
+        llegar.setAttribute('aria-label', 'Cómo llegar a ' + p.nombre);
+        caja.appendChild(llegar);
+      }
     });
     return caja;
   }
@@ -598,7 +691,7 @@
     if (laPedida) {
       seleccionar(laPedida);
       const tarjeta = lista.querySelector('.ruta.activa');
-      if (tarjeta) tarjeta.scrollIntoView({ block: 'nearest' });
+      if (tarjeta) tarjeta.scrollIntoView({ block: 'start' });
       return;
     }
     if (pedida) {
@@ -640,6 +733,7 @@
       todas = data.map((r) => ({ ...r, paradas: r.paradas || [] }));
       seleccionada = todas.find((r) => r.id === abierta) || null;
       pintarLista();
+      if (paseo) paseo.refrescar();
       return;
     }
     cargada = true;
@@ -677,6 +771,7 @@
         (res.data || []).forEach(function (f) { mapa[f.stamp_id] = f.collected_at; });
         misSellos = mapa;
         pintarLista();
+        if (paseo) paseo.refrescar();
       } catch (_) { /* sin sellos se queda como estaba: solo no se marca */ }
     })();
   }
