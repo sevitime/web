@@ -56,3 +56,12 @@ test('aLugar guarda la cocina de OSM', () => {
     tags: { amenity: 'restaurant', name: 'Da Vinci', cuisine: 'pizza;italian' } });
   assert.deepEqual([...p.cocinas], ['pizza', 'italian']);
 });
+
+test('aseos, cajeros, aparcamientos y churrerías (30-dic-2026)', () => {
+  assert.equal(casaConBusqueda(sitio('Aseos públicos', 'toilets'), 'baño'), true);
+  assert.equal(casaConBusqueda(sitio('Caixabank', 'atm'), 'cajero automático'), true);
+  assert.equal(casaConBusqueda(sitio('Cano y Cueto', 'parking'), 'dónde aparcar'), true);
+  assert.equal(casaConBusqueda(sitio('Churrería La Esperanza', 'fast_food'), 'churros'), true);
+  assert.equal(casaConBusqueda(sitio('Parque de la Churrería', 'park'), 'churros'), false);
+  assert.equal(queEsDe('Fuente de Híspalis'), null);
+});

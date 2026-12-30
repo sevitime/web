@@ -599,6 +599,179 @@ const CATEGORIAS_LUGARES = {
       "cocinas": [
         "kebab"
       ]
+    },
+    {
+      "palabras": [
+        "aseo",
+        "aseos",
+        "bano",
+        "banos",
+        "wc",
+        "servicio",
+        "servicios",
+        "lavabo",
+        "lavabos"
+      ],
+      "tipos": [
+        "toilets"
+      ],
+      "cocinas": []
+    },
+    {
+      "palabras": [
+        "cajero",
+        "cajeros"
+      ],
+      "tipos": [
+        "atm"
+      ],
+      "cocinas": []
+    },
+    {
+      "palabras": [
+        "banco",
+        "bancos"
+      ],
+      "tipos": [
+        "bank"
+      ],
+      "cocinas": []
+    },
+    {
+      "palabras": [
+        "agua"
+      ],
+      "tipos": [
+        "drinking_water"
+      ],
+      "cocinas": []
+    },
+    {
+      "palabras": [
+        "aparcamiento",
+        "aparcamientos",
+        "aparcar",
+        "parking",
+        "parkings"
+      ],
+      "tipos": [
+        "parking"
+      ],
+      "cocinas": []
+    },
+    {
+      "palabras": [
+        "discoteca",
+        "discotecas",
+        "bailar"
+      ],
+      "tipos": [
+        "nightclub"
+      ],
+      "cocinas": []
+    },
+    {
+      "palabras": [
+        "biblioteca",
+        "bibliotecas",
+        "estudiar"
+      ],
+      "tipos": [
+        "library"
+      ],
+      "cocinas": []
+    },
+    {
+      "palabras": [
+        "cine",
+        "cines"
+      ],
+      "tipos": [
+        "cinema"
+      ],
+      "cocinas": []
+    },
+    {
+      "palabras": [
+        "teatro",
+        "teatros"
+      ],
+      "tipos": [
+        "theatre"
+      ],
+      "cocinas": []
+    },
+    {
+      "palabras": [
+        "chino",
+        "chinos",
+        "china"
+      ],
+      "tipos": [],
+      "cocinas": [
+        "chinese"
+      ]
+    },
+    {
+      "palabras": [
+        "italiano",
+        "italianos",
+        "italiana",
+        "pasta"
+      ],
+      "tipos": [],
+      "cocinas": [
+        "italian",
+        "pasta"
+      ]
+    },
+    {
+      "palabras": [
+        "mexicano",
+        "mexicanos",
+        "mexicana",
+        "tacos"
+      ],
+      "tipos": [],
+      "cocinas": [
+        "mexican",
+        "tex-mex"
+      ]
+    },
+    {
+      "palabras": [
+        "indio",
+        "indios",
+        "india"
+      ],
+      "tipos": [],
+      "cocinas": [
+        "indian"
+      ]
+    },
+    {
+      "palabras": [
+        "marisco",
+        "mariscos",
+        "marisqueria",
+        "marisquerias"
+      ],
+      "tipos": [],
+      "cocinas": [
+        "seafood"
+      ]
+    },
+    {
+      "palabras": [
+        "churros",
+        "churro",
+        "churreria",
+        "churrerias"
+      ],
+      "tipos": [],
+      "cocinas": [
+        "churro"
+      ]
     }
   ],
   "rellenoQueEs": [
@@ -647,7 +820,28 @@ const CATEGORIAS_LUGARES = {
     "unos",
     "lugar",
     "lugares",
-    "y"
+    "y",
+    "ahora",
+    "automatico",
+    "automaticos",
+    "comida",
+    "fuente",
+    "fuentes",
+    "hoy",
+    "potable",
+    "publica",
+    "publicas",
+    "publico",
+    "publicos"
+  ],
+  "tiposDeComer": [
+    "restaurant",
+    "bar",
+    "pub",
+    "cafe",
+    "fast_food",
+    "biergarten",
+    "ice_cream"
   ]
 };
 // ===== FIN categorias-lugares =====
@@ -927,6 +1121,7 @@ const CATEGORIAS_LUGARES = {
   // juntan.
   const QUE_ES = CATEGORIAS_LUGARES.queEs || [];
   const RELLENO_QUE_ES = new Set(CATEGORIAS_LUGARES.rellenoQueEs || []);
+  const TIPOS_DE_COMER = CATEGORIAS_LUGARES.tiposDeComer || [];
   const FILA_QUE_ES = new Map();
   for (const fila of QUE_ES) for (const w of fila.palabras) FILA_QUE_ES.set(w, fila);
 
@@ -950,7 +1145,11 @@ const CATEGORIAS_LUGARES = {
     const fila = queEsDe(texto);
     if (!fila) return false;
     return fila.tipos.includes(p.tipo) ||
-      (p.cocinas || []).some((c) => fila.cocinas.includes(c));
+      (p.cocinas || []).some((c) => fila.cocinas.includes(c)) ||
+      // OSM no dice la cocina de casi nadie: una «Churrería La Esperanza» es
+      // una churrería aunque falte el dato.
+      (!fila.tipos.length && TIPOS_DE_COMER.includes(p.tipo) &&
+        normalizarNombre(p.nombre).split(' ').some((w) => fila.palabras.includes(w)));
   }
 
   // Palabras que dicen qué es el sitio, no cuál.
