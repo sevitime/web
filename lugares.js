@@ -1141,6 +1141,13 @@ const CATEGORIAS_LUGARES = {
   function casaConBusqueda(p, texto) {
     const q = normalizar(texto);
     if (!q) return true;
+    // Un grifo sin nombre se llama «Fuente de agua potable» porque se lo
+    // ponemos nosotros: solo sale si se pide lo que es. Si no, buscar
+    // «fuente» daría 453 por delante de la de Híspalis.
+    if (p.nombre === GENERICOS[p.tipo]) {
+      const suya = queEsDe(texto);
+      return !!suya && suya.tipos.includes(p.tipo);
+    }
     if (normalizar(p.nombre).includes(q) || normalizar(p.direccion).includes(q)) return true;
     const fila = queEsDe(texto);
     if (!fila) return false;
@@ -1152,7 +1159,15 @@ const CATEGORIAS_LUGARES = {
         normalizarNombre(p.nombre).split(' ').some((w) => fila.palabras.includes(w)));
   }
 
-  // Palabras que dicen qué es el sitio, no cuál.
+  // Si `p` entra en la lista de Explorar: por el chip puesto o, en «Todos»,
+  // lo que se ojea. Escribiendo entra todo: hasta el 30-dic-2026, buscar
+  // «farmacia», «aseos» o «cajero» en «Todos» no daba nada, porque los
+  // servicios no están en `TIPOS_DE_TODO`.
+  function entraEnExplorar(p, tipos, texto) {
+    if (tipos) return tipos.includes(p.tipo);
+    return !!normalizar(texto || '') || TIPOS_DE_TODO.includes(p.tipo);
+  }
+
   // Palabras que dicen qué es el sitio, no cuál. Sin las de los sitios
   // grandes, el parecido entre dos plazas distintas venía de la palabra
   // «plaza», y con el radio de una plaza eso junta medio centro.
@@ -2316,6 +2331,6 @@ const CATEGORIAS_LUGARES = {
     sonMismoLugar, radioMismoSitio, juntar, juntarDeOsm, estaOculto, ocultos,
     fusiones, cambiosDeSitio, buscarPorClave, aplicarMapaAlDia,
     cargarCurado, completarConDatosPropios, horarioLegible, estaAbierto, ordenarSinUbicacion,
-    queEsDe, casaConBusqueda, enlaceAlMapa, latir,
+    queEsDe, casaConBusqueda, entraEnExplorar, enlaceAlMapa, latir,
   };
 })();

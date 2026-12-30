@@ -568,9 +568,7 @@
   }
 
   function entraEnElFiltro(p) {
-    const tipos = tiposDelFiltro(estado.filtro);
-    if (tipos) return tipos.includes(p.tipo);
-    return L.TIPOS_DE_TODO.includes(p.tipo);
+    return L.entraEnExplorar(p, tiposDelFiltro(estado.filtro), estado.texto);
   }
 
   function notaDe(p) {

@@ -13,7 +13,7 @@ const ctx = { console, window: {}, localStorage: { getItem: () => null, setItem(
 ctx.globalThis = ctx;
 vm.createContext(ctx);
 vm.runInContext(readFileSync('lugares.js', 'utf8'), ctx);
-const { queEsDe, casaConBusqueda, aLugar } = ctx.window.sevitimeLugares;
+const { queEsDe, casaConBusqueda, entraEnExplorar, aLugar } = ctx.window.sevitimeLugares;
 
 const sitio = (nombre, tipo, cocinas = []) =>
   ({ nombre, tipo, cocinas, direccion: '', lat: 37.39, lon: -5.99 });
@@ -64,4 +64,19 @@ test('aseos, cajeros, aparcamientos y churrerías (30-dic-2026)', () => {
   assert.equal(casaConBusqueda(sitio('Churrería La Esperanza', 'fast_food'), 'churros'), true);
   assert.equal(casaConBusqueda(sitio('Parque de la Churrería', 'park'), 'churros'), false);
   assert.equal(queEsDe('Fuente de Híspalis'), null);
+});
+
+test('en «Todos», los servicios no se ojean pero sí se buscan', () => {
+  const aseo = sitio('Aseos públicos', 'toilets');
+  assert.equal(entraEnExplorar(aseo, null, ''), false);
+  assert.equal(entraEnExplorar(aseo, null, 'aseos'), true);
+  // Con un chip puesto, manda el chip.
+  assert.equal(entraEnExplorar(aseo, ['bar'], 'aseos'), false);
+});
+
+test('un grifo sin nombre no sale buscando «fuente», y sí pidiendo agua', () => {
+  const grifo = sitio('Fuente de agua potable', 'drinking_water');
+  assert.equal(casaConBusqueda(grifo, 'fuente'), false);
+  assert.equal(casaConBusqueda(grifo, 'fuente de agua'), true);
+  assert.equal(casaConBusqueda(sitio('Fuente de Híspalis', 'artwork'), 'fuente'), true);
 });
