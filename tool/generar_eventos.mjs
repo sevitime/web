@@ -105,7 +105,9 @@ export function elegir(eventos, ahora = new Date()) {
     .filter((e) => {
       const fin = e.fin ? new Date(e.fin) : null;
       if (fin && !Number.isNaN(fin.getTime())) return fin.getTime() > ahora.getTime();
-      return new Date(e.inicio).getTime() > ahora.getTime() - 3600000;
+      // Sin final, dura lo que el día: uno sin hora empieza «a las 00:00» y su
+      // página desaparecía la misma mañana del concierto.
+      return diaEnMadrid(e.inicio) >= diaEnMadrid(ahora);
     })
     .map((e) => ({ ...e, clave: claveEvento(e) }))
     .sort((a, b) => new Date(a.inicio) - new Date(b.inicio) ||
@@ -191,7 +193,7 @@ export function datosEstructurados(e, canonical, fecha) {
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: e.nombre,
-    startDate: e.inicio,
+    startDate: fechaHora(e.inicio) ? e.inicio : diaEnMadrid(e.inicio),
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     url: canonical,
     location: {

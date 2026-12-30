@@ -115,3 +115,11 @@ test('dice que el evento sigue en pie, salvo si el texto habla de cancelarlo o a
   assert.equal(estado({ nombre: 'CANCELADO: Concierto de prueba' }), undefined);
   assert.equal(estado({ descripcion: 'El concierto se ha aplazado.' }), undefined);
 });
+
+test('un evento sin hora sigue el día que toca y no se le inventa ninguna', () => {
+  const sinHora = ev({ inicio: '2026-12-19T23:00:00Z', fin: null }); // el 20, aquí
+  assert.equal(elegir([sinHora], new Date('2026-12-20T18:00:00Z')).length, 1);
+  assert.equal(elegir([sinHora], new Date('2026-12-21T05:00:00Z')).length, 0);
+  assert.doesNotMatch(fechaLarga(sinHora), /\d\d:\d\d/);
+  assert.equal(datosEstructurados(sinHora, 'https://x/', 'f').startDate, '2026-12-20');
+});
