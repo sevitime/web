@@ -141,10 +141,27 @@ test('un concierto de las 23:00 sin hora de fin sigue en hoy pasada la medianoch
 
 test('en curso, y la hora es la de Sevilla sea cual sea la del visitante', () => {
   assert.equal(S.enCurso(ev('x', d(2026, 11, 16), { fin: d(2026, 11, 18) }), martes), true);
-  assert.equal(S.enCurso(ev('x', d(2026, 11, 17, 21)), martes), true);
+  // Un concierto de las 21:00 no está en curso por la mañana.
+  assert.equal(S.enCurso(ev('x', d(2026, 11, 17, 21)), d(2026, 11, 17, 10)), false);
+  assert.equal(S.enCurso(ev('x', d(2026, 11, 17, 21)), d(2026, 11, 17, 22)), true);
+  assert.equal(S.enCurso(ev('x', d(2026, 11, 17)), d(2026, 11, 17, 10)), true);
   assert.equal(S.enCurso(ev('x', d(2026, 11, 18, 21)), martes), false);
   assert.equal(S.enSevilla('2026-12-27T20:30:00Z').toISOString(), '2026-12-27T21:30:00.000Z');
   assert.equal(S.enSevilla('2027-07-01T20:30:00Z').toISOString(), '2027-07-01T22:30:00.000Z');
+});
+
+test('lo que ya está en marcha dice hasta cuándo', () => {
+  const largo = ev('x', d(2026, 11, 10), { fin: d(2026, 11, 20, 23, 59) });
+  assert.equal(S.etiquetaAhora(largo, d(2026, 11, 17, 10)), 'Hasta el 20 nov');
+  assert.equal(S.etiquetaAhora(largo, d(2026, 11, 19, 10)), 'Hasta mañana');
+  assert.equal(S.etiquetaAhora(largo, d(2026, 11, 20, 10)), 'Último día');
+  // Las luces se apagan a la 1:00: su último día es el de antes.
+  const luces = ev('x', d(2026, 11, 10, 18), { fin: d(2026, 11, 21, 1) });
+  assert.equal(S.etiquetaAhora(luces, d(2026, 11, 20, 10)), 'Último día');
+  assert.equal(S.etiquetaAhora(ev('x', d(2026, 11, 17)), d(2026, 11, 17, 10)), 'Hoy');
+  const noche = ev('x', d(2026, 11, 17, 22), { fin: d(2026, 11, 18, 2) });
+  assert.equal(S.etiquetaAhora(noche, d(2026, 11, 17, 23)), 'En curso');
+  assert.equal(S.etiquetaAhora(noche, d(2026, 11, 17, 10)), '');
 });
 
 test('los chips de cuándo escritos en el HTML son los que pinta eventos.js', () => {

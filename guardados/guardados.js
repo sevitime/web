@@ -456,7 +456,7 @@
     const hora = inicio.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', ...zona });
     const dia = inicio.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', ...zona });
     txt.appendChild(el('span', 'g-meta', enCurso && e.fin
-      ? 'Hasta el ' + new Date(e.fin).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', ...zona })
+      ? 'Hasta el ' + window.SeviSecciones.ultimoDia(e).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' })
       : dia.charAt(0).toUpperCase() + dia.slice(1) + (hora === '00:00' ? '' : ' · ' + hora)));
     if (e.lugar) txt.appendChild(el('span', 'g-dir', e.lugar));
     a.appendChild(txt);

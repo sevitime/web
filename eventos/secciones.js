@@ -49,11 +49,41 @@
       enSevilla(ahora).getTime();
   }
 
-  // Como `Evento.enCurso`: sin hora de fin, el día entero.
+  // Como `Evento.enCursoA`: sin hora de fin, tres horas; sin hora ninguna, el
+  // día entero.
   function enCurso(e, ahora) {
     const t = new Date(ahora).getTime();
-    if (e.fin) return new Date(e.inicio).getTime() < t && t < new Date(e.fin).getTime();
-    return medianoche(enSevilla(e.inicio)) === medianoche(enSevilla(ahora));
+    const desde = new Date(e.inicio).getTime();
+    if (e.fin) return desde <= t && t < new Date(e.fin).getTime();
+    const inicio = enSevilla(e.inicio);
+    if (inicio.getTime() === medianoche(inicio)) {
+      return medianoche(inicio) === medianoche(enSevilla(ahora));
+    }
+    return desde <= t && t < desde + 3 * HORA;
+  }
+
+  // Lo que acaba de madrugada acaba, para la gente, la noche de antes.
+  function ultimoDia(e) {
+    const inicio = enSevilla(e.inicio);
+    if (!e.fin) return inicio;
+    return new Date(Math.max(enSevilla(e.fin).getTime() - 5 * HORA, inicio.getTime()));
+  }
+
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  // La etiqueta de lo que ya está en marcha. Como `Evento.etiquetaTiempoA`: de
+  // lo que dura semanas, lo que sirve es hasta cuándo hay tiempo.
+  function etiquetaAhora(e, ahora) {
+    if (!enCurso(e, ahora)) return '';
+    const inicio = enSevilla(e.inicio);
+    const ultimo = ultimoDia(e);
+    if (medianoche(ultimo) > medianoche(inicio)) {
+      const quedan = (medianoche(ultimo) - medianoche(enSevilla(ahora))) / DIA;
+      if (quedan <= 0) return 'Último día';
+      if (quedan === 1) return 'Hasta mañana';
+      return 'Hasta el ' + ultimo.getUTCDate() + ' ' + MESES[ultimo.getUTCMonth()];
+    }
+    return !e.fin && inicio.getTime() === medianoche(inicio) ? 'Hoy' : 'En curso';
   }
 
   // Las salas con muchos eventos, juntas, en el sitio de su primer evento.
@@ -144,5 +174,5 @@
       }));
   }
 
-  raiz.SeviSecciones = { enSevilla, terminado, enCurso, seccionar };
+  raiz.SeviSecciones = { enSevilla, terminado, enCurso, ultimoDia, etiquetaAhora, seccionar };
 })(typeof window !== 'undefined' ? window : globalThis);

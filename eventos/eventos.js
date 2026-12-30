@@ -33,7 +33,7 @@
   // hora de Sevilla, como la ficha (`fechaLarga`).
   function rango(e, ahora) {
     const inicio = S.enSevilla(e.inicio);
-    const fin = e.fin ? S.enSevilla(e.fin) : null;
+    const fin = e.fin ? S.ultimoDia(e) : null;
     const dia = (d) => d.toISOString().slice(0, 10);
     const hora = inicio.getUTCHours() || inicio.getUTCMinutes()
       ? inicio.toISOString().slice(11, 16) : '';
@@ -172,11 +172,14 @@
 
     const fecha = document.createElement('div');
     fecha.className = 'evento-fecha';
-    fecha.textContent = rango(e, ahora);
-    if (S.enCurso(e, ahora) && new Date(e.inicio).getTime() <= ahora) {
+    // «Hasta el 5 ene» sustituye a «27 nov – 5 ene»: las dos juntas repiten.
+    const etiqueta = S.etiquetaAhora(e, ahora);
+    const enCurso = etiqueta === 'En curso';
+    fecha.textContent = enCurso || !etiqueta ? rango(e, ahora) : etiqueta;
+    if (enCurso) {
       const ya = document.createElement('span');
       ya.className = 'evento-ya';
-      ya.textContent = 'En curso';
+      ya.textContent = etiqueta;
       fecha.append(' ', ya);
     }
 
