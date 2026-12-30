@@ -8,7 +8,7 @@
 //
 // Los iconos son los mismos dibujos que el móvil, sacados de la fuente
 // Material Icons del SDK de Flutter, y no emoji. En Rutas la web sí usa
-// emoji, pero allí son doce y aquí son treinta y cinco en una rejilla: una
+// emoji, pero allí son doce y aquí son cincuenta en una rejilla: una
 // rejilla de emoji al lado de unos candados no se lee como un pasaporte.
 //
 // Sellar también se hace desde la web desde el 5-nov-2026, en la ficha del
@@ -88,6 +88,11 @@
     return li;
   }
 
+  // Los mismos grupos que `GrupoSellos` en la app. Las primeras veces valen en
+  // cualquier sitio de la provincia, y por eso no son de la capital.
+  const GRUPOS = [['primeras', 'Primeras veces'], ['sevilla', 'En Sevilla'], ['provincia', 'Por la provincia']];
+  const grupoDe = (s) => (s.lat == null ? 'primeras' : s.provincia ? 'provincia' : 'sevilla');
+
   function pintar(conseguidos, user) {
     const rejilla = $('rejilla');
     const faltan = $('faltan');
@@ -108,22 +113,22 @@
       faltan.textContent = '🎉 ¡Colección completa!';
       faltan.classList.add('completo');
       $('relleno').style.width = '100%';
-    } else if (SELLOS.every((s) => s.provincia || conseguidos[s.id])) {
-      faltan.textContent = '¡Sevilla completa! Te queda la provincia';
+    } else if (SELLOS.every((s) => grupoDe(s) !== 'sevilla' || conseguidos[s.id])) {
+      faltan.textContent = '¡Sevilla completa! Te quedan ' + (total - cuantos);
       $('relleno').style.width = Math.round((cuantos / total) * 100) + '%';
     } else {
       faltan.textContent = (total - cuantos) + ' sellos por conseguir';
       $('relleno').style.width = Math.round((cuantos / total) * 100) + '%';
     }
 
-    // La capital y la provincia, cada una con su cuenta: se puede completar
-    // una sin la otra. Dentro de cada una, los conseguidos primero y los que faltan después, como en la app: lo
+    // Cada grupo con su cuenta: se puede completar uno sin los otros. Dentro,
+    // los conseguidos primero y los que faltan después, como en la app: lo
     // tuyo delante y lo que te queda detrás, que es lo que invita a seguir.
-    for (const provincia of [false, true]) {
-      const grupo = SELLOS.filter((s) => !!s.provincia === provincia);
+    for (const [cual, nombre] of GRUPOS) {
+      const grupo = SELLOS.filter((s) => grupoDe(s) === cual);
       const hechos = grupo.filter((s) => conseguidos && conseguidos[s.id]);
       const pendientes = grupo.filter((s) => !conseguidos || !conseguidos[s.id]);
-      const titulo = el('h2', 'pas-grupo', provincia ? 'Por la provincia' : 'En Sevilla');
+      const titulo = el('h2', 'pas-grupo', nombre);
       titulo.appendChild(el('span', null, conseguidos
         ? 'Llevas ' + hechos.length + ' de ' + grupo.length
         : grupo.length + ' sellos'));
