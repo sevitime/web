@@ -132,6 +132,8 @@ for (const trozo of bloque.split('PassportStamp(').slice(1)) {
     radio,
     sellar: numero(trozo, 'sellarM') ?? radio,
     puerta: lat == null ? null : entradas[lat.toFixed(5) + '_' + lon.toFixed(5)] || null,
+    // De un pueblo: va en el grupo de la provincia.
+    provincia: /provincia:\s*true/.test(trozo),
     d: d || null,
   });
 }

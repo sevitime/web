@@ -8,7 +8,7 @@
 //
 // Los iconos son los mismos dibujos que el móvil, sacados de la fuente
 // Material Icons del SDK de Flutter, y no emoji. En Rutas la web sí usa
-// emoji, pero allí son doce y aquí son veinticinco en una rejilla: una
+// emoji, pero allí son doce y aquí son treinta y cinco en una rejilla: una
 // rejilla de emoji al lado de unos candados no se lee como un pasaporte.
 //
 // Sellar también se hace desde la web desde el 5-nov-2026, en la ficha del
@@ -104,21 +104,34 @@
     } else if (conseguidos === null) {
       faltan.textContent = 'No se han podido leer tus sellos ahora mismo';
       $('relleno').style.width = '0';
-    } else if (cuantos >= total) {
+    } else if (SELLOS.every((s) => conseguidos[s.id])) {
       faltan.textContent = '🎉 ¡Colección completa!';
       faltan.classList.add('completo');
       $('relleno').style.width = '100%';
+    } else if (SELLOS.every((s) => s.provincia || conseguidos[s.id])) {
+      faltan.textContent = '¡Sevilla completa! Te queda la provincia';
+      $('relleno').style.width = Math.round((cuantos / total) * 100) + '%';
     } else {
       faltan.textContent = (total - cuantos) + ' sellos por conseguir';
       $('relleno').style.width = Math.round((cuantos / total) * 100) + '%';
     }
 
-    // Los conseguidos primero y los que faltan después, como en la app: lo
+    // La capital y la provincia, cada una con su cuenta: se puede completar
+    // una sin la otra. Dentro de cada una, los conseguidos primero y los que faltan después, como en la app: lo
     // tuyo delante y lo que te queda detrás, que es lo que invita a seguir.
-    const hechos = SELLOS.filter((s) => conseguidos && conseguidos[s.id]);
-    const pendientes = SELLOS.filter((s) => !conseguidos || !conseguidos[s.id]);
-    hechos.forEach((s) => rejilla.appendChild(tarjeta(s, conseguidos[s.id])));
-    pendientes.forEach((s) => rejilla.appendChild(tarjeta(s, null)));
+    for (const provincia of [false, true]) {
+      const grupo = SELLOS.filter((s) => !!s.provincia === provincia);
+      const hechos = grupo.filter((s) => conseguidos && conseguidos[s.id]);
+      const pendientes = grupo.filter((s) => !conseguidos || !conseguidos[s.id]);
+      const titulo = el('h2', 'pas-grupo', provincia ? 'Por la provincia' : 'En Sevilla');
+      titulo.appendChild(el('span', null, conseguidos
+        ? 'Llevas ' + hechos.length + ' de ' + grupo.length
+        : grupo.length + ' sellos'));
+      const lista = el('ul', 'pas-rejilla');
+      hechos.forEach((s) => lista.appendChild(tarjeta(s, conseguidos[s.id])));
+      pendientes.forEach((s) => lista.appendChild(tarjeta(s, null)));
+      rejilla.append(titulo, lista);
+    }
 
     aviso.hidden = false;
     aviso.textContent = '';
@@ -169,7 +182,7 @@
       style: sevitimeEstiloMapa(prefiereOscuro.matches),
       center: [S.lon, S.lat],
       zoom: 13,
-      minZoom: 10,
+      minZoom: 8,
       maxBounds: SEVITIME_PROVINCIA_BOUNDS,
       attributionControl: true,
     });

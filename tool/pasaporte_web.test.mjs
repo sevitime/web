@@ -48,3 +48,13 @@ test('sellar sigue en la ficha con las reglas de la app', () => {
   assert.match(sel, /from\('passport_stamps'\)/);
   assert.match(leer('lugar/index.html'), /src="\/pasaporte\/sellos\.js\?v=[0-9a-f]{8}"[\s\S]*pasaporte\/reglas\.js\?v=[0-9a-f]{8}"[\s\S]*lugar\/sellar\.js/);
 });
+
+test('«¿Cómo funciona?» cuenta los sellos que hay', () => {
+  const w = {};
+  new Function('window', leer('pasaporte/sellos.js'))(w);
+  const sitios = w.sevitimeSellos.filter((s) => s.lat != null);
+  const provincia = sitios.filter((s) => s.provincia);
+  const veces = w.sevitimeSellos.length - sitios.length;
+  assert.ok(leer('pasaporte/index.html').includes(
+    `Son ${sitios.length} sitios, ${provincia.length} de ellos por la provincia, y ${veces} primeras veces`));
+});

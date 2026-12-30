@@ -24,8 +24,8 @@
 <script defer src="/nav.js?v=847ff9f5"></script>
 <script defer src="/lugares.js?v=8966a9ae"></script>
 <script defer src="/auth.js?v=afa5a271"></script>
-<script defer src="/pasaporte/sellos.js?v=045f70ac"></script>
-<script defer src="/pasaporte/pasaporte.js?v=400f5f9e"></script>
+<script defer src="/pasaporte/sellos.js?v=4ca704a0"></script>
+<script defer src="/pasaporte/pasaporte.js?v=d5644f8b"></script>
 <style>
   .pas { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; min-height: 80vh; }
 
@@ -58,6 +58,8 @@
   .pas-pasos { margin: 14px 0 0; padding-left: 20px; color: rgba(255, 255, 255, 0.75); font-size: var(--t-cuerpo); }
   .pas-pasos li { margin-bottom: 6px; }
 
+  .pas-grupo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 28px 0 12px; font-size: var(--t-titulo, 1.15rem); }
+  .pas-grupo span { font-size: var(--t-etiqueta); font-weight: 600; color: var(--texto-medio, inherit); }
   .pas-rejilla {
     list-style: none; margin: 22px 0 0; padding: 0;
     display: grid; gap: 10px;
@@ -206,7 +208,7 @@
     <ol class="pas-pasos" id="pasos" hidden>
       <li>Ve al sitio. En los monumentos vale desde la calle de alrededor; en un bar o un parque, a menos de 30 metros.</li>
       <li>Abre su ficha, aquí o en la app. Funciona si estás allí y no vas en un vehículo.</li>
-      <li>Pulsa «Sellar» y es tuyo. Son 19 monumentos y 6 primeras veces, como tu primera tapa.</li>
+      <li>Pulsa «Sellar» y es tuyo. Son 29 sitios, 6 de ellos por la provincia, y 6 primeras veces, como tu primera tapa.</li>
     </ol>
   </div>
 
@@ -225,7 +227,7 @@
     <p class="pas-mapa-nota">Toca un sello para ver qué es y cómo llegar. Los sellos de tipo («primera tapa», «primer parque»…) no están en el mapa.</p>
   </section>
 
-  <ul class="pas-rejilla" id="rejilla"></ul>
+  <div id="rejilla"></div>
 
   <p class="pas-aviso" id="aviso" hidden></p>
 </main>
