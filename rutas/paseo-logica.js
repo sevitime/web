@@ -16,16 +16,14 @@
   };
 
   const METROS_PARA_LLEGAR = 40;
-  const ERROR_MAXIMO_GPS = 60;
-  const KMH_MAXIMOS_SELLO = 20;
+  // En un monumento con sello basta con estar donde se puede sellar: desde la
+  // calle no se está nunca a 40 m del centro de la Catedral. Con este tope,
+  // porque el Parque de María Luisa se sella desde 400.
+  const METROS_MONUMENTO = 120;
   const HORAS_PARA_RETOMAR = 12;
 
-  function metros(a, b) {
-    const p = 0.017453292519943295;
-    const x = 0.5 - Math.cos((b.lat - a.lat) * p) / 2 +
-      Math.cos(a.lat * p) * Math.cos(b.lat * p) * (1 - Math.cos((b.lon - a.lon) * p)) / 2;
-    return 12742000 * Math.asin(Math.sqrt(x));
-  }
+  // Va detrás de pasaporte/reglas.js.
+  const { metros, metrosQueFaltan, ERROR_MAXIMO_GPS, KMH_MAXIMOS } = window.sevitimeReglasSello;
 
   function puerta(parada) {
     return ENTRADAS[parada.place_key] || { lat: parada.lat, lon: parada.lon };
@@ -39,11 +37,16 @@
 
   // `yo`: { lat, lon, error, kmh }. Con el GPS perdido no se da por llegado.
   function haLlegado(parada, yo) {
-    return yo.error <= ERROR_MAXIMO_GPS && metrosAParada(parada, yo) <= METROS_PARA_LLEGAR;
+    if (!(yo.error <= ERROR_MAXIMO_GPS)) return false;
+    if (metrosAParada(parada, yo) <= METROS_PARA_LLEGAR) return true;
+    return (window.sevitimeSellos || []).some((s) => s.lat != null &&
+      metros(parada, s) <= 15 && metros(yo, s) <= Math.min(s.sellar, METROS_MONUMENTO));
   }
 
-  function puedeSellar(parada, yo) {
-    return !!yo && (yo.kmh || 0) < KMH_MAXIMOS_SELLO && haLlegado(parada, yo);
+  // Delante y a pie.
+  function puedeSellar(parada, yo, sello) {
+    return !!yo && yo.error <= ERROR_MAXIMO_GPS && (yo.kmh || 0) < KMH_MAXIMOS &&
+      (metrosAParada(parada, yo) <= METROS_PARA_LLEGAR || metrosQueFaltan(sello, yo) === 0);
   }
 
   function texto(p) { return p.lat + ',' + p.lon; }

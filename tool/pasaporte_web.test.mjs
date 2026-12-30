@@ -43,8 +43,8 @@ test('las rutas marcan los sellos que ya tienes, como la app', () => {
 
 test('sellar sigue en la ficha con las reglas de la app', () => {
   const sel = leer('lugar/sellar.js');
-  assert.match(sel, /METROS_MAXIMOS = 30/);
-  assert.match(sel, /KMH_MAXIMOS = 20/);
+  assert.match(sel, /R\.metrosQueFaltan\(sello/);
+  assert.match(leer('pasaporte/reglas.js'), /METROS_GENERICO = 30;[\s\S]*KMH_MAXIMOS = 20;/);
   assert.match(sel, /from\('passport_stamps'\)/);
-  assert.match(leer('lugar/index.html'), /src="\/pasaporte\/sellos\.js\?v=[0-9a-f]{8}"/);
+  assert.match(leer('lugar/index.html'), /src="\/pasaporte\/sellos\.js\?v=[0-9a-f]{8}"[\s\S]*pasaporte\/reglas\.js\?v=[0-9a-f]{8}"[\s\S]*lugar\/sellar\.js/);
 });

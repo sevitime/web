@@ -7,7 +7,8 @@ import vm from 'node:vm';
 
 const ctx = { window: {}, URLSearchParams };
 vm.createContext(ctx);
-vm.runInContext(readFileSync('rutas/paseo-logica.js', 'utf8'), ctx);
+for (const f of ['pasaporte/sellos.js', 'pasaporte/reglas.js', 'rutas/paseo-logica.js']) vm.runInContext(readFileSync(f, 'utf8'), ctx);
+const sello = (id) => ctx.window.sevitimeSellos.find((s) => s.id === id);
 const L = ctx.window.sevitimePaseoLogica;
 
 const alcazar = { nombre: 'Real Alcázar', lat: 37.38325, lon: -5.99025, place_key: '37.38325_-5.99025' };
@@ -23,9 +24,9 @@ test('al Alcázar se llega por la Puerta del León, y dentro también se ha lleg
 test('con el GPS perdido no se llega, y en coche no se sella', () => {
   assert.equal(L.haLlegado(torre, yo(37.3824, -5.99632, 200)), false);
   assert.equal(L.haLlegado(torre, yo(37.3850, -5.99632)), false);
-  assert.equal(L.puedeSellar(torre, yo(37.3824, -5.99632)), true);
-  assert.equal(L.puedeSellar(torre, yo(37.3824, -5.99632, 10, 30)), false);
-  assert.equal(L.puedeSellar(torre, null), false);
+  assert.equal(L.puedeSellar(torre, yo(37.3824, -5.99632), sello('torre_del_oro')), true);
+  assert.equal(L.puedeSellar(torre, yo(37.3824, -5.99632, 10, 30), sello('torre_del_oro')), false);
+  assert.equal(L.puedeSellar(torre, null, sello('torre_del_oro')), false);
 });
 
 test('Google Maps: las intermedias en orden y nunca más de nueve', () => {
@@ -58,4 +59,12 @@ test('las entradas son las mismas que en la app', { skip: !existsSync(DART) }, (
     const p = L.puerta({ place_key: clave });
     assert.deepEqual([p.lat, p.lon], [Number(lat), Number(lon)]);
   }
+});
+
+test('a la Catedral se llega, y se sella, desde la calle', () => {
+  const catedral = { nombre: 'Catedral', lat: 37.38592, lon: -5.99315, place_key: '37.38592_-5.99315' };
+  const calle = yo(37.38592 + 90 / 111195, -5.99315);
+  assert.equal(L.haLlegado(catedral, calle), true);
+  assert.equal(L.puedeSellar(catedral, calle, sello('catedral')), true);
+  assert.equal(L.haLlegado(catedral, yo(37.38592 + 200 / 111195, -5.99315)), false);
 });

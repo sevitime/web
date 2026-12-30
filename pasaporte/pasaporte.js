@@ -12,8 +12,8 @@
 // rejilla de emoji al lado de unos candados no se lee como un pasaporte.
 //
 // Sellar también se hace desde la web desde el 5-nov-2026, en la ficha del
-// sitio (`lugar/sellar.js`): menos de 30 metros y a pie, las reglas de la
-// app. Esta página solo enseña la colección.
+// sitio (`lugar/sellar.js`): estando allí y a pie, las reglas de la
+// app (`reglas.js`). Esta página solo enseña la colección.
 (function () {
   'use strict';
 
@@ -54,6 +54,17 @@
     return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
+  // A la puerta, si el centro del sitio no lo es.
+  function comoLlegar(sello) {
+    const p = sello.puerta || sello;
+    const a = el('a', 'pas-llegar', 'Cómo llegar');
+    a.href = 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + p.lat + ',' + p.lon;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.setAttribute('aria-label', 'Cómo llegar a ' + sello.label);
+    return a;
+  }
+
   function tarjeta(sello, fecha) {
     const li = el('li', 'pas-sello' + (fecha ? '' : ' falta'));
 
@@ -73,6 +84,7 @@
     } else if (sello.hint) {
       li.appendChild(el('span', 'pas-pista', sello.hint));
     }
+    if (!fecha && sello.lat != null) li.appendChild(comoLlegar(sello));
     return li;
   }
 
@@ -117,7 +129,7 @@
     } else {
       aviso.appendChild(el('strong', null, 'Los sellos se consiguen yendo. '));
       aviso.appendChild(document.createTextNode(
-        'Abre la ficha de uno de estos sitios estando a menos de 30 metros y pulsa «Sellar». ' +
+        'Abre la ficha de uno de estos sitios estando allí y pulsa «Sellar». ' +
         'Vale desde aquí o desde la app: es el mismo pasaporte.'));
     }
     if (map && map.loaded && map.loaded()) pintarMarcadores();
@@ -273,12 +285,7 @@
       hecho ? 'Sellado el ' + cuando(fecha) : 'Por conseguir');
     caja.appendChild(estado);
     if (s.hint) caja.appendChild(el('p', 'pas-popup-pista', s.hint));
-    const a = document.createElement('a');
-    a.href = 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lon;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.textContent = 'Cómo llegar';
-    caja.appendChild(a);
+    caja.appendChild(comoLlegar(s));
     popupAbierto = new maplibregl.Popup({ offset: 18, closeButton: true, maxWidth: '260px' })
       .setLngLat([s.lon, s.lat])
       .setDOMContent(caja)

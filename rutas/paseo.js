@@ -171,7 +171,7 @@
 
       const s = sellos[i];
       const hecho = !!(s && pagina.misSellos()[s.id]);
-      const sellable = !!s && !hecho && L.puedeSellar(p, yo);
+      const sellable = !!s && !hecho && L.puedeSellar(p, yo, s);
       const nueva = [i, llegado, hecho, sellable, !!pagina.usuario()].join();
       if (nueva === firma && pie.childElementCount) return;
       firma = nueva;

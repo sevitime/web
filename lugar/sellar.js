@@ -6,8 +6,8 @@
 //
 // LAS REGLAS SON LAS DE LA APP (`detail_screen.dart`), no unas nuevas:
 //
-//   * **Menos de 30 metros** del sitio. Es lo que separa «he estado» de «he
-//     pasado por la calle de al lado».
+//   * **Estar allí**: a menos de 30 metros del sitio o, en un monumento, desde
+//     la calle de alrededor (`pasaporte/reglas.js`).
 //   * **Menos de 20 km/h.** Un sello no se consigue desde el coche. Si el
 //     navegador no da velocidad —casi siempre, fuera del móvil— se toma como
 //     0, igual que la app cuando no hay última posición conocida.
@@ -32,8 +32,7 @@
 (function () {
   'use strict';
 
-  const METROS_MAXIMOS = 30;
-  const KMH_MAXIMOS = 20;
+  const R = window.sevitimeReglasSello;
 
   const sb = () => window.SEVI && window.SEVI.sb;
 
@@ -50,18 +49,6 @@
     return n;
   }
 
-  // Metros entre dos coordenadas (haversine). `lugares.js` ya trae `metros`,
-  // pero esto tiene que funcionar aunque esa librería cambie de nombre.
-  function metros(aLat, aLon, bLat, bLon) {
-    const R = 6371000;
-    const r = Math.PI / 180;
-    const dLat = (bLat - aLat) * r;
-    const dLon = (bLon - aLon) * r;
-    const s = Math.sin(dLat / 2) ** 2 +
-      Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(s));
-  }
-
   // Portado de `PassportService.stampForPlace`.
   function selloDelLugar(p) {
     const sellos = window.sevitimeSellos || [];
@@ -72,7 +59,7 @@
       let mejorM = Infinity;
       for (const s of sellos) {
         if (s.lat == null || s.radio == null) continue;
-        const m = metros(p.lat, p.lon, s.lat, s.lon);
+        const m = R.metros(p, s);
         if (m <= s.radio && m < mejorM) { mejor = s; mejorM = m; }
       }
       if (mejor) return mejor;
@@ -111,25 +98,27 @@
       return;
     }
 
-    if (!(pos.coords.accuracy <= 500)) {
+    if (!(pos.coords.accuracy <= R.ERROR_MAXIMO_GPS)) {
       boton.disabled = false;
       aviso.className = 'sellar-aviso malo';
-      aviso.textContent = 'Tu navegador no sabe bien dónde estás. Para sellar hace falta un móvil con GPS, en el sitio.';
+      aviso.textContent = 'Tu ubicación no es exacta ahora mismo. Con el móvil, y mejor al aire libre, prueba otra vez.';
       return;
     }
 
-    const m = metros(pos.coords.latitude, pos.coords.longitude, lugar.lat, lugar.lon);
+    const faltan = R.metrosQueFaltan(sello,
+      { lat: pos.coords.latitude, lon: pos.coords.longitude }, lugar);
     const kmh = (pos.coords.speed != null && pos.coords.speed >= 0)
       ? pos.coords.speed * 3.6 : 0;
 
-    if (m > METROS_MAXIMOS) {
+    if (faltan > 0) {
       boton.disabled = false;
       aviso.className = 'sellar-aviso malo';
-      aviso.textContent = 'Estás a ' + Math.round(m) + ' m. Para sellar hay que estar a menos de ' +
-        METROS_MAXIMOS + ' m del sitio.';
+      aviso.textContent = 'Todavía no: acércate ' + (faltan < 1000
+        ? Math.max(10, Math.round(faltan / 10) * 10) + ' m'
+        : (faltan / 1000).toFixed(1).replace('.', ',') + ' km') + ' más para sellarlo.';
       return;
     }
-    if (kmh >= KMH_MAXIMOS) {
+    if (kmh >= R.KMH_MAXIMOS) {
       boton.disabled = false;
       aviso.className = 'sellar-aviso malo';
       aviso.textContent = 'Parece que vas en algún vehículo. Los sellos se consiguen a pie.';
@@ -207,8 +196,9 @@
     b.type = 'button';
     b.addEventListener('click', function () { sellar(b, aviso); });
     cuerpo.appendChild(b);
-    aviso.textContent = 'Hay que estar a menos de ' + METROS_MAXIMOS +
-      ' m. Al pulsar se te pedirá la ubicación.';
+    aviso.textContent = (sello.lat != null
+      ? 'Vale desde la calle de alrededor.'
+      : 'Hay que estar en el sitio.') + ' Al pulsar se te pedirá la ubicación.';
     cuerpo.appendChild(aviso);
   }
 

@@ -66,7 +66,7 @@ const FAMILIAS_TURISTICAS = ['historia', 'cultura', 'atracciones', 'iglesias', '
 const categorias = readFileSync(
   path.join(repoApp, 'lib', 'models', 'place_categories_data.dart'), 'utf8');
 const visitables = [];
-for (const m of categorias.matchAll(/'([a-z_]+)':\s*InfoTipoLugar\(categoria:\s*'([a-z_]+)'/g)) {
+for (const m of categorias.matchAll(/'([a-z_]+)':\s*InfoTipoLugar\(\s*categoria:\s*'([a-z_]+)'/g)) {
   if (FAMILIAS_TURISTICAS.includes(m[2])) visitables.push(m[1]);
 }
 if (!visitables.length) {
@@ -78,9 +78,10 @@ if (!visitables.length) {
 // Dart unas van escritas a mano y otras son `PlaceTypes.tiposCultura` o
 // `tiposHistoria`, así que hay que resolverlas.
 const tipos = readFileSync(
-  path.join(repoApp, 'lib', 'models', 'place_types.dart'), 'utf8');
+  path.join(repoApp, 'lib', 'models', 'tipos_lugar.dart'), 'utf8');
 function listaDart(nombre) {
-  const m = tipos.match(new RegExp('tipos' + nombre + "\\s*=\\s*<String>\\[([^\\]]*)\\]"));
+  // Las listas viven en `tipos_lugar.dart`, con «Lugar» detrás.
+  const m = tipos.match(new RegExp('tipos' + nombre + "(?:Lugar)?\\s*=\\s*(?:<String>)?\\[([^\\]]*)\\]"));
   return m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : [];
 }
 function resolverTipos(txt) {
@@ -98,6 +99,13 @@ function resolverTipos(txt) {
   return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
 }
 
+// Por dónde se entra a los sitios que tienen la puerta lejos del centro.
+const entradas = {};
+for (const m of readFileSync(path.join(repoApp, 'lib', 'data', 'entradas_de_sitios.dart'), 'utf8')
+  .matchAll(/'(-?[\d.]+_-?[\d.]+)':\s*\(lat:\s*(-?[\d.]+),\s*lon:\s*(-?[\d.]+)\)/g)) {
+  entradas[m[1]] = { lat: Number(m[2]), lon: Number(m[3]) };
+}
+
 const sellos = [];
 const faltan = [];
 for (const trozo of bloque.split('PassportStamp(').slice(1)) {
@@ -107,6 +115,9 @@ for (const trozo of bloque.split('PassportStamp(').slice(1)) {
   const nombreIcono = svg.iconos[id];
   const d = nombreIcono ? svg.paths[nombreIcono] : null;
   if (!d) faltan.push(id);
+  const lat = numero(trozo, '\\blat');
+  const lon = numero(trozo, '\\blon');
+  const radio = numero(trozo, 'radioM');
   sellos.push({
     id,
     label: texto(trozo, 'label'),
@@ -115,9 +126,12 @@ for (const trozo of bloque.split('PassportStamp(').slice(1)) {
     // `tipos` = los de «la primera vez que…», que se consiguen en cualquier
     // sitio de ese tipo; los demás son un monumento concreto, con su radio.
     tipos: resolverTipos(trozo),
-    lat: numero(trozo, 'lat'),
-    lon: numero(trozo, 'lon'),
-    radio: numero(trozo, 'radioM'),
+    lat,
+    lon,
+    // `radio`: qué fichas son de este sello. `sellar`: a cuántos metros vale.
+    radio,
+    sellar: numero(trozo, 'sellarM') ?? radio,
+    puerta: lat == null ? null : entradas[lat.toFixed(5) + '_' + lon.toFixed(5)] || null,
     d: d || null,
   });
 }
