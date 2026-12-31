@@ -2324,13 +2324,46 @@ const CATEGORIAS_LUGARES = {
     return algunaReglaAplica ? false : null;
   }
 
+  // Cuándo cambia, en palabras: «abre a las 20:00», «abre mañana a las 9:00»,
+  // «cierra a las 16:30», o null si no se sabe. Copia de
+  // `HorarioUtils.textoCambio` de la app. No interpreta el horario por su
+  // cuenta: prueba las horas escritas y se fía de `estaAbierto`, para que las
+  // dos respuestas no puedan contradecirse.
+  function textoCambio(horario, ahora) {
+    const now = ahora || new Date();
+    const estado = estaAbierto(horario, now);
+    if (estado === null) return null;
+    const minutos = new Set();
+    tramosDeHorario(String(horario)).forEach((t) => {
+      minutos.add(parsearHora(t.abre) % 1440);
+      minutos.add(parsearHora(t.cierra) % 1440);
+    });
+    const orden = Array.from(minutos).sort((a, b) => a - b);
+    const nombres = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    for (let dias = 0; dias <= 7; dias++) {
+      for (const m of orden) {
+        const cuando = new Date(now.getFullYear(), now.getMonth(),
+          now.getDate() + dias, Math.floor(m / 60), m % 60);
+        if (cuando <= now) continue;
+        if ((estaAbierto(horario, cuando) || false) === estado) continue;
+        const h = cuando.getHours();
+        const hora = h + ':' + String(cuando.getMinutes()).padStart(2, '0');
+        // Lo que cierra de madrugada cierra «a las 2:00», no «mañana».
+        const dia = dias === 0 || (estado && dias === 1 && h < 7) ? ''
+          : dias === 1 ? 'mañana ' : 'el ' + nombres[cuando.getDay()] + ' ';
+        return (estado ? 'cierra ' : 'abre ') + dia + (h === 1 ? 'a la ' : 'a las ') + hora;
+      }
+    }
+    return null;
+  }
+
   window.sevitimeLugares = {
     SNAPSHOT_URL, SEVILLA, HISTORIA, CULTURA, PARQUES, IGLESIAS, GENERICOS, FILTROS,
     FILTROS_EXPLORAR, TIPOS_DE_TODO,
     tipoDe, colorFor, emojiFor, labelFor, tipoSchemaDe, textoSobre, normalizar, metros, formatDist, claveDe, aLugar, cargar, cargarUno,
     sonMismoLugar, radioMismoSitio, juntar, juntarDeOsm, estaOculto, ocultos,
     fusiones, cambiosDeSitio, buscarPorClave, aplicarMapaAlDia,
-    cargarCurado, completarConDatosPropios, horarioLegible, estaAbierto, ordenarSinUbicacion,
+    cargarCurado, completarConDatosPropios, horarioLegible, estaAbierto, textoCambio, ordenarSinUbicacion,
     queEsDe, casaConBusqueda, entraEnExplorar, enlaceAlMapa, latir,
   };
 })();

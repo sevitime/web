@@ -259,11 +259,15 @@
       return;
     }
 
-    // La app pone encima de la pregunta «Debería estar abierto» cuando el
-    // sitio trae `opening_hours`. Aquí no: interpretar ese campo (rangos,
-    // festivos, «Mo-Fr 09:00-14:00,17:00-20:30») pide un analizador entero, y
-    // uno a medias diría que un bar está abierto el 25 de diciembre. El
-    // horario crudo ya se enseña en los datos de la ficha.
+    // Encima de la pregunta, lo que dice el horario publicado y a qué hora
+    // cambia, con las mismas palabras que la app (31-dic-2026).
+    const L = window.sevitimeLugares;
+    const segun = lugar.horario && L ? L.estaAbierto(lugar.horario) : null;
+    if (segun !== null) {
+      cuerpo.appendChild(linea('es-horario', '◷',
+        segun ? 'Abierto según su horario' : 'Cerrado según su horario',
+        L.textoCambio(lugar.horario) || 'puede cambiar en festivos'));
+    }
 
     const cerca = estaCerca(posicion);
     const pregunta = el('p', 'abierto-pregunta',

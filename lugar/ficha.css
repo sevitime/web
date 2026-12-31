@@ -172,6 +172,9 @@
     min-width: 44px; min-height: 44px; padding: 0;
     font-size: 30px; line-height: 1; color: var(--tenue);
   }
+  /* Vacías, solo el contorno, como en la app: rellenas de gris parecía que ya
+     había una nota puesta. */
+  .resena-estrella:not(.puesta) { color: transparent; -webkit-text-stroke: 1.5px var(--tenue); }
   .resena-estrella.puesta { color: var(--dorado-texto); }
   .resena-estrella:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
 
@@ -230,6 +233,8 @@
   .abierto-detalle { font-size: var(--t-etiqueta); color: var(--tenue); }
   .abierto-linea.es-si .abierto-icono, .abierto-linea.es-si strong { color: var(--ok-fg); }
   .abierto-linea.es-no .abierto-icono, .abierto-linea.es-no strong { color: var(--error); }
+  .abierto-linea.es-horario { margin-bottom: 12px; }
+  .abierto-linea.es-horario .abierto-icono { color: var(--tenue); }
   .abierto-linea.es-gracias .abierto-icono { color: var(--verde-claro); }
   .abierto-linea.es-gracias strong { color: var(--texto); }
   .abierto-pregunta { margin: 0 0 10px; font-size: var(--t-item); font-weight: 600; color: var(--texto); }

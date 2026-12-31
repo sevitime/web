@@ -129,6 +129,22 @@
     });
   }
 
+  // Las estrellas que tocó sin sesión, para que sigan ahí al volver de Google.
+  // De este sitio y de esta pestaña; valen un cuarto de hora.
+  const CLAVE_ESTRELLAS = 'sevi-lugar-estrellas';
+  function recordarEstrellas(v) {
+    try {
+      sessionStorage.setItem(CLAVE_ESTRELLAS, JSON.stringify({ clave: clave, v: v, t: Date.now() }));
+    } catch (_) { /* sin almacenamiento */ }
+  }
+  function estrellasRecordadas() {
+    try {
+      const r = JSON.parse(sessionStorage.getItem(CLAVE_ESTRELLAS) || 'null');
+      if (!r || r.clave !== clave || Date.now() - r.t > 15 * 60000) return 0;
+      return r.v >= 1 && r.v <= 5 ? r.v : 0;
+    } catch (_) { return 0; }
+  }
+
   // --- Lo que ya hay en el servidor ----------------------------------------
 
   async function cargarApodo() {
@@ -551,7 +567,8 @@
   }
 
   function formulario(cuerpo) {
-    let rating = mia ? mia.rating : 0;
+    // Las que tocó antes de entrar mandan sobre las que tenía.
+    let rating = estrellasRecordadas() || (mia ? mia.rating : 0);
     const aviso = el('p', 'resena-aviso', '');
     aviso.setAttribute('role', 'status');
 
@@ -627,15 +644,16 @@
     if (!seccion) return;
     const cuerpo = seccion.querySelector('.tu-resena-cuerpo');
     cuerpo.textContent = '';
-    seccion.querySelector('h2').textContent = mia ? 'Tu reseña' : 'Valora este sitio';
+    seccion.querySelector('h2').textContent = mia ? 'Tu reseña' : '¿Has estado aquí? Valóralo';
 
     if (!usuario) {
-      cuerpo.appendChild(el('p', 'resena-nota',
-        'Ver es libre; para valorar y reseñar hace falta entrar con Google, igual que en la app.'));
-      const b = el('button', 'resena-btn primario', 'Entrar con Google para valorar');
-      b.type = 'button';
-      b.addEventListener('click', entrar);
-      cuerpo.appendChild(b);
+      // Las estrellas se ven igual sin sesión: entrar se pide al tocar una y
+      // al volver sigue puesta, como en la app (31-dic-2026).
+      cuerpo.appendChild(selectorEstrellas(0, (v) => {
+        recordarEstrellas(v);
+        entrar();
+      }));
+      cuerpo.appendChild(el('p', 'resena-nota', 'Basta con tocar una. Se entra con Google.'));
       return;
     }
     if (!apodo) { cajaApodo(cuerpo); return; }
@@ -648,6 +666,8 @@
   }
 
   async function refrescar() {
+    // Ya se ha enviado o borrado: lo que tocó antes de entrar no vuelve.
+    try { sessionStorage.removeItem(CLAVE_ESTRELLAS); } catch (_) { /* nada */ }
     await cargarMia();
     pintar();
     // La nota media y la lista pública cambian con lo que acaba de pasar.
@@ -866,7 +886,7 @@
   function montar(donde) {
     seccion = el('section', 'tu-resena');
     seccion.id = 'tu-resena';
-    seccion.appendChild(el('h2', null, 'Valora este sitio'));
+    seccion.appendChild(el('h2', null, '¿Has estado aquí? Valóralo'));
     seccion.appendChild(el('div', 'tu-resena-cuerpo'));
     donde.appendChild(seccion);
   }

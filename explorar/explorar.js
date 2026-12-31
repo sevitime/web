@@ -40,7 +40,7 @@
   const POR_TANDA = 20;
 
   // Los mismos radios que los chips de la app (`filtros_sheet_content.dart`).
-  const RADIOS = [500, 1000, 3000, 5000, 6000];
+  const RADIOS = [500, 1000, 3000, 6000];
   const RADIO_POR_DEFECTO = 3000;
 
   // Hasta dónde se considera que alguien está «en Sevilla». Más lejos, su
@@ -705,6 +705,18 @@
     return 'Desde el centro de Sevilla';
   }
 
+  function botonAmpliar(texto) {
+    const maximo = RADIOS[RADIOS.length - 1];
+    const b = el('button', 'vacio-enlace', texto);
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      estado.radio = maximo;
+      $('radio').value = String(maximo);
+      pintar();
+    });
+    return b;
+  }
+
   function pintar() {
     if (!estado.sitios) return;
     const todas = lista_filtrada();
@@ -728,17 +740,7 @@
           : (estado.filtro === 'todos' ? 'Aquí no hay sitios.' : 'Aquí no hay sitios de este tipo.')));
       // Igual que en la app (16-dic-2026): ampliar es un botón, no un
       // deberes. Filtra lo ya descargado, sin pedir nada más.
-      if (puedeAmpliar) {
-        const ampliar = el('button', 'vacio-enlace', 'Buscar hasta ' + hasta(maximo));
-        ampliar.type = 'button';
-        ampliar.addEventListener('click', () => {
-          estado.radio = maximo;
-          $('radio').value = String(maximo);
-          estado.visibles = POR_TANDA;
-          pintar();
-        });
-        vacio.appendChild(ampliar);
-      }
+      if (puedeAmpliar) vacio.appendChild(botonAmpliar('Buscar hasta ' + hasta(maximo)));
       const mapa = el('a', 'vacio-enlace', 'Buscar en el mapa');
       mapa.href = '/mapa/';
       vacio.appendChild(mapa);
@@ -751,6 +753,16 @@
     // oculta el botón.
     estado.visibles = Math.min(estado.visibles, Math.max(POR_TANDA, todas.length));
     const quedan = Math.max(0, todas.length - estado.visibles);
+    // Al final de la lista, dice hasta dónde llega y deja verla más lejos:
+    // fuera del centro, a 3 km hay muy poco y se acababa sin decir por qué.
+    const tope = RADIOS[RADIOS.length - 1];
+    if (todas.length && !quedan && !estado.texto && estado.radio < tope) {
+      const fin = el('li', 'vacio');
+      fin.appendChild(el('p', null, 'Hasta aquí, lo que hay a ' +
+        (estado.radio < 1000 ? estado.radio + ' m' : (estado.radio / 1000) + ' km')));
+      fin.appendChild(botonAmpliar('Ver hasta ' + (tope / 1000) + ' km'));
+      lista.appendChild(fin);
+    }
     const mas = $('btn-mas');
     mas.hidden = quedan === 0;
     mas.textContent = 'Ver más sitios (' + quedan + ')';

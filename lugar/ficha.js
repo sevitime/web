@@ -1050,6 +1050,7 @@
       window.SeviAbierto.iniciar({
         clave: clave,
         nombre: p.nombre,
+        horario: p.horario,
         lat: p.lat,
         lon: p.lon,
         tipo: p.tipo,
