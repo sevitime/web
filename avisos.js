@@ -18,7 +18,7 @@
 // Decisiones:
 //
 //  * **No pide cuenta** (27-dic-2026, lo decidió Selu): como en la app, los
-//    planes del finde, las novedades y los avisos de Sevilla van al aparato.
+//    planes del finde y los avisos de Sevilla van al aparato.
 //    Lo de los amigos y lo que se aporta sí la necesita, y se dice. Al entrar
 //    después, la fila se vuelve a apuntar y el servidor le pone la cuenta
 //    (`auth.uid()`). El `device_id` es de ESTE navegador y nunca el de la
@@ -187,8 +187,8 @@
       activo = true;
       recordar(true);
       // Lo que dice la tarjeta antes de pulsar: van encendidos y se quitan de
-      // uno en uno. «Novedades» no se nombra, así que nace apagado.
-      await guardarOpciones({ planes: true, ciudad: true, rutas: true, amigos: true, novedades: false });
+      // uno en uno.
+      await guardarOpciones({ planes: true, ciudad: true, rutas: true, amigos: true });
       pintar('Avisos activados.');
     } catch (_) {
       pintar('No se han podido activar. Inténtalo más tarde.');
@@ -217,7 +217,6 @@
   // paradas con estrella.
   const OPCIONES = [
     ['planes', 'Planes del finde', 'Los jueves, los planes del fin de semana'],
-    ['novedades', 'Novedades de la semana', 'Los viernes, lo nuevo en «Qué pasa»'],
     ['ciudad', 'Avisos de Sevilla', 'Cortes de tráfico, huelgas y alertas'],
     ['amigos', 'Tus amigos', 'Solicitudes, planes y lo que le dicen a tus fotos', true],
     ['rutas', 'Rutas de tu gente', 'Cuando un amigo publica una', true],
@@ -225,7 +224,7 @@
 
   function opciones() {
     // Quien los encendió antes del 27-dic-2026 tiene los del servidor de serie.
-    const serie = { planes: planesRecordado(), ciudad: true, rutas: true, amigos: true, novedades: false };
+    const serie = { planes: planesRecordado(), ciudad: true, rutas: true, amigos: true };
     try { return Object.assign(serie, JSON.parse(localStorage.getItem('sevi-avisos-opciones') || '{}')); } catch (_) { return serie; }
   }
 
@@ -234,7 +233,6 @@
     const id = aparato();
     const envios = [];
     if ('planes' in cambios) envios.push(rpc('fn_avisos_planes', { p_device_id: id, p_activo: todas.planes }));
-    if ('novedades' in cambios) envios.push(rpc('fn_avisos_novedades', { p_device_id: id, p_activo: todas.novedades }));
     if ('amigos' in cambios) envios.push(rpc('fn_avisos_amigos', { p_device_id: id, p_activo: todas.amigos }));
     if ('ciudad' in cambios || 'rutas' in cambios) {
       envios.push(rpc('fn_avisos_categorias', { p_device_id: id, p_ciudad: todas.ciudad, p_rutas: todas.rutas }));

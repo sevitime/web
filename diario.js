@@ -184,7 +184,7 @@
 
   // --- El plan del día, según el tiempo ------------------------------------
   //
-  // Traducción de `fraseDelDia` y `planDelDia`. El orden de los casos importa
+  // Traducción de `fraseDelDia` y `plan_del_dia.dart`. El orden de los casos importa
   // y es el de la app: si se cambia allí, aquí también.
 
   var SEVILLA = { lat: 37.3891, lon: -5.9845 };
@@ -196,7 +196,7 @@
     return Number(h);
   }
 
-  function condicionDelTiempo(actual, hora) {
+  function condicionDelTiempo(actual) {
     var temp = Number(actual.temperature_2m);
     var sensacion = Number(actual.apparent_temperature);
     var lluvia = Number(actual.precipitation) || 0;
@@ -209,10 +209,38 @@
     if (llueve) return lluvia >= 15 ? 'lluvia_fuerte' : 'lluvia';
     if (temp >= 35 || sensacion >= 37) return 'calor';
     if (temp <= 12 || sensacion <= 10) return 'frio';
-    if (hora >= 20 || hora <= 6) return 'noche';
-    if (temp >= 18 && temp <= 27 && !nublado) return 'buen_tiempo';
+    if (temp > 27) return 'calorcito';
     if (nublado) return 'nublado';
-    return 'default';
+    return temp < 18 ? 'fresco' : 'buen_tiempo';
+  }
+
+  function franjaDelPlan(hora) {
+    return hora >= 20 || hora <= 6 ? 'noche' : hora < 14 ? 'manana' : 'tarde';
+  }
+
+  /// Las frases entre las que se elige: las de ese tiempo a esa hora,
+  /// alternadas con las que valen todo el día. De noche, solo las de noche.
+  /// Es `opcionesDePlan` de la app (`plan_del_dia.dart`).
+  function opcionesDePlan(planes, condicion, franja) {
+    function de(clave) { return planes[clave] || []; }
+    if (franja === 'noche') {
+      var lluvia = condicion.indexOf('lluvia') === 0;
+      var suyas = lluvia ? de('lluvia_noche')
+        : condicion === 'frio' ? de('frio_noche')
+          : condicion === 'calor' || condicion === 'calorcito'
+            ? de('calor_noche').concat(de('noche'))
+            : de('noche');
+      if (suyas.length) return suyas;
+      return lluvia ? de(condicion) : de('noche');
+    }
+    var deLaHora = de(condicion + '_' + franja);
+    var deSiempre = de(condicion);
+    var mezcla = [];
+    for (var i = 0; i < deLaHora.length || i < deSiempre.length; i++) {
+      if (i < deLaHora.length) mezcla.push(deLaHora[i]);
+      if (i < deSiempre.length) mezcla.push(deSiempre[i]);
+    }
+    return mezcla.length ? mezcla : de('default');
   }
 
   /// La frase que toca hoy de las de esa condición. Va por día del año y
@@ -417,8 +445,8 @@
         if (f.place_key) fichas[f.texto] = f.place_key;
       });
       var hora = horaEnSevilla();
-      var texto = planDelDia(
-        porCondicion[condicionDelTiempo(tiempo.current, hora)], h, hora);
+      var texto = planDelDia(opcionesDePlan(porCondicion,
+        condicionDelTiempo(tiempo.current), franjaDelPlan(hora)), h, hora);
       return texto ? { texto: texto, clave: fichas[texto] || null } : null;
     }).catch(function () { return null; });
 
