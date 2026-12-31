@@ -22,6 +22,7 @@ test('una pregunta por un tipo se entiende como ese tipo', () => {
   for (const [q, palabra] of [
     ['heladerías', 'heladeria'], ['Helado cerca', 'heladeria'],
     ['una farmacia abierta', 'farmacia'], ['museos de sevilla', 'museo'],
+    ['Monumentos', 'monumento'],
     ['dónde comer', 'restaurante'], ['bares', 'bar'],
   ]) {
     assert.equal(queEsDe(q)?.palabras[0], palabra, q);
@@ -38,6 +39,12 @@ test('un nombre, dos tipos o solo relleno no son una pregunta por un tipo', () =
 test('«heladerías cerca» encuentra la que no lo dice en el nombre', () => {
   assert.equal(casaConBusqueda(sitio('Rayas', 'ice_cream'), 'heladerías cerca'), true);
   assert.equal(casaConBusqueda(sitio('Bar Helado', 'bar'), 'heladerías cerca'), false);
+});
+
+test('«monumentos» encuentra los que no lo dicen, y no los monumentos a alguien', () => {
+  assert.equal(casaConBusqueda(sitio('Torre del Oro', 'tower'), 'monumentos'), true);
+  assert.equal(casaConBusqueda(sitio('Bar Monumental', 'bar'), 'monumentos'), false);
+  assert.equal(queEsDe('Monumento a Colón'), null);
 });
 
 test('la cocina también cuenta', () => {

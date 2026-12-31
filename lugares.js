@@ -460,6 +460,31 @@ const CATEGORIAS_LUGARES = {
     },
     {
       "palabras": [
+        "monumento",
+        "monumentos"
+      ],
+      "tipos": [
+        "monument",
+        "memorial",
+        "castle",
+        "ruins",
+        "heritage",
+        "building",
+        "heritage_building",
+        "manor",
+        "city_gate",
+        "citywalls",
+        "tower",
+        "watchtower",
+        "aqueduct",
+        "bridge",
+        "archaeological_site",
+        "wayside_cross"
+      ],
+      "cocinas": []
+    },
+    {
+      "palabras": [
         "parque",
         "parques",
         "jardin",
