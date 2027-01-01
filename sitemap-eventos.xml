@@ -16,9 +16,6 @@
     <loc>https://sevitime.com/evento/video-mapping-del-ayuntamiento-2026-11-28/</loc>
   </url>
   <url>
-    <loc>https://sevitime.com/evento/programacion-de-actividades-en-la-bpe-biblioteca-provincial-2026-12-01/</loc>
-  </url>
-  <url>
     <loc>https://sevitime.com/evento/abrazalandia-2026-12-04/</loc>
   </url>
   <url>
@@ -52,10 +49,10 @@
     <loc>https://sevitime.com/evento/carteros-reales-y-heraldo-real-por-los-barrios-de-sevilla-20-2026-12-30/</loc>
   </url>
   <url>
-    <loc>https://sevitime.com/evento/nochevieja-en-la-plaza-nueva-2026-12-31/</loc>
+    <loc>https://sevitime.com/evento/los-reyes-del-real-alcazar-2027-01-02/</loc>
   </url>
   <url>
-    <loc>https://sevitime.com/evento/los-reyes-del-real-alcazar-2027-01-02/</loc>
+    <loc>https://sevitime.com/evento/cartero-real-la-carreteria-2027-01-03/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/concierto-de-ano-nuevo-de-la-ross-2027-01-03/</loc>
@@ -95,6 +92,9 @@
   </url>
   <url>
     <loc>https://sevitime.com/evento/docka-pussel-tooth-unlabeled-society-estasis-2027-01-09/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/espectaculo-this-is-drag-en-pandora-sevilla-2027-2027-01-09/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/solo-flow-freestyle-de-motocross-en-sevilla-2027-2027-01-09/</loc>
@@ -430,6 +430,9 @@
     <loc>https://sevitime.com/evento/la-clausura-del-amor-2027-02-26/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/la-flamenca-tv-xxl-en-fibes-sevilla-2027-2027-02-27/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/sons-of-aguirre-scila-2027-02-27/</loc>
   </url>
   <url>
@@ -547,7 +550,7 @@
     <loc>https://sevitime.com/evento/real-orquesta-sinfonica-de-sevilla-titan-2027-05-13/</loc>
   </url>
   <url>
-    <loc>https://sevitime.com/evento/festival-interestelar-sevilla-2027-2027-05-14/</loc>
+    <loc>https://sevitime.com/evento/interestelar-sevilla-2027-05-15/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/orquestra-de-la-comunitat-valenciana-2027-05-15/</loc>
@@ -586,7 +589,13 @@
     <loc>https://sevitime.com/evento/real-orquesta-sinfonica-de-sevilla-la-cuarta-de-brahms-y-de-2027-06-03/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/iconica-santalucia-sevilla-fest-2027-06-04/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/ute-lemper-2027-06-06/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/alejandro-sanz-y-ahora-que-2027-06-06/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/karol-g-viajando-por-el-mundo-tropitour-2027-06-11/</loc>
@@ -595,10 +604,25 @@
     <loc>https://sevitime.com/evento/karol-g-viajando-por-el-mundo-tropitour-2027-06-12/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/dani-martin-25-p-t-s-anos-2027-06-12/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/karol-g-viajando-por-el-mundo-tropitour-2027-06-13/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/manuel-carrasco-viento-salvaje-2027-06-13/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/manuel-carrasco-la-cruz-salvaje-2027-06-14/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/los-secretos-2027-06-19/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/manuel-carrasco-corazon-salvaje-2027-06-19/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/manuel-carrasco-pueblo-salvaje-2027-06-20/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/vela-de-san-juan-2027-06-23/</loc>
@@ -610,7 +634,16 @@
     <loc>https://sevitime.com/evento/rigoletto-2027-06-26/</loc>
   </url>
   <url>
+    <loc>https://sevitime.com/evento/la-oreja-de-van-gogh-2027-06-26/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/el-ultimo-de-la-fila-2027-06-27/</loc>
+  </url>
+  <url>
     <loc>https://sevitime.com/evento/pitbull-artistas-invitados-2027-07-01/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/puro-latino-sevilla-fest-2027-07-03/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/noah-kahan-iconica-occident-sevilla-fest-2027-07-07/</loc>
@@ -623,6 +656,9 @@
   </url>
   <url>
     <loc>https://sevitime.com/evento/canta-con-la-ross-2027-07-15/</loc>
+  </url>
+  <url>
+    <loc>https://sevitime.com/evento/don-omar-2027-07-18/</loc>
   </url>
   <url>
     <loc>https://sevitime.com/evento/vela-de-santa-ana-2027-07-25/</loc>
